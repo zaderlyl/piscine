@@ -1,4 +1,9 @@
-const CLE_PROGRESSION = "piscine-progression";
+import { cleLocale } from "./espace-compte.js";
+
+// Rangés à part pour chaque compte (voir espace-compte.js)
+const CLE_PROGRESSION = cleLocale("piscine-progression");
+const PREFIXE_BROUILLON = cleLocale("piscine-brouillon:");
+const CLE_EMMET = cleLocale("piscine-emmet");
 
 function obtenirStockage(stockage) {
   if (stockage) return stockage;
@@ -71,8 +76,8 @@ export function construireExport(stockage = null) {
     const n = typeof s.length === "number" ? s.length : 0;
     for (let i = 0; i < n; i++) {
       const cle = s.key(i);
-      if (cle && cle.startsWith("piscine-brouillon:")) {
-        const exo = cle.slice("piscine-brouillon:".length);
+      if (cle && cle.startsWith(PREFIXE_BROUILLON)) {
+        const exo = cle.slice(PREFIXE_BROUILLON.length);
         try {
           brouillons[exo] = JSON.parse(s.getItem(cle));
         } catch {
@@ -86,7 +91,7 @@ export function construireExport(stockage = null) {
 
   let emmet = [];
   try {
-    emmet = JSON.parse(s.getItem("piscine-emmet")) || [];
+    emmet = JSON.parse(s.getItem(CLE_EMMET)) || [];
   } catch {
     emmet = [];
   }
@@ -202,7 +207,7 @@ export function fusionnerProgression(donnees, stockage = null) {
   let nbBrouillons = 0;
   let nbBrouillonsConserves = 0;
   for (const [id, fichiers] of Object.entries(brouillons)) {
-    const cle = "piscine-brouillon:" + id;
+    const cle = PREFIXE_BROUILLON + id;
     if (s.getItem(cle) !== null) {
       nbBrouillonsConserves++;
       continue;
@@ -214,13 +219,13 @@ export function fusionnerProgression(donnees, stockage = null) {
   if (emmet.length > 0) {
     let emmetActuel = [];
     try {
-      const lu = JSON.parse(s.getItem("piscine-emmet"));
+      const lu = JSON.parse(s.getItem(CLE_EMMET));
       if (Array.isArray(lu)) emmetActuel = lu;
     } catch {
       // emmet local illisible : on repart d'une liste vide
     }
     ecritures.push([
-      "piscine-emmet",
+      CLE_EMMET,
       JSON.stringify(Array.from(new Set([...emmetActuel, ...emmet]))),
     ]);
   }

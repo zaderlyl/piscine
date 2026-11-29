@@ -7,6 +7,7 @@ import {
   verifierConfirmation,
   pageRetour,
 } from "./compte-api.js";
+import { definirCompteCourant } from "./espace-compte.js";
 
 // L'exo demandé par l'élève, par exemple index.html?exo=html/vanilla/04
 const retour = pageRetour(new URLSearchParams(location.search).get("exo"));
@@ -88,6 +89,7 @@ function surEnvoi(formulaire, envoyer) {
 surEnvoi(formConnexion, async ({ email, mot_de_passe }) => {
   const resultat = await seConnecter(email, mot_de_passe);
   if (resultat.ok) {
+    definirCompteCourant(resultat.utilisateur.id);
     location.assign(retour);
   } else if (!afficherErreurs(formConnexion, resultat.erreurs)) {
     afficherMessage(resultat.erreur);
@@ -102,6 +104,7 @@ surEnvoi(formInscription, async ({ confirmation, ...champs }) => {
   }
   const resultat = await creerCompte(champs);
   if (resultat.ok) {
+    definirCompteCourant(resultat.utilisateur.id);
     location.assign(retour);
   } else if (resultat.compteCree) {
     // Le compte existe : inutile de le recréer, on bascule sur la connexion.
@@ -117,6 +120,7 @@ surEnvoi(formInscription, async ({ confirmation, ...champs }) => {
 document.getElementById("btn-deconnexion").addEventListener("click", async () => {
   const resultat = await seDeconnecter();
   if (resultat.ok) {
+    definirCompteCourant(null);
     formConnexion.reset();
     formInscription.reset();
     choisirFormulaire("form-connexion");
@@ -127,6 +131,11 @@ document.getElementById("btn-deconnexion").addEventListener("click", async () =>
 });
 
 const { disponible, utilisateur } = await quiEstConnecte();
-if (!disponible) afficherEtat("indisponible");
-else if (utilisateur) afficherConnecte(utilisateur);
-else afficherEtat("formulaires");
+if (!disponible) {
+  afficherEtat("indisponible");
+} else {
+  // Le serveur a répondu : on sait qui est connecté, ou que personne ne l'est
+  definirCompteCourant(utilisateur?.id ?? null);
+  if (utilisateur) afficherConnecte(utilisateur);
+  else afficherEtat("formulaires");
+}

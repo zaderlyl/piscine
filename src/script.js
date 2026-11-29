@@ -1,3 +1,4 @@
+import { cleLocale } from "./espace-compte.js";
 import { chargerExo } from "./exo.js";
 import { creerMenuNavigation } from "./navigation.js";
 import { demarrerChrono } from "./chrono.js";
@@ -37,7 +38,7 @@ const EXO = /^[\w/-]+$/.test(exoChoisi || "") ? exoChoisi : "html/vanilla/05";
 // Temps actif de l'élève sur cet exo (enregistré dans le localStorage, rien n'est affiché)
 demarrerChrono(EXO);
 
-const CLE_BROUILLON = "piscine-brouillon:" + EXO;
+const CLE_BROUILLON = cleLocale("piscine-brouillon:" + EXO);
 
 const FICHIER_EXO = `../exos/${EXO}.md`;
 

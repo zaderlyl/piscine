@@ -3,6 +3,7 @@
 // les exos restent accessibles, avec un avertissement, pour ne pas bloquer une séance.
 // Ce n'est pas une protection : les exos sont des fichiers publics.
 import { quiEstConnecte, seDeconnecter } from "./compte-api.js";
+import { definirCompteCourant, estChangementDeCompte } from "./espace-compte.js";
 
 const ACCUEIL = "../index.html";
 const zone = document.getElementById("zone-compte");
@@ -30,6 +31,7 @@ function afficherCompte(utilisateur) {
     bouton.disabled = true;
     const resultat = await seDeconnecter();
     if (resultat.ok) {
+      definirCompteCourant(null);
       location.assign(ACCUEIL);
     } else {
       bouton.disabled = false;
@@ -44,10 +46,18 @@ window.addEventListener("pageshow", (evenement) => {
   if (evenement.persisted) location.reload();
 });
 
+// Un autre onglet a changé de compte : cette page affiche encore les données de l'ancien
+window.addEventListener("storage", (evenement) => {
+  if (estChangementDeCompte(evenement)) location.reload();
+});
+
 const { disponible, utilisateur } = await quiEstConnecte();
 if (utilisateur) {
-  afficherCompte(utilisateur);
+  // La page a été chargée avec les données d'un autre compte : on la recharge avec les bonnes
+  if (definirCompteCourant(utilisateur.id)) location.reload();
+  else afficherCompte(utilisateur);
 } else if (disponible) {
+  definirCompteCourant(null);
   // replace : « Précédent » ne ramène pas sur une page qui renverrait aussitôt ici
   location.replace(accueilAvecRetour());
 } else {
