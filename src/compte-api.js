@@ -67,6 +67,33 @@ export async function creerCompte(champs, fetcher) {
   return { ...connexion, compteCree: true, codeRecuperation: reponse.donnees.code_recuperation };
 }
 
+// Mot de passe oublié : { ok: true, utilisateur, codeRecuperation } (le nouveau code) ou un échec
+export async function recupererCompte(email, code, motDePasse, fetcher) {
+  const reponse = await appelerApi(
+    "recuperation.php",
+    { methode: "POST", corps: { email, code, mot_de_passe: motDePasse } },
+    fetcher,
+  );
+  const { utilisateur, code_recuperation: codeRecuperation } = reponse?.donnees ?? {};
+  if (reponse?.statut === 200 && utilisateur && codeRecuperation) {
+    return { ok: true, utilisateur, codeRecuperation };
+  }
+  return echec(reponse);
+}
+
+// Un nouveau code pour le compte connecté : { ok: true, codeRecuperation } ou un échec, avec
+// « deconnecte » quand la session n'existe plus.
+export async function demanderNouveauCode(motDePasse, fetcher) {
+  const reponse = await appelerApi(
+    "nouveau-code.php",
+    { methode: "POST", corps: { mot_de_passe: motDePasse } },
+    fetcher,
+  );
+  const codeRecuperation = reponse?.donnees.code_recuperation;
+  if (reponse?.statut === 200 && codeRecuperation) return { ok: true, codeRecuperation };
+  return { ...echec(reponse), deconnecte: reponse?.statut === 401 };
+}
+
 export async function seDeconnecter(fetcher) {
   const reponse = await appelerApi("deconnexion.php", { methode: "POST" }, fetcher);
   return reponse?.statut === 200 ? { ok: true } : echec(reponse);

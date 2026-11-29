@@ -808,6 +808,18 @@ body.page-compte {
   user-select: all; /* un clic sélectionne tout le code */
 }
 
+.page-compte .lien {
+  display: block;
+  margin: 12px auto 0;
+  padding: 4px;
+  border: 0;
+  background: none;
+  color: #1565c0;
+  font-size: 14px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .page-compte .secondaire {
   display: block;
   width: 100%;

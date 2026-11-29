@@ -24,10 +24,21 @@
       <p>Tu es connecté en tant que <strong id="nom-utilisateur"></strong>.</p>
       <a class="bouton" href="src/index.html" data-retour>Continuer</a>
       <button id="btn-deconnexion" class="secondaire" type="button">Ce n'est pas moi</button>
+      <button id="btn-nouveau-code" class="lien" type="button" aria-expanded="false">Nouveau code de récupération</button>
+
+      <form id="form-nouveau-code" method="post" novalidate hidden>
+        <p class="aide">Si tu as perdu ton code. L'ancien ne fonctionnera plus.</p>
+        <label>Ton mot de passe
+          <input type="password" name="mot_de_passe" autocomplete="current-password">
+        </label>
+        <p class="erreur-champ" data-champ="mot_de_passe" hidden></p>
+
+        <button type="submit">Obtenir un nouveau code</button>
+      </form>
     </section>
 
     <section id="code-recuperation" hidden>
-      <p>Ton compte est créé. Voici ton <strong>code de récupération</strong> :</p>
+      <p><span id="code-contexte"></span> Voici ton <strong>code de récupération</strong> :</p>
       <p id="code-valeur"></p>
       <p><strong>Note-le maintenant</strong>, il ne sera plus affiché. Il servira à choisir un nouveau
         mot de passe si tu oublies le tien.</p>
@@ -62,6 +73,34 @@
         <p class="erreur-champ" data-champ="mot_de_passe" hidden></p>
 
         <button type="submit">Se connecter</button>
+        <button id="btn-oubli" class="lien" type="button">Mot de passe oublié ?</button>
+      </form>
+
+      <form id="form-recuperation" method="post" novalidate hidden>
+        <p>Choisis un nouveau mot de passe avec ton code de récupération.</p>
+        <p class="aide">Tu l'as perdu ? Demande à un prof de t'en créer un.</p>
+
+        <label>E-mail
+          <input type="email" name="email" autocomplete="username">
+        </label>
+        <p class="erreur-champ" data-champ="email" hidden></p>
+
+        <label>Code de récupération
+          <input type="text" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        </label>
+        <p class="erreur-champ" data-champ="code" hidden></p>
+
+        <label>Nouveau mot de passe (8 caractères minimum)
+          <input type="password" name="mot_de_passe" autocomplete="new-password">
+        </label>
+        <p class="erreur-champ" data-champ="mot_de_passe" hidden></p>
+
+        <label>Nouveau mot de passe, une deuxième fois
+          <input type="password" name="confirmation" autocomplete="new-password">
+        </label>
+        <p class="erreur-champ" data-champ="confirmation" hidden></p>
+
+        <button type="submit">Changer mon mot de passe</button>
       </form>
 
       <form id="form-inscription" method="post" novalidate hidden>
