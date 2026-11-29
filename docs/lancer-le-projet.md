@@ -81,7 +81,7 @@ Les comptes (inscription, connexion, progression) passent par une petite API en 
   ```
 - Windows : ouvre phpMyAdmin (http://localhost/phpmyadmin), crée une base `piscine` (interclassement `utf8mb4_general_ci`), puis onglet « Importer » et choisis `base/schema.sql`.
 
-Si ta base existait déjà avant l'ajout de la table `tentatives_connexion`, importe en plus `base/migrations/001-tentatives-connexion.sql` (de la même façon). Une base neuve n'en a pas besoin.
+Si ta base existait déjà, importe en plus les migrations de `base/migrations/` que tu n'as pas encore passées, dans l'ordre et de la même façon (détail dans [serveur-et-comptes.md](serveur-et-comptes.md#schéma-de-base-première-proposition)). Une base neuve n'en a pas besoin.
 
 **3. Créer la configuration**
 

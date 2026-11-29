@@ -16,6 +16,8 @@ CREATE TABLE IF NOT EXISTS users (
     prenom VARCHAR(100) NOT NULL,
     nom VARCHAR(100) NOT NULL,
     mot_de_passe_hash VARCHAR(255) NOT NULL,
+    -- NULL : le compte n'a pas encore de code de récupération
+    code_recuperation_hash CHAR(64) NULL DEFAULT NULL,
     role ENUM('eleve', 'prof') NOT NULL DEFAULT 'eleve',
     actif TINYINT(1) NOT NULL DEFAULT 1,
     cree_le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -45,4 +47,14 @@ CREATE TABLE IF NOT EXISTS tentatives_connexion (
     date_tentative DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     KEY idx_tentatives_email_date (email, date_tentative)
+) ENGINE=InnoDB;
+
+-- Les codes de récupération refusés, comptés à part des connexions échouées.
+CREATE TABLE IF NOT EXISTS tentatives_recuperation (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    email VARCHAR(255) NOT NULL,
+    ip VARCHAR(45) NOT NULL,
+    date_tentative DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_recuperation_email_date (email, date_tentative)
 ) ENGINE=InnoDB;

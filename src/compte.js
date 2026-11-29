@@ -4,6 +4,8 @@ import {
   seConnecter,
   creerCompte,
   seDeconnecter,
+  recupererCompte,
+  demanderNouveauCode,
   verifierConfirmation,
   pageRetour,
 } from "./compte-api.js";
@@ -16,6 +18,9 @@ for (const lien of document.querySelectorAll("a[data-retour]")) lien.href = reto
 
 const formConnexion = document.getElementById("form-connexion");
 const formInscription = document.getElementById("form-inscription");
+const formRecuperation = document.getElementById("form-recuperation");
+const formNouveauCode = document.getElementById("form-nouveau-code");
+const btnNouveauCode = document.getElementById("btn-nouveau-code");
 const message = document.getElementById("message");
 
 // Les messages sont toujours écrits avec textContent : jamais de HTML venant du serveur ou du compte.
@@ -24,17 +29,44 @@ function afficherMessage(texte = "") {
   message.hidden = texte === "";
 }
 
-// Affiche un seul des états : « indisponible », « connecte », « formulaires » ou « reprise »
+// Affiche un seul des états (une section de index.html)
 function afficherEtat(etat) {
   document.getElementById("chargement").hidden = true;
-  for (const id of ["indisponible", "connecte", "formulaires", "reprise"]) {
+  for (const id of ["indisponible", "connecte", "formulaires", "code-recuperation", "reprise"]) {
     document.getElementById(id).hidden = id !== etat;
   }
 }
 
+// Montre ou referme le formulaire d'un nouveau code, toujours vide
+function ouvrirNouveauCode(ouvert) {
+  formNouveauCode.reset();
+  afficherErreurs(formNouveauCode);
+  formNouveauCode.hidden = !ouvert;
+  btnNouveauCode.setAttribute("aria-expanded", String(ouvert));
+  if (ouvert) formNouveauCode.elements.mot_de_passe.focus();
+}
+
+let utilisateurAffiche = null;
+
 function afficherConnecte(utilisateur) {
+  utilisateurAffiche = utilisateur;
+  ouvrirNouveauCode(false);
   document.getElementById("nom-utilisateur").textContent = `${utilisateur.prenom} ${utilisateur.nom}`;
   afficherEtat("connecte");
+}
+
+// Montre le code de récupération, puis fait « suite » quand l'élève dit l'avoir noté
+function afficherCode(contexte, code, suite) {
+  document.getElementById("code-contexte").textContent = contexte;
+  const zone = document.getElementById("code-valeur");
+  zone.textContent = code;
+  document.getElementById("btn-code-note").onclick = () => {
+    zone.textContent = ""; // « Précédent » ne doit pas le montrer à quelqu'un d'autre
+    suite();
+  };
+  // Une touche Entrée de trop ne doit pas faire disparaître le code
+  document.activeElement?.blur();
+  afficherEtat("code-recuperation");
 }
 
 const pluriel = (nombre, un, plusieurs) => `${nombre} ${nombre > 1 ? plusieurs : un}`;
@@ -93,7 +125,7 @@ function choisirFormulaire(id) {
   for (const bouton of document.querySelectorAll(".choix-formulaire button")) {
     bouton.setAttribute("aria-pressed", String(bouton.dataset.formulaire === id));
   }
-  for (const formulaire of [formConnexion, formInscription]) {
+  for (const formulaire of [formConnexion, formInscription, formRecuperation]) {
     formulaire.hidden = formulaire.id !== id;
   }
   afficherMessage();
@@ -136,18 +168,69 @@ surEnvoi(formInscription, async ({ confirmation, ...champs }) => {
     return;
   }
   const resultat = await creerCompte(champs);
+  if (!resultat.compteCree) {
+    if (!afficherErreurs(formInscription, resultat.erreurs)) afficherMessage(resultat.erreur);
+    return;
+  }
+  const suite = () => (resultat.ok ? entrer(resultat.utilisateur) : reprendreParConnexion(champs.email, resultat));
+  if (resultat.codeRecuperation) afficherCode("Ton compte est créé.", resultat.codeRecuperation, suite);
+  else suite();
+});
+
+document.getElementById("btn-oubli").addEventListener("click", () => {
+  choisirFormulaire("form-recuperation");
+  formRecuperation.elements.email.value = formConnexion.elements.email.value;
+  formRecuperation.elements[formRecuperation.elements.email.value ? "code" : "email"].focus();
+});
+
+surEnvoi(formRecuperation, async ({ email, code, mot_de_passe, confirmation }) => {
+  const differences = verifierConfirmation(mot_de_passe, confirmation);
+  if (differences.confirmation) {
+    afficherErreurs(formRecuperation, differences);
+    return;
+  }
+  const resultat = await recupererCompte(email, code, mot_de_passe);
   if (resultat.ok) {
-    entrer(resultat.utilisateur);
-  } else if (resultat.compteCree) {
-    // Le compte existe : inutile de le recréer, on bascule sur la connexion.
-    formInscription.reset();
-    choisirFormulaire("form-connexion");
-    formConnexion.elements.email.value = champs.email;
-    afficherMessage(`Ton compte est créé, mais la connexion a échoué. ${resultat.erreur}`);
-  } else if (!afficherErreurs(formInscription, resultat.erreurs)) {
+    formRecuperation.reset();
+    formConnexion.reset();
+    afficherCode("Ton mot de passe est changé, et ton ancien code ne marche plus.", resultat.codeRecuperation, () =>
+      entrer(resultat.utilisateur),
+    );
+  } else if (!afficherErreurs(formRecuperation, resultat.erreurs)) {
     afficherMessage(resultat.erreur);
   }
 });
+
+btnNouveauCode.addEventListener("click", () => {
+  afficherMessage();
+  ouvrirNouveauCode(formNouveauCode.hidden);
+});
+
+surEnvoi(formNouveauCode, async ({ mot_de_passe }) => {
+  const resultat = await demanderNouveauCode(mot_de_passe);
+  if (resultat.ok) {
+    ouvrirNouveauCode(false);
+    afficherCode("Ton ancien code ne marche plus.", resultat.codeRecuperation, () =>
+      afficherConnecte(utilisateurAffiche),
+    );
+  } else if (resultat.deconnecte) {
+    definirCompteCourant(null);
+    afficherEtat("formulaires");
+    choisirFormulaire("form-connexion");
+    afficherMessage("Tu n'es plus connecté. Reconnecte-toi.");
+  } else if (!afficherErreurs(formNouveauCode, resultat.erreurs)) {
+    afficherMessage(resultat.erreur);
+  }
+});
+
+// Le compte existe mais la connexion a échoué : inutile de le recréer, on bascule sur la connexion.
+function reprendreParConnexion(email, { erreur }) {
+  formInscription.reset();
+  afficherEtat("formulaires");
+  choisirFormulaire("form-connexion");
+  formConnexion.elements.email.value = email;
+  afficherMessage(`Ton compte est créé, mais la connexion a échoué. ${erreur}`);
+}
 
 document.getElementById("btn-deconnexion").addEventListener("click", async () => {
   const resultat = await seDeconnecter();

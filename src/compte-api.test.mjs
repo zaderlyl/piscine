@@ -5,6 +5,8 @@ import {
   seConnecter,
   creerCompte,
   seDeconnecter,
+  recupererCompte,
+  demanderNouveauCode,
   verifierConfirmation,
   pageRetour,
 } from "./compte-api.js";
@@ -87,11 +89,13 @@ test("seConnecter : reprend les messages du serveur", async () => {
 });
 
 test("creerCompte : inscrit puis connecte", async () => {
-  const serveur = fauxServeur([201, { ok: true, id: 1 }], [200, { ok: true, utilisateur: lea }]);
+  const inscription = { ok: true, id: 1, code_recuperation: "ABCD-EFGH-JKMN" };
+  const serveur = fauxServeur([201, inscription], [200, { ok: true, utilisateur: lea }]);
   assert.deepEqual(await creerCompte(champs, serveur.fetcher), {
     ok: true,
     utilisateur: lea,
     compteCree: true,
+    codeRecuperation: "ABCD-EFGH-JKMN",
   });
   assert.deepEqual(serveur.appels.map((a) => a.url), ["inscription.php", "connexion.php"].map(adresseApi));
 });
@@ -107,10 +111,45 @@ test("creerCompte : inscription refusée, pas de tentative de connexion", async 
 });
 
 test("creerCompte : compte créé mais connexion en échec", async () => {
-  const serveur = fauxServeur([201, { ok: true, id: 1 }], [500, { erreur: "Erreur du serveur." }]);
+  const inscription = { ok: true, id: 1, code_recuperation: "ABCD-EFGH-JKMN" };
+  const serveur = fauxServeur([201, inscription], [500, { erreur: "Erreur du serveur." }]);
   const resultat = await creerCompte(champs, serveur.fetcher);
   assert.equal(resultat.ok, false);
   assert.equal(resultat.compteCree, true);
+  assert.equal(resultat.codeRecuperation, "ABCD-EFGH-JKMN", "le compte existe : le code reste à noter");
+});
+
+test("recupererCompte : envoie e-mail, code et nouveau mot de passe", async () => {
+  const serveur = fauxServeur([200, { ok: true, utilisateur: lea, code_recuperation: "ABCD-EFGH-JKMN" }]);
+  assert.deepEqual(await recupererCompte("lea@exemple.fr", "abcd", "nouveau123", serveur.fetcher), {
+    ok: true,
+    utilisateur: lea,
+    codeRecuperation: "ABCD-EFGH-JKMN",
+  });
+  const [{ url, options }] = serveur.appels;
+  assert.equal(url, adresseApi("recuperation.php"));
+  assert.deepEqual(JSON.parse(options.body), { email: "lea@exemple.fr", code: "abcd", mot_de_passe: "nouveau123" });
+
+  const erreurs = { code: "Code de récupération incorrect." };
+  const refus = fauxServeur([401, { erreur: erreurs.code, erreurs }]);
+  const resultat = await recupererCompte("a@b.fr", "x", "y", refus.fetcher);
+  assert.equal(resultat.ok, false);
+  assert.deepEqual(resultat.erreurs, erreurs);
+});
+
+test("demanderNouveauCode : code, mot de passe refusé, session perdue", async () => {
+  const oui = fauxServeur([200, { ok: true, code_recuperation: "ABCD-EFGH-JKMN" }]);
+  assert.deepEqual(await demanderNouveauCode("motdepasse123", oui.fetcher), {
+    ok: true,
+    codeRecuperation: "ABCD-EFGH-JKMN",
+  });
+  assert.equal(oui.appels[0].url, adresseApi("nouveau-code.php"));
+
+  const faux = fauxServeur([403, { erreur: "Mot de passe incorrect." }]);
+  assert.equal((await demanderNouveauCode("x", faux.fetcher)).deconnecte, false);
+  const perdu = fauxServeur([401, { erreur: "Tu n'es pas connecté." }]);
+  assert.equal((await demanderNouveauCode("x", perdu.fetcher)).deconnecte, true);
+  assert.equal((await demanderNouveauCode("x", sansReseau)).ok, false);
 });
 
 test("seDeconnecter", async () => {

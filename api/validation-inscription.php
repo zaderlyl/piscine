@@ -17,6 +17,18 @@ function longueurTexte(string $texte): int
     return function_exists('mb_strlen') ? mb_strlen($texte, 'UTF-8') : strlen($texte);
 }
 
+// Le message à afficher si ce mot de passe est refusé, ou null.
+function erreurMotDePasse(string $motDePasse): ?string
+{
+    if (longueurTexte($motDePasse) < LONGUEUR_MIN_MOT_DE_PASSE) {
+        return "Le mot de passe doit faire au moins " . LONGUEUR_MIN_MOT_DE_PASSE . " caractères.";
+    }
+    if (strlen($motDePasse) > LONGUEUR_MAX_MOT_DE_PASSE) {
+        return "Le mot de passe est trop long (" . LONGUEUR_MAX_MOT_DE_PASSE . " octets maximum).";
+    }
+    return null;
+}
+
 function validerInscription(array $donnees, string $codeAttendu): array
 {
     $erreurs = [];
@@ -44,10 +56,9 @@ function validerInscription(array $donnees, string $codeAttendu): array
 
     // Le mot de passe n'est pas nettoyé : les espaces en font partie
     $motDePasse = $lire('mot_de_passe') ?? '';
-    if (longueurTexte($motDePasse) < LONGUEUR_MIN_MOT_DE_PASSE) {
-        $erreurs['mot_de_passe'] = "Le mot de passe doit faire au moins " . LONGUEUR_MIN_MOT_DE_PASSE . " caractères.";
-    } elseif (strlen($motDePasse) > LONGUEUR_MAX_MOT_DE_PASSE) {
-        $erreurs['mot_de_passe'] = "Le mot de passe est trop long (" . LONGUEUR_MAX_MOT_DE_PASSE . " octets maximum).";
+    $erreurMotDePasse = erreurMotDePasse($motDePasse);
+    if ($erreurMotDePasse !== null) {
+        $erreurs['mot_de_passe'] = $erreurMotDePasse;
     }
 
     // Comparaison à temps constant, et un code attendu vide n'est jamais valide

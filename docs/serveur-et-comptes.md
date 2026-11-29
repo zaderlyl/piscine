@@ -23,7 +23,7 @@ Aujourd'hui, tout est dans le navigateur d'un seul poste : la progression et le 
 ## Serveur de l'IUT : ce qu'on sait
 
 - **PHP 8.1.34** : le code de l'API ne doit rien utiliser de PHP 8.2 ou plus récent, même si la version installée en local le permet.
-- **Pas d'envoi de mails** : `mail()` répond que tout va bien, mais rien n'arrive. Pour le mot de passe oublié (#82), la solution retenue est un code de récupération donné à l'inscription, avec réinitialisation par un prof en secours.
+- **Pas d'envoi de mails** : `mail()` répond que tout va bien, mais rien n'arrive. Le mot de passe oublié passe donc par un **code de récupération** donné à l'inscription, avec un prof en secours (voir « Mot de passe oublié »). Une solution automatique par mail reste à décider pour la vraie version.
 - **Serveur partagé** : tous les élèves sont sur le même domaine (voir les limites de la session plus bas).
 
 ## À trancher
@@ -36,7 +36,7 @@ Aujourd'hui, tout est dans le navigateur d'un seul poste : la progression et le 
 
 ```
 users
-  id, email (unique), prenom, nom, mot_de_passe_hash,
+  id, email (unique), prenom, nom, mot_de_passe_hash, code_recuperation_hash,
   role ('eleve' ou 'prof'), actif, cree_le, derniere_connexion
 
 progression
@@ -46,9 +46,15 @@ progression
 tentatives_connexion
   id, email, ip, date_tentative
   connexions échouées seulement ; pas de lien avec users
+
+tentatives_recuperation
+  mêmes colonnes ; codes de récupération refusés, comptés à part
 ```
 
-Le script complet est [base/schema.sql](../base/schema.sql). Une base créée **avant** l'ajout de `tentatives_connexion` doit en plus importer [la migration 001](../base/migrations/001-tentatives-connexion.sql) (sans danger si on la lance deux fois).
+Le script complet est [base/schema.sql](../base/schema.sql). Une base **déjà créée** doit en plus importer les [migrations](../base/migrations/) qu'elle n'a pas encore, dans l'ordre :
+
+- [001](../base/migrations/001-tentatives-connexion.sql) ajoute `tentatives_connexion` (sans danger si on la lance deux fois) ;
+- [002](../base/migrations/002-code-recuperation.sql) ajoute le code de récupération. À passer **avant** de mettre en ligne les fichiers de l'API, sinon l'inscription échoue. Lancée une deuxième fois, elle s'arrête sur « Duplicate column name » : sans danger.
 
 Les promos, les brouillons et le chrono viendront dans leurs propres tables, quand on les développera. La durée de vie des données (README §14 : suppression des comptes après 3 ans, prolongation d'un an, suppression anticipée) demandera aussi une date d'expiration et un lien avec la promo.
 
@@ -67,8 +73,8 @@ Ces règles sont des **choix faits sans l'avis de l'équipe : ils pourront être
 
 [index.html](../index.html), à la racine, est la porte d'entrée (code dans `src/compte.js` ; les appels à l'API sont dans `src/compte-api.js`).
 
-- **Personne de connecté** : deux onglets, « Se connecter » et « Créer un compte ». À la création, le mot de passe est saisi deux fois et l'élève est connecté directement. Les messages de l'API s'affichent sous les champs.
-- **Déjà connecté** : « Tu es connecté en tant que… », avec « Continuer » et **« Ce n'est pas moi »**, qui déconnecte et réaffiche le formulaire (utile sur un poste partagé).
+- **Personne de connecté** : deux onglets, « Se connecter » et « Créer un compte ». À la création, le mot de passe est saisi deux fois, puis le **code de récupération** s'affiche ; après « J'ai noté mon code », l'élève arrive sur les exos, déjà connecté. Sous la connexion, **« Mot de passe oublié ? »**. Les messages de l'API s'affichent sous les champs.
+- **Déjà connecté** : « Tu es connecté en tant que… », avec « Continuer », **« Ce n'est pas moi »**, qui déconnecte et réaffiche le formulaire (utile sur un poste partagé), et **« Nouveau code de récupération »**.
 - **Travail fait sans compte** dans ce navigateur : après la connexion ou la création du compte, l'accueil demande « Est-ce ton travail ? » (voir plus bas). La question n'apparaît pas à un élève déjà connecté.
 - Après la connexion, l'élève arrive sur l'exo demandé (`index.html?exo=html/vanilla/04`). Seul un identifiant d'exo est accepté, jamais une adresse.
 
@@ -81,7 +87,42 @@ Le but est qu'un élève **ne perde pas son avancement** pour avoir travaillé s
 - **Si les comptes ne répondent pas** (panne, ou site servi sans PHP), les exos restent accessibles, avec l'avertissement « Comptes indisponibles : ta progression reste seulement dans ce navigateur ». Une panne ne bloque pas une séance.
 - **Ce n'est pas une protection** : les exos sont des fichiers publics, et ce contrôle se fait dans le navigateur. Les données, elles, sont protégées par l'API.
 - « Ce n'est pas moi » et « Se déconnecter » **n'effacent pas** les données gardées dans le navigateur, mais le compte suivant ne les voit pas et ne les reçoit pas.
-- Un mot de passe oublié bloque l'élève tant que #82 n'est pas fait.
+- Un élève qui a oublié son mot de passe n'est pas bloqué : voir « Mot de passe oublié ».
+
+## Mot de passe oublié
+
+Ces règles sont des **choix faits sans l'avis de l'équipe : ils pourront être modifiés**.
+
+### Le code de récupération
+
+- Il a la forme `K7MP-2QXD-9RTF`, sans les caractères faciles à confondre (0 et O, 1, I et L). La saisie est acceptée en minuscules, avec ou sans tirets.
+- Il est affiché **une seule fois**. La base n'en garde que le hachage SHA-256 ([api/code-recuperation.php](../api/code-recuperation.php)).
+- Il ne sert **qu'une fois** : « Mot de passe oublié ? » demande l'e-mail, le code et un nouveau mot de passe, puis connecte l'élève et affiche un **nouveau code**.
+- Un élève connecté peut demander un nouveau code depuis l'accueil, en ressaisissant son mot de passe. L'ancien cesse de fonctionner. C'est aussi le moyen d'obtenir un code pour un compte créé avant cette fonctionnalité.
+- Avec l'e-mail, le code suffit à prendre le compte : l'élève doit le garder pour lui.
+
+### Code perdu : la marche à suivre du prof
+
+**Vérifier d'abord que la demande vient bien de l'élève** (en personne). Le prof ne réinitialise pas le mot de passe : il crée un code, et l'élève choisit lui-même son mot de passe.
+
+1. Dans phpMyAdmin, choisir la base, onglet **SQL**, et **vider la zone de texte** (elle peut contenir une requête déjà écrite).
+2. Coller ces trois instructions en remplaçant l'e-mail **aux deux endroits**, puis les exécuter **ensemble** :
+
+```sql
+SET @code = UPPER(SUBSTRING(SHA2(CONCAT(UUID(), RAND()), 256), 1, 12));
+UPDATE users SET code_recuperation_hash = SHA2(@code, 256) WHERE email = 'eleve@exemple.fr';
+SELECT CONCAT_WS('-', SUBSTRING(@code, 1, 4), SUBSTRING(@code, 5, 4), SUBSTRING(@code, 9, 4)) AS code_a_donner,
+       COUNT(*) AS compte_trouve
+FROM users
+WHERE email = 'eleve@exemple.fr' AND BINARY code_recuperation_hash = BINARY SHA2(@code, 256);
+```
+
+3. Si `compte_trouve` vaut **1**, donner `code_a_donner` à l'élève. S'il vaut **0**, aucun compte n'a cet e-mail : le code affiché ne sert à rien.
+4. L'élève ouvre « Mot de passe oublié ? » et saisit ce code. Sa progression est conservée.
+
+Ce code n'expire pas avec le temps : il fonctionne jusqu'à ce qu'il soit utilisé ou remplacé.
+
+**Limite** : changer le mot de passe ne ferme pas les sessions déjà ouvertes sur d'autres postes, qui durent 24 h au maximum.
 
 ## La progression dans le navigateur
 
@@ -121,8 +162,10 @@ Toutes les réponses sont en JSON. En cas d'échec, `erreur` contient un message
 
 | Script | Requête | Succès | Échecs |
 |---|---|---|---|
-| `api/inscription.php` | `POST` `{ email, prenom, nom, mot_de_passe, code }` | `201` `{ ok, id }` | `400` champs incorrects, `409` e-mail déjà utilisé |
+| `api/inscription.php` | `POST` `{ email, prenom, nom, mot_de_passe, code }` | `201` `{ ok, id, code_recuperation }` | `400` champs incorrects, `409` e-mail déjà utilisé |
 | `api/connexion.php` | `POST` `{ email, mot_de_passe }` | `200` `{ ok, utilisateur }` | `400` champs manquants, `401` e-mail inconnu ou mot de passe incorrect, `403` compte désactivé, `429` trop d'essais |
+| `api/recuperation.php` | `POST` `{ email, code, mot_de_passe }` (le nouveau) | `200` `{ ok, utilisateur, code_recuperation }`, et l'élève est connecté | `400` champs incorrects (le code n'est pas consommé), `401` e-mail inconnu ou code incorrect, `403` compte désactivé, `429` trop d'essais |
+| `api/nouveau-code.php` | `POST` `{ mot_de_passe }` | `200` `{ ok, code_recuperation }` | `400` mot de passe absent, `401` personne n'est connecté, `403` mot de passe incorrect, `429` trop d'essais |
 | `api/deconnexion.php` | `POST`, sans corps | `200` `{ ok }`, même si personne n'était connecté | |
 | `api/moi.php` | `GET` | `200` `{ utilisateur }` | `401` personne n'est connecté |
 | `api/progression.php` | `GET` | `200` `{ utilisateur, progression }` | `401` personne n'est connecté |
@@ -164,12 +207,17 @@ Ces règles sont des **choix faits sans l'avis de l'équipe : ils pourront être
 - Les tentatives de plus d'un jour sont effacées à la connexion suivante.
 - Les messages disent si c'est l'e-mail ou le mot de passe qui ne va pas. C'est un choix : plus clair pour l'élève, mais il permet de savoir quels e-mails ont un compte.
 
+Les deux scripts du mot de passe oublié suivent la même règle (5 échecs en 15 minutes) :
+
+- **`recuperation.php`** compte les codes refusés **à part** (table `tentatives_recuperation`) : un élève bloqué à la connexion peut encore utiliser son code, et une récupération réussie lève les deux blocages. Pour débloquer à la main : `DELETE FROM tentatives_recuperation WHERE email = '…';`
+- **`nouveau-code.php`** partage le compteur de la **connexion**, puisqu'on y devine le même mot de passe.
+
 ### Session
 
 - Elle dure **24 h** à partir de la saisie du mot de passe, vérifiées aussi par le serveur.
 - Cookie `piscine_session` : `HttpOnly`, `SameSite=Lax`, `Secure` en HTTPS seulement (pour que le développement local en HTTP marche), et limité au dossier de l'application.
 - L'identifiant de session change à la connexion.
-- Un compte supprimé ou désactivé perd sa session à son prochain appel de `moi.php` ou de `progression.php`. **Tout script réservé aux connectés doit faire la même vérification**, avec `compteConnecte($pdo)` de `api/session.php`.
+- Un compte supprimé ou désactivé perd sa session à son prochain appel de `moi.php`, `progression.php` ou `nouveau-code.php`. **Tout script réservé aux connectés doit faire la même vérification**, avec `compteConnecte($pdo)` de `api/session.php`.
 
 Limites sur le serveur partagé de l'IUT :
 

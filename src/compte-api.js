@@ -57,13 +57,41 @@ export async function seConnecter(email, motDePasse, fetcher) {
 
 // Crée le compte puis connecte l'élève. champs : { email, prenom, nom, mot_de_passe, code }
 // En cas d'échec, « compteCree » dit si le compte existe malgré tout (seule la connexion a échoué).
+// Quand le compte est créé, « codeRecuperation » est à montrer à l'élève : il n'est donné qu'ici.
 export async function creerCompte(champs, fetcher) {
   const reponse = await appelerApi("inscription.php", { methode: "POST", corps: champs }, fetcher);
   if (reponse?.statut !== 201) {
     return { ...echec(reponse), compteCree: false };
   }
   const connexion = await seConnecter(champs.email, champs.mot_de_passe, fetcher);
-  return { ...connexion, compteCree: true };
+  return { ...connexion, compteCree: true, codeRecuperation: reponse.donnees.code_recuperation };
+}
+
+// Mot de passe oublié : { ok: true, utilisateur, codeRecuperation } (le nouveau code) ou un échec
+export async function recupererCompte(email, code, motDePasse, fetcher) {
+  const reponse = await appelerApi(
+    "recuperation.php",
+    { methode: "POST", corps: { email, code, mot_de_passe: motDePasse } },
+    fetcher,
+  );
+  const { utilisateur, code_recuperation: codeRecuperation } = reponse?.donnees ?? {};
+  if (reponse?.statut === 200 && utilisateur && codeRecuperation) {
+    return { ok: true, utilisateur, codeRecuperation };
+  }
+  return echec(reponse);
+}
+
+// Un nouveau code pour le compte connecté : { ok: true, codeRecuperation } ou un échec, avec
+// « deconnecte » quand la session n'existe plus.
+export async function demanderNouveauCode(motDePasse, fetcher) {
+  const reponse = await appelerApi(
+    "nouveau-code.php",
+    { methode: "POST", corps: { mot_de_passe: motDePasse } },
+    fetcher,
+  );
+  const codeRecuperation = reponse?.donnees.code_recuperation;
+  if (reponse?.statut === 200 && codeRecuperation) return { ok: true, codeRecuperation };
+  return { ...echec(reponse), deconnecte: reponse?.statut === 401 };
 }
 
 export async function seDeconnecter(fetcher) {
