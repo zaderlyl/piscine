@@ -310,6 +310,18 @@ font-family: sans-serif;
   border-color: #bbb;
 }
 
+/* Compte connecté (ou avertissement), à droite de la barre de progression */
+#zone-compte {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#zone-compte .alerte-compte {
+  color: #8a5300;
+}
+
 #msg-progression {
   font-size: 12px;
   font-weight: 500;
