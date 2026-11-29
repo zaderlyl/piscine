@@ -32,7 +32,10 @@ export function marquerReussi(exo, stockage = null) {
     s.setItem(CLE_PROGRESSION, JSON.stringify(progression));
   } catch {
     console.error("Erreur lors de la sauvegarde de la prog");
+    return;
   }
+  // Une nouvelle réussite : compte-exos.js l'envoie au serveur
+  if (typeof window !== "undefined") window.dispatchEvent(new Event("piscine:reussite"));
 }
 
 export async function chargerListeExos() {

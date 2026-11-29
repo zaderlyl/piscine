@@ -71,6 +71,26 @@ export async function seDeconnecter(fetcher) {
   return reponse?.statut === 200 ? { ok: true } : echec(reponse);
 }
 
+function resultatProgression(reponse) {
+  const { utilisateur, progression } = reponse?.donnees ?? {};
+  if (reponse?.statut !== 200 || !utilisateur || !progression || typeof progression !== "object") {
+    return echec(reponse);
+  }
+  return { ok: true, utilisateur, progression };
+}
+
+// { ok: true, utilisateur: identifiant, progression } : la progression enregistrée sur le serveur
+export async function lireProgressionServeur(fetcher) {
+  return resultatProgression(await appelerApi("progression.php", {}, fetcher));
+}
+
+// Ajoute des réussites au compte « utilisateur ». Le serveur refuse si la session est à un autre.
+export async function envoyerProgression(utilisateur, progression, fetcher) {
+  return resultatProgression(
+    await appelerApi("progression.php", { methode: "POST", corps: { utilisateur, progression } }, fetcher),
+  );
+}
+
 // Les erreurs de la double saisie du mot de passe, que le serveur ne peut pas voir.
 export function verifierConfirmation(motDePasse, confirmation) {
   return motDePasse === confirmation ? {} : { confirmation: "Les deux mots de passe sont différents." };

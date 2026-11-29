@@ -4,10 +4,11 @@ declare(strict_types=1);
 // Progression du compte connecté.
 // Requêtes : GET, pour la lire
 //            POST avec un corps JSON { progression: { "html/vanilla/04": { reussi: true, date } } },
-//            pour enregistrer une ou plusieurs réussites (même forme que la réponse du GET)
-// Réponses : 200 { progression } (le POST ajoute « ok » et « ignorees »), 400 liste absente
-//            ou trop longue, 401 personne n'est connecté, 405 mauvaise méthode,
-//            500 erreur du serveur.
+//            pour enregistrer une ou plusieurs réussites (même forme que la réponse du GET).
+//            Champ facultatif « utilisateur » : le compte auquel la liste est destinée.
+// Réponses : 200 { utilisateur, progression } (le POST ajoute « ok » et « ignorees »), 400 liste
+//            absente ou trop longue, 401 personne n'est connecté, 405 mauvaise méthode,
+//            409 liste destinée à un autre compte, 500 erreur du serveur.
 
 require_once __DIR__ . '/outils.php';
 require_once __DIR__ . '/session.php';
@@ -102,7 +103,12 @@ try {
 
     $reponse = [];
     if ($methode === 'POST') {
-        $envoi = lireCorpsJson()['progression'] ?? null;
+        $corps = lireCorpsJson();
+        // Poste partagé : si la session a changé de compte entre-temps, on n'enregistre rien.
+        if (array_key_exists('utilisateur', $corps) && $corps['utilisateur'] !== (int) $compte['id']) {
+            repondreJson(409, ['erreur' => "Cette progression est destinée à un autre compte."]);
+        }
+        $envoi = $corps['progression'] ?? null;
         if (!is_array($envoi)) {
             repondreJson(400, ['erreur' => "Il manque la liste « progression »."]);
         }
@@ -112,6 +118,8 @@ try {
         $reponse = ['ok' => true, 'ignorees' => enregistrerProgression($pdo, $compte['id'], $envoi)];
     }
 
+    // L'identifiant dit au navigateur à qui est cette progression.
+    $reponse['utilisateur'] = (int) $compte['id'];
     // (object) : sans réussite, la réponse doit être {} et non [].
     $reponse['progression'] = (object) lireProgression($pdo, $compte['id']);
     repondreJson(200, $reponse);

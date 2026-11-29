@@ -70,6 +70,12 @@ function afficherSuivant() {
   boutonSuivant.classList.toggle("cache", !(suivant && estReussi(EXO) && !bloquePtp));
 }
 
+// Des réussites sont arrivées du serveur (compte-exos.js)
+window.addEventListener("piscine:progression-recue", () => {
+  menuNavigation.mettreAJour();
+  afficherSuivant();
+});
+
 boutonSuivant.addEventListener("click", () => {
   const params = new URLSearchParams(location.search);
   params.set("exo", suivant);
@@ -83,8 +89,10 @@ const exo = await chargerExo(FICHIER_EXO);
 // sinon chaque frappe compterait comme un nouvel exo validé (et relancerait le tirage).
 let ptpPrevenu = estReussi(EXO);
 async function validerExo() {
+  // Une réussite reçue du serveur depuis l'ouverture de la page n'est pas une nouvelle réussite
+  const dejaReussi = estReussi(EXO);
   marquerReussi(EXO);
-  if (!ptpPrevenu) {
+  if (!ptpPrevenu && !dejaReussi) {
     ptpPrevenu = true;
     await notifierValidationExo(EXO, exo.ptp !== "non");
   }

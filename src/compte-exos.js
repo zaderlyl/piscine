@@ -4,6 +4,7 @@
 // Ce n'est pas une protection : les exos sont des fichiers publics.
 import { quiEstConnecte, seDeconnecter } from "./compte-api.js";
 import { definirCompteCourant, estChangementDeCompte } from "./espace-compte.js";
+import { creerSynchro } from "./synchro.js";
 
 const ACCUEIL = "../index.html";
 const zone = document.getElementById("zone-compte");
@@ -41,6 +42,18 @@ function afficherCompte(utilisateur) {
   zone.append(bouton);
 }
 
+// Envoie les réussites au serveur et récupère les siennes : à l'ouverture, puis à chaque réussite
+function demarrerSynchro(utilisateur) {
+  const synchroniser = creerSynchro(utilisateur.id);
+  const lancer = async () => {
+    const { ajoutes } = await synchroniser();
+    // script.js met alors à jour le menu et le bouton « Exo suivant »
+    if (ajoutes) window.dispatchEvent(new Event("piscine:progression-recue"));
+  };
+  window.addEventListener("piscine:reussite", lancer);
+  lancer();
+}
+
 // Une page reprise par le bouton « Précédent » est revérifiée (par exemple après une déconnexion)
 window.addEventListener("pageshow", (evenement) => {
   if (evenement.persisted) location.reload();
@@ -54,8 +67,12 @@ window.addEventListener("storage", (evenement) => {
 const { disponible, utilisateur } = await quiEstConnecte();
 if (utilisateur) {
   // La page a été chargée avec les données d'un autre compte : on la recharge avec les bonnes
-  if (definirCompteCourant(utilisateur.id)) location.reload();
-  else afficherCompte(utilisateur);
+  if (definirCompteCourant(utilisateur.id)) {
+    location.reload();
+  } else {
+    afficherCompte(utilisateur);
+    demarrerSynchro(utilisateur);
+  }
 } else if (disponible) {
   definirCompteCourant(null);
   // replace : « Précédent » ne ramène pas sur une page qui renverrait aussitôt ici
