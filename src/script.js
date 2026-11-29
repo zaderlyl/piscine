@@ -2,6 +2,7 @@ import { cleLocale } from "./espace-compte.js";
 import { chargerExo } from "./exo.js";
 import { creerMenuNavigation } from "./navigation.js";
 import { demarrerChrono } from "./chrono.js";
+import { attendrePremiereSynchro } from "./premiere-synchro.js";
 import { monterProgressionUi } from "./progression-ui.js";
 import { monterPanneauCours } from "./panneaux/cours.js";
 import { monterPanneauDepotExo } from "./panneaux/depot.js";
@@ -35,18 +36,20 @@ const docOnglet = document.getElementById("doc-onglet");
 const listeExos = await chargerListeExos();
 
 // exo choisi dans l'adresse, par exemple ?exo=html/vanilla/04 (sinon : le premier non réussi)
-function choisirExo() {
+async function choisirExo() {
   const params = new URLSearchParams(location.search);
   const demande = params.get("exo");
   if (/^[\w/-]+$/.test(demande || "")) return demande;
 
+  // Sur un nouveau poste, les réussites sont d'abord sur le serveur
+  await attendrePremiereSynchro();
   const choisi = exoParDefaut(listeExos, lireProgression());
   // L'adresse précise ensuite l'exo : recharger la page après une réussite n'en change pas
   params.set("exo", choisi);
   history.replaceState(null, "", `?${params}${location.hash}`);
   return choisi;
 }
-const EXO = choisirExo();
+const EXO = await choisirExo();
 
 // Temps actif de l'élève sur cet exo (enregistré dans le localStorage, rien n'est affiché)
 demarrerChrono(EXO);
