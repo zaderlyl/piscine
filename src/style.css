@@ -677,7 +677,7 @@ body.cours-seul #enonce {
   font-size: 16px;
 }
 
-/* ---- Page « Mon compte » (compte.html) ---- */
+/* ---- Accueil et compte (index.html à la racine) ---- */
 body.page-compte {
   display: block;
   height: auto;
@@ -761,7 +761,7 @@ body.page-compte {
 }
 
 .page-compte form button[type="submit"],
-#btn-deconnexion {
+.page-compte .bouton {
   margin-top: 16px;
   padding: 10px;
   border: 0;
@@ -775,4 +775,23 @@ body.page-compte {
 .page-compte button:disabled {
   opacity: 0.6;
   cursor: wait;
+}
+
+.page-compte .bouton {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+}
+
+#btn-deconnexion {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px;
+  border: 1px solid #bbb;
+  border-radius: 4px;
+  background: white;
+  color: #222;
+  font-size: 15px;
+  cursor: pointer;
 }

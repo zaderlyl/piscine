@@ -3,26 +3,27 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
-  <link rel="stylesheet" href="style.css">
-  <title>Mon compte · Piscine</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="src/style.css">
+  <title>Piscine</title>
 </head>
 <body class="page-compte">
   <main>
-    <p><a id="lien-retour" href="index.html">← Retour aux exos</a></p>
-    <h1>Mon compte</h1>
+    <h1>Piscine</h1>
 
     <p id="chargement">Chargement…</p>
     <p id="message" role="alert" hidden></p>
 
-    <p id="indisponible" hidden>
-      Les comptes ne sont pas disponibles ici. Tu peux continuer les exos : ta progression
-      reste enregistrée dans ce navigateur.
-    </p>
+    <section id="indisponible" hidden>
+      <p>Les comptes ne répondent pas. Tu peux quand même faire les exos, mais ta progression
+        restera <strong>seulement dans ce navigateur</strong>.</p>
+      <a class="bouton" href="src/index.html" data-retour>Continuer vers les exos</a>
+    </section>
 
     <section id="connecte" hidden>
       <p>Tu es connecté en tant que <strong id="nom-utilisateur"></strong>.</p>
-      <button id="btn-deconnexion" type="button">Se déconnecter</button>
+      <a class="bouton" href="src/index.html" data-retour>Continuer</a>
+      <button id="btn-deconnexion" type="button">Ce n'est pas moi</button>
     </section>
 
     <section id="formulaires" hidden>
@@ -83,6 +84,6 @@
       </form>
     </section>
   </main>
-  <script type="module" src="compte.js"></script>
+  <script type="module" src="src/compte.js"></script>
 </body>
 </html>

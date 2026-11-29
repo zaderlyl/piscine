@@ -1,7 +1,8 @@
 // Appels à l'API des comptes (voir docs/serveur-et-comptes.md), sans rien afficher.
 // Aucune de ces fonctions ne lève d'erreur : elles renvoient toujours un résultat lisible.
 
-const BASE_API = "../api/";
+// Calculée depuis ce fichier : la même adresse quelle que soit la page qui l'importe.
+const BASE_API = new URL("../api/", import.meta.url).href;
 const MESSAGE_INDISPONIBLE = "Les comptes ne sont pas disponibles ici.";
 const FORMAT_ID_EXO = /^[a-z0-9_-]+(\/[a-z0-9_-]+)+$/i; // ex. html/vanilla/04
 
@@ -75,8 +76,9 @@ export function verifierConfirmation(motDePasse, confirmation) {
   return motDePasse === confirmation ? {} : { confirmation: "Les deux mots de passe sont différents." };
 }
 
-// La page où revenir après la connexion. On n'accepte qu'un identifiant d'exo, jamais une
-// adresse : un lien piégé ne peut pas envoyer l'élève sur un autre site.
+// La page des exos à ouvrir après la connexion, vue depuis l'accueil. On n'accepte qu'un
+// identifiant d'exo, jamais une adresse : un lien piégé ne peut pas envoyer l'élève ailleurs.
 export function pageRetour(exo) {
-  return typeof exo === "string" && FORMAT_ID_EXO.test(exo) ? `index.html?exo=${exo}` : "index.html";
+  const page = "src/index.html";
+  return typeof exo === "string" && FORMAT_ID_EXO.test(exo) ? `${page}?exo=${exo}` : page;
 }

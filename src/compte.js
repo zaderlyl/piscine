@@ -1,4 +1,4 @@
-// Page « Mon compte » : connexion, création de compte et déconnexion.
+// Page d'accueil (index.html à la racine) : connexion, création de compte et déconnexion.
 import {
   quiEstConnecte,
   seConnecter,
@@ -8,9 +8,9 @@ import {
   pageRetour,
 } from "./compte-api.js";
 
-// L'exo d'où vient l'élève, par exemple compte.html?exo=html/vanilla/04
+// L'exo demandé par l'élève, par exemple index.html?exo=html/vanilla/04
 const retour = pageRetour(new URLSearchParams(location.search).get("exo"));
-document.getElementById("lien-retour").href = retour;
+for (const lien of document.querySelectorAll("a[data-retour]")) lien.href = retour;
 
 const formConnexion = document.getElementById("form-connexion");
 const formInscription = document.getElementById("form-inscription");

@@ -27,6 +27,9 @@ const sansReseau = async () => {
   throw new TypeError("fetch failed");
 };
 
+// L'API est dans le dossier voisin de src/
+const adresseApi = (script) => new URL(`../api/${script}`, import.meta.url).href;
+
 const lea = { id: 1, prenom: "Léa", nom: "Test", role: "eleve" };
 const champs = {
   email: "lea@exemple.fr",
@@ -39,7 +42,7 @@ const champs = {
 test("quiEstConnecte : connecté, pas connecté", async () => {
   const oui = fauxServeur([200, { utilisateur: lea }]);
   assert.deepEqual(await quiEstConnecte(oui.fetcher), { disponible: true, utilisateur: lea });
-  assert.equal(oui.appels[0].url, "../api/moi.php");
+  assert.equal(oui.appels[0].url, adresseApi("moi.php"));
 
   const non = fauxServeur([401, { erreur: "Tu n'es pas connecté." }]);
   assert.deepEqual(await quiEstConnecte(non.fetcher), { disponible: true, utilisateur: null });
@@ -59,7 +62,7 @@ test("seConnecter : envoie les champs en JSON et renvoie l'utilisateur", async (
   const resultat = await seConnecter("lea@exemple.fr", "motdepasse123", serveur.fetcher);
   assert.deepEqual(resultat, { ok: true, utilisateur: lea });
   const [{ url, options }] = serveur.appels;
-  assert.equal(url, "../api/connexion.php");
+  assert.equal(url, adresseApi("connexion.php"));
   assert.equal(options.method, "POST");
   assert.deepEqual(JSON.parse(options.body), { email: "lea@exemple.fr", mot_de_passe: "motdepasse123" });
 });
@@ -90,7 +93,7 @@ test("creerCompte : inscrit puis connecte", async () => {
     utilisateur: lea,
     compteCree: true,
   });
-  assert.deepEqual(serveur.appels.map((a) => a.url), ["../api/inscription.php", "../api/connexion.php"]);
+  assert.deepEqual(serveur.appels.map((a) => a.url), ["inscription.php", "connexion.php"].map(adresseApi));
 });
 
 test("creerCompte : inscription refusée, pas de tentative de connexion", async () => {
@@ -123,8 +126,8 @@ test("verifierConfirmation", () => {
 });
 
 test("pageRetour : seulement un identifiant d'exo", () => {
-  assert.equal(pageRetour("html/vanilla/04"), "index.html?exo=html/vanilla/04");
+  assert.equal(pageRetour("html/vanilla/04"), "src/index.html?exo=html/vanilla/04");
   for (const piege of [null, "", "https://mechant.fr", "//mechant.fr", "javascript:alert(1)", "a/../b", "a/b?x=1", "html"]) {
-    assert.equal(pageRetour(piege), "index.html", String(piege));
+    assert.equal(pageRetour(piege), "src/index.html", String(piege));
   }
 });
