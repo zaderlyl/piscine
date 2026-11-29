@@ -17,7 +17,7 @@ Aujourd'hui, tout est dans le navigateur d'un seul poste : la progression et le 
 - **Hébergement confirmé** : le serveur de l'IUT, avec phpMyAdmin pour administrer la base. Les versions de PHP et MySQL sont des versions standard récentes. Les fichiers sont déposés avec FileZilla (SFTP), sans `git pull` sur le serveur.
 - **Développement en local** : PHP et MySQL sur chaque poste, une base créée par un script SQL versionné. Le serveur de l'IUT sert pour la mise en ligne, pas pour développer.
 - **Compte obligatoire** pour faire les exos (voir « Les écrans » plus bas).
-- **Filet local** : le `localStorage` reste en secours. Quand la synchronisation existera (#80), la base fera foi et la progression locale sera envoyée au premier login. **Aujourd'hui, la progression reste uniquement dans le navigateur.**
+- **Filet local** : le `localStorage` reste en secours. Les réussites sont synchronisées avec la base, qui les garde d'un poste à l'autre (voir « La progression dans le navigateur »). Les brouillons restent dans le navigateur.
 - **Comptes profs** : le code d'inscription ne crée que des comptes `eleve`. Un compte `prof` est créé à la main en base (phpMyAdmin).
 
 ## Serveur de l'IUT : ce qu'on sait
@@ -57,7 +57,7 @@ Les promos, les brouillons et le chrono viendront dans leurs propres tables, qua
 1. **Inscription** : mail, prénom, nom, mot de passe, code d'inscription. Le mot de passe est enregistré avec `password_hash`.
 2. **Connexion** : session PHP dans un cookie `HttpOnly`.
 3. **Progression** : récupérer ce qui est réussi, et enregistrer la réussite d'un exo.
-4. **Migration** : au premier login, envoyer la progression du `localStorage` au serveur.
+4. **Migration** : après la connexion, proposer d'ajouter au compte le travail fait sans compte.
 
 ## Les écrans
 
@@ -69,18 +69,51 @@ Ces règles sont des **choix faits sans l'avis de l'équipe : ils pourront être
 
 - **Personne de connecté** : deux onglets, « Se connecter » et « Créer un compte ». À la création, le mot de passe est saisi deux fois et l'élève est connecté directement. Les messages de l'API s'affichent sous les champs.
 - **Déjà connecté** : « Tu es connecté en tant que… », avec « Continuer » et **« Ce n'est pas moi »**, qui déconnecte et réaffiche le formulaire (utile sur un poste partagé).
+- **Travail fait sans compte** dans ce navigateur : après la connexion ou la création du compte, l'accueil demande « Est-ce ton travail ? » (voir plus bas). La question n'apparaît pas à un élève déjà connecté.
 - Après la connexion, l'élève arrive sur l'exo demandé (`index.html?exo=html/vanilla/04`). Seul un identifiant d'exo est accepté, jamais une adresse.
 
 ### Le compte obligatoire
 
 La page des exos ([src/compte-exos.js](../src/compte-exos.js)) renvoie à l'accueil toute personne non connectée, puis la ramène sur son exo. Connectée, elle voit son prénom et « Se déconnecter » en bas de page.
 
-Le but est qu'un élève **ne perde pas son avancement** pour avoir travaillé sans compte. Cet objectif ne sera atteint qu'avec la synchronisation (#80).
+Le but est qu'un élève **ne perde pas son avancement** pour avoir travaillé sans compte.
 
 - **Si les comptes ne répondent pas** (panne, ou site servi sans PHP), les exos restent accessibles, avec l'avertissement « Comptes indisponibles : ta progression reste seulement dans ce navigateur ». Une panne ne bloque pas une séance.
 - **Ce n'est pas une protection** : les exos sont des fichiers publics, et ce contrôle se fait dans le navigateur. Les données, elles, sont protégées par l'API.
-- « Ce n'est pas moi » et « Se déconnecter » **n'effacent pas** la progression gardée dans le navigateur. À régler avec #80, pour qu'elle ne parte pas sur le compte de l'élève suivant.
+- « Ce n'est pas moi » et « Se déconnecter » **n'effacent pas** les données gardées dans le navigateur, mais le compte suivant ne les voit pas et ne les reçoit pas.
 - Un mot de passe oublié bloque l'élève tant que #82 n'est pas fait.
+
+## La progression dans le navigateur
+
+Ces règles sont des **choix faits sans l'avis de l'équipe : ils pourront être modifiés**.
+
+### Un espace par compte
+
+La progression, les brouillons et les raccourcis Emmet sont rangés séparément pour chaque compte ([src/espace-compte.js](../src/espace-compte.js)). L'export et l'import ne portent que sur le compte affiché. Les données sans compte restent sous leurs anciennes clés : c'est la réserve « sans compte ». Si un autre onglet change de compte, la page des exos se recharge.
+
+Cette séparation évite les mélanges, **ce n'est pas une protection** : qui a accès au navigateur peut lire tout son `localStorage`.
+
+Le navigateur retient le dernier compte connecté, pour que l'élève retrouve ses données pendant une panne. Il l'oublie à la déconnexion, ou quand le serveur confirme que personne n'est connecté. **Limite** : si un élève ne s'est pas déconnecté et que les comptes sont en panne, le suivant travaille dans son espace, et ses réussites partiront sur ce compte.
+
+### La synchronisation
+
+À l'ouverture de la page des exos, puis à chaque nouvelle réussite ([src/synchro.js](../src/synchro.js)) :
+
+- le navigateur reçoit les réussites du serveur, et le menu est mis à jour ;
+- il envoie au serveur celles qui lui manquent ;
+- rien n'est jamais retiré ;
+- si la session appartient à un autre compte que celui de la page, rien n'est échangé ;
+- en cas d'échec, rien n'est affiché : les réussites restent dans le navigateur et l'envoi est refait à la synchronisation suivante.
+
+**Les brouillons et les raccourcis Emmet ne sont pas synchronisés** : le code en cours ne suit pas l'élève sur un autre poste. C'est un choix provisoire, en attendant une décision (#190).
+
+### Le travail fait sans compte
+
+Il date d'avant le compte obligatoire, ou d'une panne. Sur un poste partagé, il peut être à quelqu'un d'autre : rien n'est repris sans un « Oui » ([src/reprise.js](../src/reprise.js)).
+
+- La question indique le nombre d'exos réussis et de brouillons. Les raccourcis Emmet seuls ne la déclenchent pas.
+- **Oui** : tout passe dans le compte, puis la réserve est vidée. Le compte garde ce qu'il avait déjà. S'il avait un brouillon sur le même exo, celui fait sans compte est conservé dans le navigateur, sans être affiché.
+- **Non** : rien ne bouge. La question n'est plus posée à ce compte, sauf si la liste des exos réussis ou des brouillons sans compte change. Elle est toujours posée aux autres comptes.
 
 ## L'API des comptes
 
@@ -92,10 +125,10 @@ Toutes les réponses sont en JSON. En cas d'échec, `erreur` contient un message
 | `api/connexion.php` | `POST` `{ email, mot_de_passe }` | `200` `{ ok, utilisateur }` | `400` champs manquants, `401` e-mail inconnu ou mot de passe incorrect, `403` compte désactivé, `429` trop d'essais |
 | `api/deconnexion.php` | `POST`, sans corps | `200` `{ ok }`, même si personne n'était connecté | |
 | `api/moi.php` | `GET` | `200` `{ utilisateur }` | `401` personne n'est connecté |
-| `api/progression.php` | `GET` | `200` `{ progression }` | `401` personne n'est connecté |
-| `api/progression.php` | `POST` `{ progression }` | `200` `{ ok, ignorees, progression }` | `400` liste absente ou trop longue, `401` personne n'est connecté |
+| `api/progression.php` | `GET` | `200` `{ utilisateur, progression }` | `401` personne n'est connecté |
+| `api/progression.php` | `POST` `{ utilisateur?, progression }` | `200` `{ ok, ignorees, utilisateur, progression }` | `400` liste absente ou trop longue, `401` personne n'est connecté, `409` liste destinée à un autre compte |
 
-`utilisateur` contient `id`, `prenom`, `nom` et `role`. Tous les scripts répondent aussi `405` (mauvaise méthode) et ceux qui peuvent échouer côté serveur `500`, sans détail technique : la cause est écrite dans le journal d'erreurs de PHP.
+Pour la connexion et `moi.php`, `utilisateur` contient `id`, `prenom`, `nom` et `role` ; pour la progression, c'est seulement l'identifiant du compte (un nombre). Tous les scripts répondent aussi `405` (mauvaise méthode) et ceux qui peuvent échouer côté serveur `500`, sans détail technique : la cause est écrite dans le journal d'erreurs de PHP.
 
 L'inscription ne connecte pas : il faut ensuite appeler la connexion.
 
@@ -113,11 +146,12 @@ L'inscription ne connecte pas : il faut ensuite appeler la connexion.
 
 Ces règles sont des **choix faits sans l'avis de l'équipe : ils pourront être modifiés**.
 
-- Le `POST` reçoit une **liste** : un seul exo en usage normal, toute la progression locale au premier login (#80). Il ajoute des réussites sans jamais en retirer, et renvoie toute la progression du compte.
+- Le `POST` reçoit une **liste** des réussites qui manquent au serveur. Il ajoute des réussites sans jamais en retirer, et renvoie toute la progression du compte.
 - Un exo déjà réussi garde sa **première date enregistrée**, même si l'envoi en propose une plus ancienne.
 - La **date du navigateur** est gardée si elle est valide : format ISO avec fuseau (`Z` ou `+02:00`), jour qui existe, entre 2020 et maintenant. Sinon, ou si elle est absente, le serveur met la sienne. Un poste dont l'horloge avance voit donc ses dates remplacées. Les dates sont renvoyées en temps universel, à la seconde.
 - Une ligne est **ignorée** (et comptée dans `ignorees`) si l'identifiant est mal formé ou dépasse 100 caractères, ou si `reussi` ne vaut pas `true`. Le reste de la liste est enregistré. Le serveur ne vérifie pas que l'exo existe.
-- **500 exos** au maximum par envoi ; au-delà, rien n'est enregistré.
+- **500 exos** au maximum par envoi ; au-delà, rien n'est enregistré. Le navigateur découpe donc les longues listes.
+- `utilisateur`, facultatif dans l'envoi, désigne le compte auquel la liste est destinée. S'il ne correspond pas à celui de la session, rien n'est enregistré (`409`) : sur un poste partagé, la session a pu changer entre-temps.
 - L'enregistrement est fait en une transaction : tout ou rien en cas de panne.
 
 ### Limite des essais de connexion
@@ -166,5 +200,5 @@ Une fois ce document validé, un découpage possible (à ajuster) :
 3. Connexion, déconnexion et session.
 4. API de la progression.
 5. Écrans de connexion et d'inscription dans l'interface.
-6. Migration de la progression locale au premier login.
+6. Reprise du travail fait sans compte et synchronisation de la progression.
 7. Documentation de l'installation locale.

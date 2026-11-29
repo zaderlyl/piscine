@@ -1,7 +1,9 @@
 import { EditorView } from "https://esm.sh/codemirror@6.0.1";
 import expand from "https://esm.sh/emmet@2.4.11";
 
-const CLE_EMMET = "piscine-emmet";
+import { cleLocale } from "./espace-compte.js";
+
+const CLE_EMMET = cleLocale("piscine-emmet");
 
 function lireEmmet() {
   try{
