@@ -19,23 +19,12 @@ try {
     // La réponse dépend de la personne : elle ne doit pas être mise en cache.
     header('Cache-Control: no-store');
 
-    $id = idUtilisateurConnecte();
-    if ($id === null) {
+    $compte = compteConnecte(connecterBase());
+    if ($compte === null) {
         repondreJson(401, ['erreur' => "Tu n'es pas connecté."]);
     }
 
-    // Le compte est relu à chaque fois : supprimé ou désactivé, il perd sa session.
-    $requete = connecterBase()->prepare(
-        'SELECT prenom, nom, role FROM users WHERE id = :id AND actif = 1'
-    );
-    $requete->execute([':id' => $id]);
-    $compte = $requete->fetch();
-    if (!$compte) {
-        fermerSession();
-        repondreJson(401, ['erreur' => "Tu n'es pas connecté."]);
-    }
-
-    repondreJson(200, ['utilisateur' => ['id' => $id] + $compte]);
+    repondreJson(200, ['utilisateur' => $compte]);
 } catch (Throwable $e) {
     error_log('moi : ' . $e->getMessage());
     repondreJson(500, ['erreur' => "Erreur du serveur. Réessaie plus tard."]);
