@@ -7,7 +7,10 @@ declare(strict_types=1);
 //     demarrerSession();
 //     ouvrirSessionUtilisateur($id);   // après vérification du mot de passe
 //     $id = idUtilisateurConnecte();   // null si personne n'est connecté
+//     $compte = compteConnecte($pdo);  // idem, mais vérifie le compte en base
 //     fermerSession();
+
+require_once __DIR__ . '/bdd.php';
 
 // Une connexion dure 24 h, comptées depuis la saisie du mot de passe.
 const DUREE_SESSION = 86400;
@@ -65,6 +68,25 @@ function idUtilisateurConnecte(): ?int
 {
     demarrerSession();
     return isset($_SESSION['utilisateur_id']) ? (int) $_SESSION['utilisateur_id'] : null;
+}
+
+// Le compte connecté ({ id, prenom, nom, role }), ou null.
+// À utiliser dans tout script réservé aux connectés : le compte est relu à chaque fois,
+// et s'il a été supprimé ou désactivé, sa session est fermée.
+function compteConnecte(PDO $pdo): ?array
+{
+    $id = idUtilisateurConnecte();
+    if ($id === null) {
+        return null;
+    }
+    $requete = $pdo->prepare('SELECT prenom, nom, role FROM users WHERE id = :id AND actif = 1');
+    $requete->execute([':id' => $id]);
+    $compte = $requete->fetch();
+    if (!$compte) {
+        fermerSession();
+        return null;
+    }
+    return ['id' => $id] + $compte;
 }
 
 function fermerSession(): void

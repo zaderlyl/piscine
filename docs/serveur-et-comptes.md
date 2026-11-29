@@ -68,10 +68,33 @@ Toutes les réponses sont en JSON. En cas d'échec, `erreur` contient un message
 | `api/connexion.php` | `POST` `{ email, mot_de_passe }` | `200` `{ ok, utilisateur }` | `400` champs manquants, `401` e-mail inconnu ou mot de passe incorrect, `403` compte désactivé, `429` trop d'essais |
 | `api/deconnexion.php` | `POST`, sans corps | `200` `{ ok }`, même si personne n'était connecté | |
 | `api/moi.php` | `GET` | `200` `{ utilisateur }` | `401` personne n'est connecté |
+| `api/progression.php` | `GET` | `200` `{ progression }` | `401` personne n'est connecté |
+| `api/progression.php` | `POST` `{ progression }` | `200` `{ ok, ignorees, progression }` | `400` liste absente ou trop longue, `401` personne n'est connecté |
 
 `utilisateur` contient `id`, `prenom`, `nom` et `role`. Tous les scripts répondent aussi `405` (mauvaise méthode) et ceux qui peuvent échouer côté serveur `500`, sans détail technique : la cause est écrite dans le journal d'erreurs de PHP.
 
 L'inscription ne connecte pas : il faut ensuite appeler la connexion.
+
+### Progression
+
+`progression` a la même forme que ce que garde le navigateur ([src/progression.js](../src/progression.js)), dans les réponses comme dans l'envoi :
+
+```json
+{
+  "progression": {
+    "html/vanilla/04": { "reussi": true, "date": "2026-11-01T10:30:00Z" }
+  }
+}
+```
+
+Ces règles sont des **choix faits sans l'avis de l'équipe : ils pourront être modifiés**.
+
+- Le `POST` reçoit une **liste** : un seul exo en usage normal, toute la progression locale au premier login (#80). Il ajoute des réussites sans jamais en retirer, et renvoie toute la progression du compte.
+- Un exo déjà réussi garde sa **première date enregistrée**, même si l'envoi en propose une plus ancienne.
+- La **date du navigateur** est gardée si elle est valide : format ISO avec fuseau (`Z` ou `+02:00`), jour qui existe, entre 2020 et maintenant. Sinon, ou si elle est absente, le serveur met la sienne. Un poste dont l'horloge avance voit donc ses dates remplacées. Les dates sont renvoyées en temps universel, à la seconde.
+- Une ligne est **ignorée** (et comptée dans `ignorees`) si l'identifiant est mal formé ou dépasse 100 caractères, ou si `reussi` ne vaut pas `true`. Le reste de la liste est enregistré. Le serveur ne vérifie pas que l'exo existe.
+- **500 exos** au maximum par envoi ; au-delà, rien n'est enregistré.
+- L'enregistrement est fait en une transaction : tout ou rien en cas de panne.
 
 ### Limite des essais de connexion
 
@@ -88,7 +111,7 @@ L'inscription ne connecte pas : il faut ensuite appeler la connexion.
 - Elle dure **24 h** à partir de la saisie du mot de passe, vérifiées aussi par le serveur.
 - Cookie `piscine_session` : `HttpOnly`, `SameSite=Lax`, `Secure` en HTTPS seulement (pour que le développement local en HTTP marche), et limité au dossier de l'application.
 - L'identifiant de session change à la connexion.
-- Un compte supprimé ou désactivé perd sa session au prochain appel de `moi.php`. **Tout nouveau script réservé aux connectés doit faire la même vérification.** Il utilise `idUtilisateurConnecte()` de `api/session.php`.
+- Un compte supprimé ou désactivé perd sa session à son prochain appel de `moi.php` ou de `progression.php`. **Tout script réservé aux connectés doit faire la même vérification**, avec `compteConnecte($pdo)` de `api/session.php`.
 
 Limites sur le serveur partagé de l'IUT :
 
