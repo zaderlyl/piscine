@@ -115,6 +115,10 @@ Le tableau **Projects** de GitHub fait foi pour savoir qui fait quoi. `docs/feui
 - Le prototype est sans build : pas d'outil à installer, on garde cette simplicité.
 - Ne réorganise pas la structure des dossiers sans en parler d'abord.
 
+## Participants
+
+Tu as participé au projet (conception, code, exos, tests…) ? Ajoute ton nom dans [CONTRIBUTORS.md](CONTRIBUTORS.md).
+
 ## Besoin d'aide ?
 
 Ouvre une issue ou demande au mainteneur. Une question posée tôt coûte moins cher qu'une PR refaite.
