@@ -23,7 +23,15 @@
     <section id="connecte" hidden>
       <p>Tu es connecté en tant que <strong id="nom-utilisateur"></strong>.</p>
       <a class="bouton" href="src/index.html" data-retour>Continuer</a>
-      <button id="btn-deconnexion" type="button">Ce n'est pas moi</button>
+      <button id="btn-deconnexion" class="secondaire" type="button">Ce n'est pas moi</button>
+    </section>
+
+    <section id="reprise" hidden>
+      <p id="reprise-texte"></p>
+      <p><strong>Est-ce ton travail ?</strong></p>
+      <p class="aide">Sur un poste partagé, il peut être à quelqu'un d'autre. Dans ce cas, réponds « Non ».</p>
+      <button id="btn-reprise-oui" class="bouton" type="button">Oui, l'ajouter à mon compte</button>
+      <button id="btn-reprise-non" class="secondaire" type="button">Non, ce n'est pas le mien</button>
     </section>
 
     <section id="formulaires" hidden>

@@ -8,6 +8,7 @@ import {
   pageRetour,
 } from "./compte-api.js";
 import { definirCompteCourant } from "./espace-compte.js";
+import { repriseAProposer, reprendre, refuserReprise } from "./reprise.js";
 
 // L'exo demandé par l'élève, par exemple index.html?exo=html/vanilla/04
 const retour = pageRetour(new URLSearchParams(location.search).get("exo"));
@@ -23,10 +24,10 @@ function afficherMessage(texte = "") {
   message.hidden = texte === "";
 }
 
-// Affiche un seul des trois états : « indisponible », « connecte » ou « formulaires »
+// Affiche un seul des états : « indisponible », « connecte », « formulaires » ou « reprise »
 function afficherEtat(etat) {
   document.getElementById("chargement").hidden = true;
-  for (const id of ["indisponible", "connecte", "formulaires"]) {
+  for (const id of ["indisponible", "connecte", "formulaires", "reprise"]) {
     document.getElementById(id).hidden = id !== etat;
   }
 }
@@ -34,6 +35,39 @@ function afficherEtat(etat) {
 function afficherConnecte(utilisateur) {
   document.getElementById("nom-utilisateur").textContent = `${utilisateur.prenom} ${utilisateur.nom}`;
   afficherEtat("connecte");
+}
+
+const pluriel = (nombre, un, plusieurs) => `${nombre} ${nombre > 1 ? plusieurs : un}`;
+
+// Après la connexion : on va aux exos, après avoir demandé quoi faire du travail sans compte.
+function entrer(utilisateur) {
+  definirCompteCourant(utilisateur.id);
+  const compte = String(utilisateur.id);
+  const reprise = repriseAProposer(compte);
+  if (!reprise) {
+    location.assign(retour);
+    return;
+  }
+  document.getElementById("reprise-texte").textContent =
+    "Ce navigateur contient du travail fait sans compte : " +
+    `${pluriel(reprise.nbReussis, "exo réussi", "exos réussis")} et ` +
+    `${pluriel(reprise.nbBrouillons, "brouillon", "brouillons")}.`;
+
+  // Pas de bouton sélectionné d'office : une touche Entrée de trop ne doit pas répondre
+  document.getElementById("btn-reprise-oui").onclick = () => {
+    try {
+      reprendre(compte);
+      location.assign(retour);
+    } catch {
+      afficherMessage("Impossible de reprendre ce travail : le stockage du navigateur est plein ou bloqué.");
+    }
+  };
+  document.getElementById("btn-reprise-non").onclick = () => {
+    refuserReprise(compte);
+    location.assign(retour);
+  };
+  document.activeElement?.blur();
+  afficherEtat("reprise");
 }
 
 // Place chaque erreur sous son champ. Renvoie false si aucune n'a trouvé sa place.
@@ -89,8 +123,7 @@ function surEnvoi(formulaire, envoyer) {
 surEnvoi(formConnexion, async ({ email, mot_de_passe }) => {
   const resultat = await seConnecter(email, mot_de_passe);
   if (resultat.ok) {
-    definirCompteCourant(resultat.utilisateur.id);
-    location.assign(retour);
+    entrer(resultat.utilisateur);
   } else if (!afficherErreurs(formConnexion, resultat.erreurs)) {
     afficherMessage(resultat.erreur);
   }
@@ -104,8 +137,7 @@ surEnvoi(formInscription, async ({ confirmation, ...champs }) => {
   }
   const resultat = await creerCompte(champs);
   if (resultat.ok) {
-    definirCompteCourant(resultat.utilisateur.id);
-    location.assign(retour);
+    entrer(resultat.utilisateur);
   } else if (resultat.compteCree) {
     // Le compte existe : inutile de le recréer, on bascule sur la connexion.
     formInscription.reset();
