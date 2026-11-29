@@ -49,7 +49,13 @@ Un exo est rangé dans `exos/<langage>/<famille>/<numéro>.md`. Le format est d�
 
 ## Choisir l'exo affiché
 
-Ajoute `?exo=langage/famille/numéro` à l'URL, par exemple `?exo=php/vanilla/00`. Sans paramètre, l'exo HTML 05 est affiché. Les paramètres se combinent : `?auteur&exo=php/vanilla/00`.
+Ajoute `?exo=langage/famille/numéro` à l'URL, par exemple `?exo=php/vanilla/00`. Les paramètres se combinent : `?auteur&exo=php/vanilla/00`.
+
+Sans `exo`, la page ouvre le **premier exo pas encore réussi**, dans l'ordre de `exos/index.json` (code dans `src/script.js`) :
+
+- si tout est réussi, elle ouvre le dernier de la liste ; si la liste est introuvable, HTML 00 ;
+- elle attend d'abord la progression du serveur, **3 secondes au maximum** ; passé ce délai, ou si les comptes ne répondent pas, elle utilise la progression du navigateur ;
+- elle ajoute ensuite `?exo=…` à l'adresse : recharger la page après une réussite ne change pas d'exo.
 
 ## Serveur PHP et base de données
 
