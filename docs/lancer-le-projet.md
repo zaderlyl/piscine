@@ -49,7 +49,7 @@ Ajoute `?exo=langage/famille/numéro` à l'URL, par exemple `?exo=php/vanilla/00
 
 ## Serveur PHP et base de données
 
-Les comptes (inscription, connexion, progression) passent par une petite API en PHP (`api/`) et une base MySQL. Le prototype statique n'en a pas besoin : cette partie ne sert que si tu travailles sur les comptes. Les fichiers `api/` et `base/schema.sql` arrivent avec la PR #160 (inscription) : avant son merge, ils ne sont pas sur `main`.
+Les comptes (inscription, connexion, progression) passent par une petite API en PHP (`api/`) et une base MySQL. Le prototype statique n'en a pas besoin : cette partie ne sert que si tu travailles sur les comptes. Les réponses de l'API sont décrites dans [serveur-et-comptes.md](serveur-et-comptes.md#lapi-des-comptes).
 
 ### En local
 
@@ -70,6 +70,8 @@ Les comptes (inscription, connexion, progression) passent par une petite API en 
   mysql -u root piscine < base/schema.sql
   ```
 - Windows : ouvre phpMyAdmin (http://localhost/phpmyadmin), crée une base `piscine` (interclassement `utf8mb4_general_ci`), puis onglet « Importer » et choisis `base/schema.sql`.
+
+Si ta base existait déjà avant l'ajout de la table `tentatives_connexion`, importe en plus `base/migrations/001-tentatives-connexion.sql` (de la même façon). Une base neuve n'en a pas besoin.
 
 **3. Créer la configuration**
 
@@ -98,7 +100,7 @@ URL du prototype : http://localhost:8000/src/ ; URL de l'API : http://localhost:
 
 Le serveur de l'IUT fait tourner PHP et MySQL : c'est là que l'API est testée en vrai.
 
-**1. Créer la base** dans phpMyAdmin. Son nom est préfixé par ton identifiant (par exemple `lilian.cornet_piscine`, et pas `piscine`). Tu n'as pas le droit de faire `CREATE DATABASE` : crée-la depuis l'interface, puis importe `base/schema.sql` dans cette base (onglet « Importer »).
+**1. Créer la base** dans phpMyAdmin. Son nom est préfixé par ton identifiant (par exemple `lilian.cornet_piscine`, et pas `piscine`). Tu n'as pas le droit de faire `CREATE DATABASE` : crée-la depuis l'interface, puis importe `base/schema.sql` dans cette base (onglet « Importer »). Si ta base existe déjà, importe seulement les migrations de `base/migrations/` que tu n'as pas encore passées.
 
 **2. Envoyer les fichiers** avec FileZilla dans `public_html/piscine/` : les dossiers `api/` et `base/`.
 
@@ -128,7 +130,19 @@ Réponses attendues :
 | mot de passe trop court ou code faux | `400` avec les erreurs par champ |
 | `GET` au lieu de `POST` | `405` |
 
-Une erreur `500` « Erreur du serveur » cache la vraie cause, écrite dans `error_log` : le plus souvent le nom de la base (préfixe oublié), l'hôte MySQL ou une table manquante. Après le test, supprime la ligne de test dans la table `users`.
+**5. Tester la connexion** avec le même compte. Le fichier `cookies.txt` garde la session d'une commande à l'autre :
+
+```bash
+curl -i -c cookies.txt -X POST $BASE/connexion.php -d '{"email":"test1@exemple.fr","mot_de_passe":"motdepasse1"}'
+curl -i -b cookies.txt $BASE/moi.php                  # 200, le compte de test
+curl -i -b cookies.txt -X POST $BASE/deconnexion.php  # 200
+curl -i -b cookies.txt $BASE/moi.php                  # 401
+rm cookies.txt
+```
+
+En HTTPS, la ligne `Set-Cookie` de la connexion doit contenir `secure`, et un `path` qui pointe sur le dossier de Piscine. Ne partage pas la valeur de `piscine_session` d'un vrai compte : elle permet d'utiliser sa session. Lance ces commandes hors du dépôt, pour ne pas y créer `cookies.txt`.
+
+Une erreur `500` « Erreur du serveur » cache la vraie cause, écrite dans `error_log` : le plus souvent le nom de la base (préfixe oublié), l'hôte MySQL ou une table manquante. Après les tests, supprime la ligne de test dans la table `users`.
 
 ## En cas de problème
 

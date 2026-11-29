@@ -19,11 +19,17 @@ Aujourd'hui, tout est dans le navigateur d'un seul poste : la progression et le 
 - **Filet local** : le `localStorage` reste en secours. Quand l'élève est connecté, la base fait foi ; sans serveur, l'app continue de marcher en local. Au premier login, la progression locale est envoyée au serveur.
 - **Comptes profs** : le code d'inscription ne crée que des comptes `eleve`. Un compte `prof` est créé à la main en base (phpMyAdmin).
 
+## Serveur de l'IUT : ce qu'on sait
+
+- **PHP 8.1.34** : le code de l'API ne doit rien utiliser de PHP 8.2 ou plus récent, même si la version installée en local le permet.
+- **Pas d'envoi de mails** : `mail()` répond que tout va bien, mais rien n'arrive. Pour le mot de passe oublié (#82), la solution retenue est un code de récupération donné à l'inscription, avec réinitialisation par un prof en secours.
+- **Serveur partagé** : tous les élèves sont sur le même domaine (voir les limites de la session plus bas).
+
 ## À trancher
 
 - **Répartition du travail** : après la réflexion.
-- **Versions exactes de PHP et MySQL** : à relever sur le serveur de l'IUT (phpMyAdmin les affiche) et à noter ici, car elles décident de ce qu'on peut utiliser dans le code.
-- **Réponses de l'IUT restantes** : envoi de mails depuis le serveur, règles sur les données d'élèves, maintenance.
+- **Version de MySQL** : à relever sur le serveur de l'IUT (phpMyAdmin l'affiche) et à noter ici.
+- **Réponses de l'IUT restantes** : règles sur les données d'élèves, maintenance.
 
 ## Schéma de base (première proposition)
 
@@ -35,7 +41,13 @@ users
 progression
   user_id, exo (par exemple « html/vanilla/04 »), reussi, date_reussite
   clé primaire : (user_id, exo)
+
+tentatives_connexion
+  id, email, ip, date_tentative
+  connexions échouées seulement ; pas de lien avec users
 ```
+
+Le script complet est [base/schema.sql](../base/schema.sql). Une base créée **avant** l'ajout de `tentatives_connexion` doit en plus importer [la migration 001](../base/migrations/001-tentatives-connexion.sql) (sans danger si on la lance deux fois).
 
 Les promos, les brouillons et le chrono viendront dans leurs propres tables, quand on les développera. La durée de vie des données (README §14 : suppression des comptes après 3 ans, prolongation d'un an, suppression anticipée) demandera aussi une date d'expiration et un lien avec la promo.
 
@@ -45,6 +57,43 @@ Les promos, les brouillons et le chrono viendront dans leurs propres tables, qua
 2. **Connexion** : session PHP dans un cookie `HttpOnly`.
 3. **Progression** : récupérer ce qui est réussi, et enregistrer la réussite d'un exo.
 4. **Migration** : au premier login, envoyer la progression du `localStorage` au serveur.
+
+## L'API des comptes
+
+Toutes les réponses sont en JSON. En cas d'échec, `erreur` contient un message affichable ; `erreurs` donne en plus un message par champ quand le problème vient d'un champ.
+
+| Script | Requête | Succès | Échecs |
+|---|---|---|---|
+| `api/inscription.php` | `POST` `{ email, prenom, nom, mot_de_passe, code }` | `201` `{ ok, id }` | `400` champs incorrects, `409` e-mail déjà utilisé |
+| `api/connexion.php` | `POST` `{ email, mot_de_passe }` | `200` `{ ok, utilisateur }` | `400` champs manquants, `401` e-mail inconnu ou mot de passe incorrect, `403` compte désactivé, `429` trop d'essais |
+| `api/deconnexion.php` | `POST`, sans corps | `200` `{ ok }`, même si personne n'était connecté | |
+| `api/moi.php` | `GET` | `200` `{ utilisateur }` | `401` personne n'est connecté |
+
+`utilisateur` contient `id`, `prenom`, `nom` et `role`. Tous les scripts répondent aussi `405` (mauvaise méthode) et ceux qui peuvent échouer côté serveur `500`, sans détail technique : la cause est écrite dans le journal d'erreurs de PHP.
+
+L'inscription ne connecte pas : il faut ensuite appeler la connexion.
+
+### Limite des essais de connexion
+
+- Après **5 échecs en 15 minutes** sur un même e-mail, la connexion est refusée (`429`, avec l'en-tête `Retry-After` en secondes), même avec le bon mot de passe.
+- Les essais faits pendant le blocage ne sont pas comptés : le délai ne s'allonge pas.
+- Les e-mails inconnus comptent aussi. Une connexion réussie efface les échecs de cet e-mail.
+- On compte **par e-mail** et non par adresse IP : à l'IUT, toute une salle peut sortir avec la même IP. En contrepartie, quelqu'un peut bloquer le compte d'un autre pendant 15 minutes.
+- Pour débloquer sans attendre, dans phpMyAdmin : `DELETE FROM tentatives_connexion WHERE email = '…';`
+- Les tentatives de plus d'un jour sont effacées à la connexion suivante.
+- Les messages disent si c'est l'e-mail ou le mot de passe qui ne va pas. C'est un choix : plus clair pour l'élève, mais il permet de savoir quels e-mails ont un compte.
+
+### Session
+
+- Elle dure **24 h** à partir de la saisie du mot de passe, vérifiées aussi par le serveur.
+- Cookie `piscine_session` : `HttpOnly`, `SameSite=Lax`, `Secure` en HTTPS seulement (pour que le développement local en HTTP marche), et limité au dossier de l'application.
+- L'identifiant de session change à la connexion.
+- Un compte supprimé ou désactivé perd sa session au prochain appel de `moi.php`. **Tout nouveau script réservé aux connectés doit faire la même vérification.** Il utilise `idUtilisateurConnecte()` de `api/session.php`.
+
+Limites sur le serveur partagé de l'IUT :
+
+- si son nettoyage des sessions est réglé plus court, des sessions peuvent disparaître **avant** les 24 h ;
+- limiter le cookie à notre dossier réduit l'exposition, mais **ne protège pas complètement** des autres sites du même domaine.
 
 ## Sécurité, dès le départ
 
