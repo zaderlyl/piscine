@@ -9,6 +9,12 @@ python3 -m http.server 8000
 ​```
 URL : http://localhost:8000/src/
 
+Avec les comptes (PHP + MySQL démarré et `api/config.local.php`, voir docs/lancer-le-projet.md) :
+```bash
+php -S localhost:8000
+```
+URL : http://localhost:8000/
+
 ## Structure
 ​```
 src/        code source (index.html, style.css, script.js)

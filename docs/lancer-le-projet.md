@@ -19,6 +19,10 @@ python3 -m http.server 8000
 
 URL : http://localhost:8000/src/
 
+Sans PHP, les comptes ne répondent pas : les exos s'ouvrent avec l'avertissement « Comptes indisponibles ». Pour tester les comptes, voir [Serveur PHP et base de données](#serveur-php-et-base-de-données).
+
+⚠️ Ce serveur Python **n'exécute pas le PHP : il envoie les fichiers tels quels**, y compris `api/config.local.php` et son mot de passe, s'il existe sur ton poste. Par défaut, il est aussi joignable par les autres machines du réseau. Dans ce cas, ajoute `--bind 127.0.0.1` à la commande.
+
 Option 2, avec VS Code : extension **Live Server**, clic droit sur `src/index.html`, puis « Open with Live Server ».
 URL : http://127.0.0.1:5500/src/index.html
 
@@ -49,7 +53,7 @@ Ajoute `?exo=langage/famille/numéro` à l'URL, par exemple `?exo=php/vanilla/00
 
 ## Serveur PHP et base de données
 
-Les comptes (inscription, connexion, progression) passent par une petite API en PHP (`api/`) et une base MySQL. Le prototype statique n'en a pas besoin : cette partie ne sert que si tu travailles sur les comptes. Les réponses de l'API sont décrites dans [serveur-et-comptes.md](serveur-et-comptes.md#lapi-des-comptes).
+Les comptes (inscription, connexion, progression) passent par une petite API en PHP (`api/`) et une base MySQL. Pour travailler sur les exos seuls, le serveur statique suffit ; il faut cette partie pour travailler sur les comptes. Les réponses de l'API sont décrites dans [serveur-et-comptes.md](serveur-et-comptes.md#lapi-des-comptes).
 
 ### En local
 
@@ -94,7 +98,7 @@ php -S localhost:8000
 
 Sous Windows, avec XAMPP, utilise `C:\xampp\php\php.exe -S localhost:8000` si `php` n'est pas reconnu.
 
-URL du prototype : http://localhost:8000/src/ ; URL de l'API : http://localhost:8000/api/.
+URL de l'accueil (connexion) : http://localhost:8000/ ; les exos : http://localhost:8000/src/ ; l'API : http://localhost:8000/api/.
 
 ### Sur le serveur de l'IUT
 
@@ -102,7 +106,13 @@ Le serveur de l'IUT fait tourner PHP et MySQL : c'est là que l'API est testée 
 
 **1. Créer la base** dans phpMyAdmin. Son nom est préfixé par ton identifiant (par exemple `lilian.cornet_piscine`, et pas `piscine`). Tu n'as pas le droit de faire `CREATE DATABASE` : crée-la depuis l'interface, puis importe `base/schema.sql` dans cette base (onglet « Importer »). Si ta base existe déjà, importe seulement les migrations de `base/migrations/` que tu n'as pas encore passées.
 
-**2. Envoyer les fichiers** avec FileZilla dans `public_html/piscine/` : les dossiers `api/` et `base/`.
+**2. Envoyer les fichiers** avec FileZilla dans `public_html/piscine/`, en gardant la même organisation que le dépôt :
+
+- le fichier `index.html` de la racine (l'accueil) ;
+- les dossiers `api/`, `base/`, `src/`, `exos/` et `assets/` ;
+- le fichier `prototypes/ptp/ptp-logique.js`, dont la page des exos a besoin (#185). Sans lui, elle ne démarre pas et affiche à tort un message sur la connexion internet.
+
+N'envoie jamais ton `api/config.local.php` local : celui du serveur est différent (étape 3). Après une mise à jour, recharge sans cache (Cmd+Shift+R). L'adresse du site est `https://<serveur>/~<identifiant>/piscine/`.
 
 **3. Créer `api/config.local.php`** sur le serveur, à partir de `config.exemple.php` :
 
