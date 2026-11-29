@@ -5,6 +5,7 @@
 import { quiEstConnecte, seDeconnecter } from "./compte-api.js";
 import { definirCompteCourant, estChangementDeCompte } from "./espace-compte.js";
 import { creerSynchro } from "./synchro.js";
+import { signalerPremiereSynchro } from "./premiere-synchro.js";
 
 const ACCUEIL = "../index.html";
 const zone = document.getElementById("zone-compte");
@@ -51,7 +52,7 @@ function demarrerSynchro(utilisateur) {
     if (ajoutes) window.dispatchEvent(new Event("piscine:progression-recue"));
   };
   window.addEventListener("piscine:reussite", lancer);
-  lancer();
+  lancer().finally(signalerPremiereSynchro);
 }
 
 // Une page reprise par le bouton « Précédent » est revérifiée (par exemple après une déconnexion)
@@ -78,6 +79,7 @@ if (utilisateur) {
   // replace : « Précédent » ne ramène pas sur une page qui renverrait aussitôt ici
   location.replace(accueilAvecRetour());
 } else {
+  signalerPremiereSynchro(); // pas de comptes : inutile de faire attendre
   ajouterTexte("⚠ Comptes indisponibles : ta progression reste seulement dans ce navigateur.").className =
     "alerte-compte";
 }
