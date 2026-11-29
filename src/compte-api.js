@@ -1,0 +1,82 @@
+// Appels à l'API des comptes (voir docs/serveur-et-comptes.md), sans rien afficher.
+// Aucune de ces fonctions ne lève d'erreur : elles renvoient toujours un résultat lisible.
+
+const BASE_API = "../api/";
+const MESSAGE_INDISPONIBLE = "Les comptes ne sont pas disponibles ici.";
+const FORMAT_ID_EXO = /^[a-z0-9_-]+(\/[a-z0-9_-]+)+$/i; // ex. html/vanilla/04
+
+// Renvoie { statut, donnees }, ou null si aucune API ne répond : pas de réseau, ou un serveur
+// sans PHP (python -m http.server renvoie le code du script au lieu de l'exécuter).
+async function appelerApi(script, { methode = "GET", corps } = {}, fetcher = fetch) {
+  try {
+    const options = { method: methode, cache: "no-store", credentials: "same-origin" };
+    if (corps !== undefined) {
+      options.headers = { "Content-Type": "application/json" };
+      options.body = JSON.stringify(corps);
+    }
+    const reponse = await fetcher(BASE_API + script, options);
+    const donnees = await reponse.json();
+    if (!donnees || typeof donnees !== "object") return null;
+    return { statut: reponse.status, donnees };
+  } catch {
+    return null;
+  }
+}
+
+function echec(reponse) {
+  return {
+    ok: false,
+    erreur: reponse?.donnees.erreur ?? MESSAGE_INDISPONIBLE,
+    erreurs: reponse?.donnees.erreurs ?? {},
+  };
+}
+
+// { disponible, utilisateur } : utilisateur vaut null si personne n'est connecté.
+// « disponible » est faux sans API, ou si le serveur est en panne.
+export async function quiEstConnecte(fetcher) {
+  const reponse = await appelerApi("moi.php", {}, fetcher);
+  if (reponse?.statut === 200 && reponse.donnees.utilisateur) {
+    return { disponible: true, utilisateur: reponse.donnees.utilisateur };
+  }
+  return { disponible: reponse?.statut === 401, utilisateur: null };
+}
+
+// { ok: true, utilisateur } ou { ok: false, erreur, erreurs: { champ: message } }
+export async function seConnecter(email, motDePasse, fetcher) {
+  const reponse = await appelerApi(
+    "connexion.php",
+    { methode: "POST", corps: { email, mot_de_passe: motDePasse } },
+    fetcher,
+  );
+  if (reponse?.statut === 200 && reponse.donnees.utilisateur) {
+    return { ok: true, utilisateur: reponse.donnees.utilisateur };
+  }
+  return echec(reponse);
+}
+
+// Crée le compte puis connecte l'élève. champs : { email, prenom, nom, mot_de_passe, code }
+// En cas d'échec, « compteCree » dit si le compte existe malgré tout (seule la connexion a échoué).
+export async function creerCompte(champs, fetcher) {
+  const reponse = await appelerApi("inscription.php", { methode: "POST", corps: champs }, fetcher);
+  if (reponse?.statut !== 201) {
+    return { ...echec(reponse), compteCree: false };
+  }
+  const connexion = await seConnecter(champs.email, champs.mot_de_passe, fetcher);
+  return { ...connexion, compteCree: true };
+}
+
+export async function seDeconnecter(fetcher) {
+  const reponse = await appelerApi("deconnexion.php", { methode: "POST" }, fetcher);
+  return reponse?.statut === 200 ? { ok: true } : echec(reponse);
+}
+
+// Les erreurs de la double saisie du mot de passe, que le serveur ne peut pas voir.
+export function verifierConfirmation(motDePasse, confirmation) {
+  return motDePasse === confirmation ? {} : { confirmation: "Les deux mots de passe sont différents." };
+}
+
+// La page où revenir après la connexion. On n'accepte qu'un identifiant d'exo, jamais une
+// adresse : un lien piégé ne peut pas envoyer l'élève sur un autre site.
+export function pageRetour(exo) {
+  return typeof exo === "string" && FORMAT_ID_EXO.test(exo) ? `index.html?exo=${exo}` : "index.html";
+}
