@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="src/style.css">
+  <title>Piscine</title>
+</head>
+<body class="page-compte">
+  <main>
+    <h1>Piscine</h1>
+
+    <p id="chargement">Chargement…</p>
+    <p id="message" role="alert" hidden></p>
+
+    <section id="indisponible" hidden>
+      <p>Les comptes ne répondent pas. Tu peux quand même faire les exos, mais ta progression
+        restera <strong>seulement dans ce navigateur</strong>.</p>
+      <a class="bouton" href="src/index.html" data-retour>Continuer vers les exos</a>
+    </section>
+
+    <section id="connecte" hidden>
+      <p>Tu es connecté en tant que <strong id="nom-utilisateur"></strong>.</p>
+      <a class="bouton" href="src/index.html" data-retour>Continuer</a>
+      <button id="btn-deconnexion" type="button">Ce n'est pas moi</button>
+    </section>
+
+    <section id="formulaires" hidden>
+      <nav class="choix-formulaire">
+        <button type="button" data-formulaire="form-connexion" aria-pressed="true">Se connecter</button>
+        <button type="button" data-formulaire="form-inscription" aria-pressed="false">Créer un compte</button>
+      </nav>
+
+      <!-- method="post" : si le JavaScript ne se charge pas, le mot de passe ne finit pas dans l'adresse -->
+      <form id="form-connexion" method="post" novalidate>
+        <label>E-mail
+          <input type="email" name="email" autocomplete="username">
+        </label>
+        <p class="erreur-champ" data-champ="email" hidden></p>
+
+        <label>Mot de passe
+          <input type="password" name="mot_de_passe" autocomplete="current-password">
+        </label>
+        <p class="erreur-champ" data-champ="mot_de_passe" hidden></p>
+
+        <button type="submit">Se connecter</button>
+      </form>
+
+      <form id="form-inscription" method="post" novalidate hidden>
+        <label>E-mail
+          <input type="email" name="email" autocomplete="username">
+        </label>
+        <p class="erreur-champ" data-champ="email" hidden></p>
+
+        <label>Prénom
+          <input type="text" name="prenom" autocomplete="given-name">
+        </label>
+        <p class="erreur-champ" data-champ="prenom" hidden></p>
+
+        <label>Nom
+          <input type="text" name="nom" autocomplete="family-name">
+        </label>
+        <p class="erreur-champ" data-champ="nom" hidden></p>
+
+        <label>Mot de passe (8 caractères minimum)
+          <input type="password" name="mot_de_passe" autocomplete="new-password">
+        </label>
+        <p class="erreur-champ" data-champ="mot_de_passe" hidden></p>
+
+        <label>Mot de passe, une deuxième fois
+          <input type="password" name="confirmation" autocomplete="new-password">
+        </label>
+        <p class="erreur-champ" data-champ="confirmation" hidden></p>
+
+        <p class="aide">Note-le bien : on ne peut pas encore récupérer un mot de passe oublié.</p>
+
+        <label>Code d'inscription
+          <input type="text" name="code" autocomplete="off">
+        </label>
+        <p class="erreur-champ" data-champ="code" hidden></p>
+
+        <button type="submit">Créer mon compte</button>
+      </form>
+    </section>
+  </main>
+  <script type="module" src="src/compte.js"></script>
+</body>
+</html>

@@ -16,7 +16,8 @@ Aujourd'hui, tout est dans le navigateur d'un seul poste : la progression et le 
 - **Le code universel n'est pas dans le code versionné** : il est dans un fichier de configuration local, `config.local.php`, ignoré par Git, avec un fichier d'exemple `config.exemple.php` versionné dans le dépôt
 - **Hébergement confirmé** : le serveur de l'IUT, avec phpMyAdmin pour administrer la base. Les versions de PHP et MySQL sont des versions standard récentes. Les fichiers sont déposés avec FileZilla (SFTP), sans `git pull` sur le serveur.
 - **Développement en local** : PHP et MySQL sur chaque poste, une base créée par un script SQL versionné. Le serveur de l'IUT sert pour la mise en ligne, pas pour développer.
-- **Filet local** : le `localStorage` reste en secours. Quand l'élève est connecté, la base fait foi ; sans serveur, l'app continue de marcher en local. Au premier login, la progression locale est envoyée au serveur.
+- **Compte obligatoire** pour faire les exos (voir « Les écrans » plus bas).
+- **Filet local** : le `localStorage` reste en secours. Quand la synchronisation existera (#80), la base fera foi et la progression locale sera envoyée au premier login. **Aujourd'hui, la progression reste uniquement dans le navigateur.**
 - **Comptes profs** : le code d'inscription ne crée que des comptes `eleve`. Un compte `prof` est créé à la main en base (phpMyAdmin).
 
 ## Serveur de l'IUT : ce qu'on sait
@@ -57,6 +58,29 @@ Les promos, les brouillons et le chrono viendront dans leurs propres tables, qua
 2. **Connexion** : session PHP dans un cookie `HttpOnly`.
 3. **Progression** : récupérer ce qui est réussi, et enregistrer la réussite d'un exo.
 4. **Migration** : au premier login, envoyer la progression du `localStorage` au serveur.
+
+## Les écrans
+
+Ces règles sont des **choix faits sans l'avis de l'équipe : ils pourront être modifiés**.
+
+### L'accueil
+
+[index.html](../index.html), à la racine, est la porte d'entrée (code dans `src/compte.js` ; les appels à l'API sont dans `src/compte-api.js`).
+
+- **Personne de connecté** : deux onglets, « Se connecter » et « Créer un compte ». À la création, le mot de passe est saisi deux fois et l'élève est connecté directement. Les messages de l'API s'affichent sous les champs.
+- **Déjà connecté** : « Tu es connecté en tant que… », avec « Continuer » et **« Ce n'est pas moi »**, qui déconnecte et réaffiche le formulaire (utile sur un poste partagé).
+- Après la connexion, l'élève arrive sur l'exo demandé (`index.html?exo=html/vanilla/04`). Seul un identifiant d'exo est accepté, jamais une adresse.
+
+### Le compte obligatoire
+
+La page des exos ([src/compte-exos.js](../src/compte-exos.js)) renvoie à l'accueil toute personne non connectée, puis la ramène sur son exo. Connectée, elle voit son prénom et « Se déconnecter » en bas de page.
+
+Le but est qu'un élève **ne perde pas son avancement** pour avoir travaillé sans compte. Cet objectif ne sera atteint qu'avec la synchronisation (#80).
+
+- **Si les comptes ne répondent pas** (panne, ou site servi sans PHP), les exos restent accessibles, avec l'avertissement « Comptes indisponibles : ta progression reste seulement dans ce navigateur ». Une panne ne bloque pas une séance.
+- **Ce n'est pas une protection** : les exos sont des fichiers publics, et ce contrôle se fait dans le navigateur. Les données, elles, sont protégées par l'API.
+- « Ce n'est pas moi » et « Se déconnecter » **n'effacent pas** la progression gardée dans le navigateur. À régler avec #80, pour qu'elle ne parte pas sur le compte de l'élève suivant.
+- Un mot de passe oublié bloque l'élève tant que #82 n'est pas fait.
 
 ## L'API des comptes
 

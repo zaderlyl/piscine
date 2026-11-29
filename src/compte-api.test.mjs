@@ -1,0 +1,133 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  quiEstConnecte,
+  seConnecter,
+  creerCompte,
+  seDeconnecter,
+  verifierConfirmation,
+  pageRetour,
+} from "./compte-api.js";
+
+// Faux serveur : une réponse [statut, corps] par appel, et la liste des appels reçus.
+// Un corps texte imite une réponse qui n'est pas du JSON.
+function fauxServeur(...reponses) {
+  const appels = [];
+  const fetcher = async (url, options) => {
+    appels.push({ url, options });
+    const [statut, corps] = reponses.shift();
+    return {
+      status: statut,
+      json: async () => (typeof corps === "string" ? JSON.parse(corps) : corps),
+    };
+  };
+  return { fetcher, appels };
+}
+const sansReseau = async () => {
+  throw new TypeError("fetch failed");
+};
+
+// L'API est dans le dossier voisin de src/
+const adresseApi = (script) => new URL(`../api/${script}`, import.meta.url).href;
+
+const lea = { id: 1, prenom: "Léa", nom: "Test", role: "eleve" };
+const champs = {
+  email: "lea@exemple.fr",
+  prenom: "Léa",
+  nom: "Test",
+  mot_de_passe: "motdepasse123",
+  code: "code-test",
+};
+
+test("quiEstConnecte : connecté, pas connecté", async () => {
+  const oui = fauxServeur([200, { utilisateur: lea }]);
+  assert.deepEqual(await quiEstConnecte(oui.fetcher), { disponible: true, utilisateur: lea });
+  assert.equal(oui.appels[0].url, adresseApi("moi.php"));
+
+  const non = fauxServeur([401, { erreur: "Tu n'es pas connecté." }]);
+  assert.deepEqual(await quiEstConnecte(non.fetcher), { disponible: true, utilisateur: null });
+});
+
+test("quiEstConnecte : comptes indisponibles sans API, sans PHP ou en panne", async () => {
+  const indisponible = { disponible: false, utilisateur: null };
+  assert.deepEqual(await quiEstConnecte(sansReseau), indisponible);
+  assert.deepEqual(await quiEstConnecte(fauxServeur([404, "<html>404</html>"]).fetcher), indisponible);
+  assert.deepEqual(await quiEstConnecte(fauxServeur([200, "<?php declare…"]).fetcher), indisponible);
+  assert.deepEqual(await quiEstConnecte(fauxServeur([500, { erreur: "Erreur" }]).fetcher), indisponible);
+  assert.deepEqual(await quiEstConnecte(fauxServeur([200, {}]).fetcher), indisponible);
+});
+
+test("seConnecter : envoie les champs en JSON et renvoie l'utilisateur", async () => {
+  const serveur = fauxServeur([200, { ok: true, utilisateur: lea }]);
+  const resultat = await seConnecter("lea@exemple.fr", "motdepasse123", serveur.fetcher);
+  assert.deepEqual(resultat, { ok: true, utilisateur: lea });
+  const [{ url, options }] = serveur.appels;
+  assert.equal(url, adresseApi("connexion.php"));
+  assert.equal(options.method, "POST");
+  assert.deepEqual(JSON.parse(options.body), { email: "lea@exemple.fr", mot_de_passe: "motdepasse123" });
+});
+
+test("seConnecter : reprend les messages du serveur", async () => {
+  const message = "Mot de passe incorrect.";
+  const refus = fauxServeur([401, { erreur: message, erreurs: { mot_de_passe: message } }]);
+  assert.deepEqual(await seConnecter("a@b.fr", "x", refus.fetcher), {
+    ok: false,
+    erreur: message,
+    erreurs: { mot_de_passe: message },
+  });
+
+  const bloque = fauxServeur([429, { erreur: "Trop d'essais. Réessaie dans 15 min." }]);
+  const resultat = await seConnecter("a@b.fr", "x", bloque.fetcher);
+  assert.equal(resultat.erreur, "Trop d'essais. Réessaie dans 15 min.");
+  assert.deepEqual(resultat.erreurs, {});
+
+  const coupe = await seConnecter("a@b.fr", "x", sansReseau);
+  assert.equal(coupe.ok, false);
+  assert.equal(coupe.erreur, "Les comptes ne sont pas disponibles ici.");
+});
+
+test("creerCompte : inscrit puis connecte", async () => {
+  const serveur = fauxServeur([201, { ok: true, id: 1 }], [200, { ok: true, utilisateur: lea }]);
+  assert.deepEqual(await creerCompte(champs, serveur.fetcher), {
+    ok: true,
+    utilisateur: lea,
+    compteCree: true,
+  });
+  assert.deepEqual(serveur.appels.map((a) => a.url), ["inscription.php", "connexion.php"].map(adresseApi));
+});
+
+test("creerCompte : inscription refusée, pas de tentative de connexion", async () => {
+  const erreurs = { email: "Un compte existe déjà avec cet e-mail." };
+  const serveur = fauxServeur([409, { erreur: "Certains champs sont incorrects.", erreurs }]);
+  const resultat = await creerCompte(champs, serveur.fetcher);
+  assert.equal(resultat.ok, false);
+  assert.equal(resultat.compteCree, false);
+  assert.deepEqual(resultat.erreurs, erreurs);
+  assert.equal(serveur.appels.length, 1);
+});
+
+test("creerCompte : compte créé mais connexion en échec", async () => {
+  const serveur = fauxServeur([201, { ok: true, id: 1 }], [500, { erreur: "Erreur du serveur." }]);
+  const resultat = await creerCompte(champs, serveur.fetcher);
+  assert.equal(resultat.ok, false);
+  assert.equal(resultat.compteCree, true);
+});
+
+test("seDeconnecter", async () => {
+  const serveur = fauxServeur([200, { ok: true }]);
+  assert.deepEqual(await seDeconnecter(serveur.fetcher), { ok: true });
+  assert.equal(serveur.appels[0].options.method, "POST");
+  assert.equal((await seDeconnecter(sansReseau)).ok, false);
+});
+
+test("verifierConfirmation", () => {
+  assert.deepEqual(verifierConfirmation("abc", "abc"), {});
+  assert.ok(verifierConfirmation("abc", "abd").confirmation);
+});
+
+test("pageRetour : seulement un identifiant d'exo", () => {
+  assert.equal(pageRetour("html/vanilla/04"), "src/index.html?exo=html/vanilla/04");
+  for (const piege of [null, "", "https://mechant.fr", "//mechant.fr", "javascript:alert(1)", "a/../b", "a/b?x=1", "html"]) {
+    assert.equal(pageRetour(piege), "src/index.html", String(piege));
+  }
+});
