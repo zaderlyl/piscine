@@ -676,3 +676,103 @@ body.cours-seul #enonce {
   line-height: 1.6;
   font-size: 16px;
 }
+
+/* ---- Page « Mon compte » (compte.html) ---- */
+body.page-compte {
+  display: block;
+  height: auto;
+  min-height: 100vh;
+  font-family: sans-serif;
+  background: #f8f8f8;
+  color: #222;
+}
+
+.page-compte main {
+  max-width: 360px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+/* « display » dans les règles ci-dessous ne doit pas annuler l'attribut hidden */
+.page-compte [hidden] {
+  display: none !important;
+}
+
+.choix-formulaire {
+  display: flex;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #ddd;
+}
+
+.choix-formulaire button {
+  flex: 1;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  padding: 8px;
+  cursor: pointer;
+}
+
+.choix-formulaire button[aria-pressed="true"] {
+  border-bottom-color: #1565c0;
+  font-weight: bold;
+}
+
+.page-compte form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.page-compte label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+  font-size: 14px;
+}
+
+.page-compte input {
+  padding: 8px;
+  border: 1px solid #bbb;
+  border-radius: 4px;
+  font-size: 16px;
+}
+
+.page-compte input[aria-invalid="true"] {
+  border-color: #c62828;
+}
+
+.erreur-champ,
+#message {
+  margin: 0;
+  color: #c62828;
+  font-size: 14px;
+}
+
+#message {
+  margin-bottom: 12px;
+}
+
+.page-compte .aide {
+  margin: 4px 0 0;
+  color: #555;
+  font-size: 13px;
+}
+
+.page-compte form button[type="submit"],
+#btn-deconnexion {
+  margin-top: 16px;
+  padding: 10px;
+  border: 0;
+  border-radius: 4px;
+  background: #1565c0;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.page-compte button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
