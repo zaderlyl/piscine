@@ -7,6 +7,7 @@ import {
   marquerReussi,
   estReussi,
   exoSuivant,
+  exoParDefaut,
   construireExport,
   validerDonneesProgression,
   fusionnerProgression,
@@ -241,4 +242,14 @@ test("fusionnerProgression : clé __proto__ ignorée, compteurs cohérents", () 
   );
   assert.equal(res.nbNouveauxExos, 1);
   assert.equal(res.nbTotalReussis, 1);
+});
+
+test("exoParDefaut : le premier non réussi, le dernier si tout est réussi", () => {
+  const liste = ["a/0", "a/1", "a/2"];
+  const ok = { reussi: true };
+  assert.equal(exoParDefaut(liste, {}), "a/0");
+  assert.equal(exoParDefaut(liste, { "a/0": ok }), "a/1");
+  assert.equal(exoParDefaut(liste, { "a/0": ok, "a/2": ok }), "a/1");
+  assert.equal(exoParDefaut(liste, { "a/0": ok, "a/1": ok, "a/2": ok }), "a/2");
+  assert.equal(exoParDefaut([], {}), "html/vanilla/00");
 });

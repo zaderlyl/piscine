@@ -16,6 +16,7 @@ import {
   lireProgression,
   chargerListeExos,
   exoSuivant,
+  exoParDefaut,
 } from "./progression.js";
 import {
   initialiserPtp,
@@ -31,9 +32,21 @@ const panneauResultats = document.getElementById("resultat");
 const panneauEnonce = document.getElementById("enonce");
 const docOnglet = document.getElementById("doc-onglet");
 
-// exo choisi dans l'adresse, par exemple ?exo=html/vanilla/04 (par défaut : HTML 05)
-const exoChoisi = new URLSearchParams(location.search).get("exo");
-const EXO = /^[\w/-]+$/.test(exoChoisi || "") ? exoChoisi : "html/vanilla/05";
+const listeExos = await chargerListeExos();
+
+// exo choisi dans l'adresse, par exemple ?exo=html/vanilla/04 (sinon : le premier non réussi)
+function choisirExo() {
+  const params = new URLSearchParams(location.search);
+  const demande = params.get("exo");
+  if (/^[\w/-]+$/.test(demande || "")) return demande;
+
+  const choisi = exoParDefaut(listeExos, lireProgression());
+  // L'adresse précise ensuite l'exo : recharger la page après une réussite n'en change pas
+  params.set("exo", choisi);
+  history.replaceState(null, "", `?${params}${location.hash}`);
+  return choisi;
+}
+const EXO = choisirExo();
 
 // Temps actif de l'élève sur cet exo (enregistré dans le localStorage, rien n'est affiché)
 demarrerChrono(EXO);
@@ -53,7 +66,6 @@ boutonSuivant.textContent = "Exo suivant →";
 boutonSuivant.classList.add("cache");
 onglets.append(boutonSuivant);
 
-const listeExos = await chargerListeExos();
 const suivant = exoSuivant(EXO, listeExos);
 
 // menu de navigation entre les exos
