@@ -797,6 +797,17 @@ body.page-compte {
   text-decoration: none;
 }
 
+.page-compte #code-valeur {
+  padding: 12px 8px;
+  border: 1px dashed #888;
+  border-radius: 4px;
+  background: white;
+  font-family: monospace;
+  font-size: 22px;
+  text-align: center;
+  user-select: all; /* un clic sélectionne tout le code */
+}
+
 .page-compte .secondaire {
   display: block;
   width: 100%;

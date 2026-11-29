@@ -87,11 +87,13 @@ test("seConnecter : reprend les messages du serveur", async () => {
 });
 
 test("creerCompte : inscrit puis connecte", async () => {
-  const serveur = fauxServeur([201, { ok: true, id: 1 }], [200, { ok: true, utilisateur: lea }]);
+  const inscription = { ok: true, id: 1, code_recuperation: "ABCD-EFGH-JKMN" };
+  const serveur = fauxServeur([201, inscription], [200, { ok: true, utilisateur: lea }]);
   assert.deepEqual(await creerCompte(champs, serveur.fetcher), {
     ok: true,
     utilisateur: lea,
     compteCree: true,
+    codeRecuperation: "ABCD-EFGH-JKMN",
   });
   assert.deepEqual(serveur.appels.map((a) => a.url), ["inscription.php", "connexion.php"].map(adresseApi));
 });
@@ -107,10 +109,12 @@ test("creerCompte : inscription refusée, pas de tentative de connexion", async 
 });
 
 test("creerCompte : compte créé mais connexion en échec", async () => {
-  const serveur = fauxServeur([201, { ok: true, id: 1 }], [500, { erreur: "Erreur du serveur." }]);
+  const inscription = { ok: true, id: 1, code_recuperation: "ABCD-EFGH-JKMN" };
+  const serveur = fauxServeur([201, inscription], [500, { erreur: "Erreur du serveur." }]);
   const resultat = await creerCompte(champs, serveur.fetcher);
   assert.equal(resultat.ok, false);
   assert.equal(resultat.compteCree, true);
+  assert.equal(resultat.codeRecuperation, "ABCD-EFGH-JKMN", "le compte existe : le code reste à noter");
 });
 
 test("seDeconnecter", async () => {

@@ -24,10 +24,10 @@ function afficherMessage(texte = "") {
   message.hidden = texte === "";
 }
 
-// Affiche un seul des états : « indisponible », « connecte », « formulaires » ou « reprise »
+// Affiche un seul des états (une section de index.html)
 function afficherEtat(etat) {
   document.getElementById("chargement").hidden = true;
-  for (const id of ["indisponible", "connecte", "formulaires", "reprise"]) {
+  for (const id of ["indisponible", "connecte", "formulaires", "code-recuperation", "reprise"]) {
     document.getElementById(id).hidden = id !== etat;
   }
 }
@@ -35,6 +35,19 @@ function afficherEtat(etat) {
 function afficherConnecte(utilisateur) {
   document.getElementById("nom-utilisateur").textContent = `${utilisateur.prenom} ${utilisateur.nom}`;
   afficherEtat("connecte");
+}
+
+// Montre le code de récupération, puis fait « suite » quand l'élève dit l'avoir noté
+function afficherCode(code, suite) {
+  const zone = document.getElementById("code-valeur");
+  zone.textContent = code;
+  document.getElementById("btn-code-note").onclick = () => {
+    zone.textContent = ""; // « Précédent » ne doit pas le montrer à quelqu'un d'autre
+    suite();
+  };
+  // Une touche Entrée de trop ne doit pas faire disparaître le code
+  document.activeElement?.blur();
+  afficherEtat("code-recuperation");
 }
 
 const pluriel = (nombre, un, plusieurs) => `${nombre} ${nombre > 1 ? plusieurs : un}`;
@@ -136,18 +149,23 @@ surEnvoi(formInscription, async ({ confirmation, ...champs }) => {
     return;
   }
   const resultat = await creerCompte(champs);
-  if (resultat.ok) {
-    entrer(resultat.utilisateur);
-  } else if (resultat.compteCree) {
-    // Le compte existe : inutile de le recréer, on bascule sur la connexion.
-    formInscription.reset();
-    choisirFormulaire("form-connexion");
-    formConnexion.elements.email.value = champs.email;
-    afficherMessage(`Ton compte est créé, mais la connexion a échoué. ${resultat.erreur}`);
-  } else if (!afficherErreurs(formInscription, resultat.erreurs)) {
-    afficherMessage(resultat.erreur);
+  if (!resultat.compteCree) {
+    if (!afficherErreurs(formInscription, resultat.erreurs)) afficherMessage(resultat.erreur);
+    return;
   }
+  const suite = () => (resultat.ok ? entrer(resultat.utilisateur) : reprendreParConnexion(champs.email, resultat));
+  if (resultat.codeRecuperation) afficherCode(resultat.codeRecuperation, suite);
+  else suite();
 });
+
+// Le compte existe mais la connexion a échoué : inutile de le recréer, on bascule sur la connexion.
+function reprendreParConnexion(email, { erreur }) {
+  formInscription.reset();
+  afficherEtat("formulaires");
+  choisirFormulaire("form-connexion");
+  formConnexion.elements.email.value = email;
+  afficherMessage(`Ton compte est créé, mais la connexion a échoué. ${erreur}`);
+}
 
 document.getElementById("btn-deconnexion").addEventListener("click", async () => {
   const resultat = await seDeconnecter();

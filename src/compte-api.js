@@ -57,13 +57,14 @@ export async function seConnecter(email, motDePasse, fetcher) {
 
 // Crée le compte puis connecte l'élève. champs : { email, prenom, nom, mot_de_passe, code }
 // En cas d'échec, « compteCree » dit si le compte existe malgré tout (seule la connexion a échoué).
+// Quand le compte est créé, « codeRecuperation » est à montrer à l'élève : il n'est donné qu'ici.
 export async function creerCompte(champs, fetcher) {
   const reponse = await appelerApi("inscription.php", { methode: "POST", corps: champs }, fetcher);
   if (reponse?.statut !== 201) {
     return { ...echec(reponse), compteCree: false };
   }
   const connexion = await seConnecter(champs.email, champs.mot_de_passe, fetcher);
-  return { ...connexion, compteCree: true };
+  return { ...connexion, compteCree: true, codeRecuperation: reponse.donnees.code_recuperation };
 }
 
 export async function seDeconnecter(fetcher) {
