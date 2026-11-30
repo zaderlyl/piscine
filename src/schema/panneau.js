@@ -78,6 +78,9 @@ export function monterPanneauSchema({ conteneur, section, onSucces }) {
   messages.className = "schema-messages";
   messages.setAttribute("aria-live", "polite");
 
+  // Le travail de l'élève : ce qu'il a choisi dans chaque case
+  const lireCopie = () => ({ "cases.txt": selects.map((s, i) => `Case ${i + 1} : ${s.value}`).join("\n") });
+
   function verifier() {
     const valeurs = selects.map((s) => s.value);
     let debut = 0;
@@ -103,12 +106,12 @@ export function monterPanneauSchema({ conteneur, section, onSucces }) {
       li.textContent = "Réussi : tout est juste.";
       messages.append(li);
       if (typeof onSucces === "function") {
-        onSucces({ "cases.txt": valeurs.map((valeur, i) => `Case ${i + 1} : ${valeur}`).join("\n") });
+        onSucces(lireCopie());
       }
     }
   }
 
   bouton.addEventListener("click", verifier);
   conteneur.append(...tables, bouton, messages);
-  return { verifier };
+  return { verifier, lireCopie };
 }

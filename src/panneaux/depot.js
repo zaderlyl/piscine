@@ -30,7 +30,7 @@ export function monterPanneauDepotExo({
   depotDroite.id = "depot-droite";
   document.getElementById("droite").append(depotDroite);
 
-  monterPanneauDepot({
+  const panneau = monterPanneauDepot({
     conteneurGauche: depotGauche,
     conteneurDroite: depotDroite,
     exo,
@@ -40,4 +40,5 @@ export function monterPanneauDepotExo({
   });
 
   onOuvert();
+  return panneau;
 }

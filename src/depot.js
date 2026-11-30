@@ -180,6 +180,8 @@ export function attacherDepot(racine, {
   let dejaReussi = false;
   let historique = []; // les commandes tapées : la copie montrée au correcteur PTP
 
+  const lireCopie = () => ({ "commandes.txt": historique.join("\n") });
+
   function verifierEtapes() {
     while (depot && avancement < etapes.length && condition(depot, etapes[avancement].condition)) avancement++;
   }
@@ -251,7 +253,7 @@ export function attacherDepot(racine, {
 
     if (reussi && !dejaReussi) {
       dejaReussi = true;
-      onSucces({ "commandes.txt": historique.join("\n") });
+      onSucces(lireCopie());
     }
   }
 
@@ -322,6 +324,7 @@ export function attacherDepot(racine, {
   }
 
   recommencer();
+  return { lireCopie };
 }
 
 // Monte le panneau Git dans l'application principale (src/index.html)
@@ -393,7 +396,7 @@ export function monterPanneauDepot({
   if (enonceEl) enonceEl.innerHTML = marked.parse((exo["Énoncé"] ?? "").trim());
   if (coursEl) coursEl.innerHTML = marked.parse((exo["Cours"] ?? "").trim());
 
-  attacherDepot(document.body, {
+  return attacherDepot(document.body, {
     depart,
     solution,
     etapes,

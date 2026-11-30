@@ -15,7 +15,7 @@ import { glissable } from "../redimensionner.js";
 const CLE_SUSPENDU = "piscine-apercu-suspendu";
 const DELAI_SUSPENDU = 5000;
 
-// Retourne la fonction qui enregistre le brouillon (appelée avant l'export de la progression)
+// Retourne de quoi enregistrer le brouillon (avant l'export de la progression) et lire le travail de l'élève
 export function monterPanneauClassique({
   exo,
   nomExo,
@@ -224,5 +224,5 @@ export function monterPanneauClassique({
     }
   }
 
-  return enregistrerBrouillon;
+  return { enregistrerBrouillon, lireCopie: lireContenus };
 }

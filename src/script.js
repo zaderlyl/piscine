@@ -55,10 +55,10 @@ const CLE_BROUILLON = cleLocale("piscine-brouillon:" + EXO);
 
 const FICHIER_EXO = `../exos/${EXO}.md`;
 
-let enregistrerBrouillonActif = null;
+let panneau = null; // ce que renvoie le panneau monté : { lireCopie, enregistrerBrouillon? }
 
 // Export et import de la progression (src/progression-ui.js)
-monterProgressionUi({ avantExport: () => enregistrerBrouillonActif?.() });
+monterProgressionUi({ avantExport: () => panneau?.enregistrerBrouillon?.() });
 
 // bouton "suivant"
 const boutonSuivant = document.createElement("button");
@@ -95,10 +95,28 @@ function afficherSuivant() {
   boutonSuivant.classList.toggle("cache", !(suivant && estReussi(EXO) && !bloquePtp));
 }
 
+// Exo avec PTP : c'est l'élève qui valide, avec ce bouton ; les tests ne décident plus.
+// Exo « ptp: non » : les tests le valident tout seuls.
+const boutonValider = document.createElement("button");
+boutonValider.type = "button";
+boutonValider.className = "valider-exo cache";
+onglets.append(boutonValider);
+let avecBouton = false; // connu une fois l'exo chargé
+
+function afficherValider() {
+  const fait = estReussi(EXO);
+  boutonValider.classList.toggle("cache", !avecBouton);
+  boutonValider.disabled = fait;
+  boutonValider.textContent = fait ? "Exo validé ✓" : "Valider mon exo";
+}
+
+boutonValider.addEventListener("click", () => validerExo(panneau?.lireCopie?.() ?? {}));
+
 // Des réussites sont arrivées du serveur (compte-exos.js)
 window.addEventListener("piscine:progression-recue", () => {
   menuNavigation.mettreAJour();
   afficherSuivant();
+  afficherValider();
 });
 
 boutonSuivant.addEventListener("click", () => {
@@ -108,6 +126,8 @@ boutonSuivant.addEventListener("click", () => {
 });
 
 const exo = await chargerExo(FICHIER_EXO);
+avecBouton = exo.ptp !== "non" && exo.type !== "cours";
+afficherValider();
 
 // validation + exo suivant + tirage PTP
 // copie : le travail de l'élève ({ fichier: contenu }), montré au correcteur en cas d'échange
@@ -118,6 +138,14 @@ function validerExo(copie) {
   ptp?.reussite({ copie, nouvelle: !dejaReussi });
   afficherSuivant();
   menuNavigation.mettreAJour();
+  afficherValider();
+}
+
+// Appelé par les panneaux quand les tests passent
+function testsReussis(copie) {
+  if (!avecBouton) validerExo(copie);
+  // Avec le bouton, la réussite des tests ne sert plus qu'à « C'est refait » (src/ptp.js)
+  else ptp?.reussite({ copie, nouvelle: false });
 }
 
 // Barres pour agrandir ou réduire les colonnes
@@ -145,7 +173,7 @@ if (exo.type === "cours") {
   });
 } else if (panneaux.includes("depot")) {
   // Dépôt Git (src/panneaux/depot.js)
-  monterPanneauDepotExo({
+  panneau = monterPanneauDepotExo({
     exo,
     nomExo: EXO,
     apercu,
@@ -153,24 +181,24 @@ if (exo.type === "cours") {
     panneauEnonce,
     zones,
     panneauResultats,
-    onSucces: validerExo,
+    onSucces: testsReussis,
     onOuvert: afficherSuivant,
   });
 } else if (panneaux.includes("schema")) {
   // Schéma de base de données (src/panneaux/schema.js)
-  monterPanneauSchemaExo({
+  panneau = monterPanneauSchemaExo({
     exo,
     apercu,
     docOnglet,
     panneauEnonce,
     zones,
     panneauResultats,
-    onSucces: validerExo,
+    onSucces: testsReussis,
     onOuvert: afficherSuivant,
   });
 } else if (panneaux.includes("sql")) {
   // Requêtes SQL (src/panneaux/sql.js)
-  monterPanneauSqlExo({
+  panneau = monterPanneauSqlExo({
     exo,
     cleBrouillon: CLE_BROUILLON,
     apercu,
@@ -178,12 +206,12 @@ if (exo.type === "cours") {
     panneauEnonce,
     zones,
     panneauResultats,
-    onSucces: validerExo,
+    onSucces: testsReussis,
     onOuvert: afficherSuivant,
   });
 } else {
   // HTML / CSS / JS / PHP classique (src/panneaux/classique.js)
-  enregistrerBrouillonActif = monterPanneauClassique({
+  panneau = monterPanneauClassique({
     exo,
     nomExo: EXO,
     cleBrouillon: CLE_BROUILLON,
@@ -193,7 +221,7 @@ if (exo.type === "cours") {
     panneauResultats,
     panneauEnonce,
     docOnglet,
-    onSucces: validerExo,
+    onSucces: testsReussis,
     onOuvert: afficherSuivant,
   });
 }

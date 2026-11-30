@@ -553,6 +553,22 @@ font-family: sans-serif;
   border-radius: 4px;
 }
 
+/* Bouton « Valider mon exo » des exos avec PTP */
+#onglets button.valider-exo {
+  background: #1d76db;
+  color: #fff;
+  font-weight: bold;
+}
+
+#onglets button.valider-exo:disabled {
+  background: none;
+  color: #2e7d32;
+}
+
+#onglets button.valider-exo.cache {
+  display: none;
+}
+
 /* Panneau de requêtes SQL (panneaux: [enonce, sql]) */
 .sql-table {
   border-collapse: collapse;
