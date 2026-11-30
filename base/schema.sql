@@ -15,6 +15,8 @@ CREATE TABLE IF NOT EXISTS users (
     email VARCHAR(255) NOT NULL,
     prenom VARCHAR(100) NOT NULL,
     nom VARCHAR(100) NOT NULL,
+    -- Promo et groupe de TP (« MMI2-B1 ») ; NULL : prof, ou compte créé avant cet ajout
+    classe VARCHAR(10) NULL DEFAULT NULL,
     mot_de_passe_hash VARCHAR(255) NOT NULL,
     -- NULL : le compte n'a pas encore de code de récupération
     code_recuperation_hash CHAR(64) NULL DEFAULT NULL,

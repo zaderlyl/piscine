@@ -796,6 +796,28 @@ body.page-compte {
   padding: 24px 16px 48px;
 }
 
+.page-compte footer {
+  margin-top: 32px;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* Page de texte (confidentialité) : plus large que les formulaires */
+.page-texte main {
+  max-width: 640px;
+  line-height: 1.5;
+}
+
+.page-texte h2 {
+  margin: 28px 0 8px;
+  font-size: 20px;
+}
+
+.page-texte h3 {
+  margin: 16px 0 4px;
+  font-size: 16px;
+}
+
 /* « display » dans les règles ci-dessous ne doit pas annuler l'attribut hidden */
 .page-compte [hidden] {
   display: none !important;
@@ -835,14 +857,16 @@ body.page-compte {
   font-size: 14px;
 }
 
-.page-compte input {
+.page-compte input,
+.page-compte select {
   padding: 8px;
   border: 1px solid #bbb;
   border-radius: 4px;
   font-size: 16px;
 }
 
-.page-compte input[aria-invalid="true"] {
+.page-compte input[aria-invalid="true"],
+.page-compte select[aria-invalid="true"] {
   border-color: #c62828;
 }
 

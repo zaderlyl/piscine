@@ -114,7 +114,7 @@ Le serveur de l'IUT fait tourner PHP et MySQL : c'est là que l'API est testée 
 
 **2. Envoyer les fichiers** avec FileZilla dans `public_html/piscine/`, en gardant la même organisation que le dépôt :
 
-- le fichier `index.html` de la racine (l'accueil) ;
+- les fichiers `index.html` (l'accueil) et `confidentialite.html` de la racine ;
 - les dossiers `api/`, `base/`, `src/`, `exos/` et `assets/`.
 
 N'envoie jamais ton `api/config.local.php` local : celui du serveur est différent (étape 3). Après une mise à jour, recharge sans cache (Cmd+Shift+R). L'adresse du site est `https://<serveur>/~<identifiant>/piscine/`.
@@ -133,7 +133,7 @@ Prépare ce fichier hors du dépôt, envoie-le avec FileZilla, puis supprime la 
 ```bash
 BASE=https://<serveur>/~<identifiant>/piscine/api
 curl -i -X POST $BASE/inscription.php -H 'Content-Type: application/json' \
-  -d '{"email":"test1@exemple.fr","prenom":"Test","nom":"Un","mot_de_passe":"motdepasse1","code":"TON_CODE"}'
+  -d '{"email":"test1@exemple.fr","prenom":"Test","nom":"Un","classe":"MMI1-A1","mot_de_passe":"motdepasse1","code":"TON_CODE"}'
 ```
 
 Réponses attendues :

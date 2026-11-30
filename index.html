@@ -22,8 +22,10 @@
 
     <section id="connecte" hidden>
       <p>Tu es connecté en tant que <strong id="nom-utilisateur"></strong>.</p>
+      <p id="classe-actuelle" class="aide" hidden></p>
       <a class="bouton" href="src/index.html" data-retour>Continuer</a>
       <button id="btn-deconnexion" class="secondaire" type="button">Ce n'est pas moi</button>
+      <button id="btn-modifier-classe" class="lien" type="button" hidden>Modifier ma classe</button>
       <button id="btn-nouveau-code" class="lien" type="button" aria-expanded="false">Nouveau code de récupération</button>
 
       <form id="form-nouveau-code" method="post" novalidate hidden>
@@ -44,6 +46,20 @@
         mot de passe si tu oublies le tien.</p>
       <p class="aide">Garde-le pour toi : avec ton e-mail, il permet de prendre ton compte.</p>
       <button id="btn-code-note" class="bouton" type="button">J'ai noté mon code</button>
+    </section>
+
+    <section id="choix-classe" hidden>
+      <p id="choix-classe-texte"></p>
+      <form id="form-classe" method="post" novalidate>
+        <label>Ta classe
+          <select name="classe"><option value="">Choisis ta classe</option></select>
+        </label>
+        <p class="erreur-champ" data-champ="classe" hidden></p>
+
+        <button type="submit">Enregistrer</button>
+      </form>
+      <button id="btn-classe-annuler" class="secondaire" type="button">Annuler</button>
+      <button id="btn-classe-deconnexion" class="secondaire" type="button">Ce n'est pas moi</button>
     </section>
 
     <section id="reprise" hidden>
@@ -119,6 +135,11 @@
         </label>
         <p class="erreur-champ" data-champ="nom" hidden></p>
 
+        <label>Classe
+          <select name="classe"><option value="">Choisis ta classe</option></select>
+        </label>
+        <p class="erreur-champ" data-champ="classe" hidden></p>
+
         <label>Mot de passe (8 caractères minimum)
           <input type="password" name="mot_de_passe" autocomplete="new-password">
         </label>
@@ -136,9 +157,14 @@
         </label>
         <p class="erreur-champ" data-champ="code" hidden></p>
 
+        <p class="aide">Avant de créer ton compte, lis ce que le site enregistre :
+          <a href="confidentialite.html" target="_blank">Confidentialité</a> (nouvel onglet).</p>
+
         <button type="submit">Créer mon compte</button>
       </form>
     </section>
+
+    <footer><a href="confidentialite.html">Confidentialité</a></footer>
   </main>
   <script type="module" src="src/compte.js"></script>
 </body>

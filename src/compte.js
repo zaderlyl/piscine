@@ -8,9 +8,11 @@ import {
   demanderNouveauCode,
   verifierConfirmation,
   pageRetour,
+  changerClasse,
 } from "./compte-api.js";
 import { definirCompteCourant } from "./espace-compte.js";
 import { repriseAProposer, reprendre, refuserReprise } from "./reprise.js";
+import { libelleClasse, doitChoisirClasse, remplirListeClasses } from "./classes.js";
 
 // L'exo demandé par l'élève, par exemple index.html?exo=html/vanilla/04
 const retour = pageRetour(new URLSearchParams(location.search).get("exo"));
@@ -22,6 +24,8 @@ const formRecuperation = document.getElementById("form-recuperation");
 const formNouveauCode = document.getElementById("form-nouveau-code");
 const btnNouveauCode = document.getElementById("btn-nouveau-code");
 const message = document.getElementById("message");
+const formClasse = document.getElementById("form-classe");
+for (const formulaire of [formInscription, formClasse]) remplirListeClasses(formulaire.elements.classe);
 
 // Les messages sont toujours écrits avec textContent : jamais de HTML venant du serveur ou du compte.
 function afficherMessage(texte = "") {
@@ -32,7 +36,7 @@ function afficherMessage(texte = "") {
 // Affiche un seul des états (une section de index.html)
 function afficherEtat(etat) {
   document.getElementById("chargement").hidden = true;
-  for (const id of ["indisponible", "connecte", "formulaires", "code-recuperation", "reprise"]) {
+  for (const id of ["indisponible", "connecte", "formulaires", "code-recuperation", "reprise", "choix-classe"]) {
     document.getElementById(id).hidden = id !== etat;
   }
 }
@@ -52,7 +56,29 @@ function afficherConnecte(utilisateur) {
   utilisateurAffiche = utilisateur;
   ouvrirNouveauCode(false);
   document.getElementById("nom-utilisateur").textContent = `${utilisateur.prenom} ${utilisateur.nom}`;
+  const ligne = document.getElementById("classe-actuelle");
+  ligne.textContent = utilisateur.classe ? `Classe : ${libelleClasse(utilisateur.classe)}` : "";
+  ligne.hidden = !utilisateur.classe;
+  document.getElementById("btn-modifier-classe").hidden = utilisateur.role !== "eleve";
   afficherEtat("connecte");
+}
+
+let apresClasse = null; // quoi faire une fois la classe enregistrée
+
+// obligatoire : un élève qui n'a pas encore de classe ; sinon il la modifie, et peut annuler
+function afficherChoixClasse(utilisateur, { obligatoire, suite }) {
+  utilisateurAffiche = utilisateur;
+  apresClasse = suite;
+  formClasse.reset();
+  afficherErreurs(formClasse);
+  formClasse.elements.classe.value = utilisateur.classe ?? "";
+  document.getElementById("choix-classe-texte").textContent = obligatoire
+    ? `${utilisateur.prenom}, choisis ta classe pour continuer.`
+    : "Choisis ta nouvelle classe.";
+  document.getElementById("btn-classe-annuler").hidden = obligatoire;
+  // Sur un poste partagé : pouvoir sortir du compte d'un autre sans choisir à sa place
+  document.getElementById("btn-classe-deconnexion").hidden = !obligatoire;
+  afficherEtat("choix-classe");
 }
 
 // Montre le code de récupération, puis fait « suite » quand l'élève dit l'avoir noté
@@ -74,6 +100,10 @@ const pluriel = (nombre, un, plusieurs) => `${nombre} ${nombre > 1 ? plusieurs :
 // Après la connexion : on va aux exos, après avoir demandé quoi faire du travail sans compte.
 function entrer(utilisateur) {
   definirCompteCourant(utilisateur.id);
+  if (doitChoisirClasse(utilisateur)) {
+    afficherChoixClasse(utilisateur, { obligatoire: true, suite: entrer });
+    return;
+  }
   const compte = String(utilisateur.id);
   const reprise = repriseAProposer(compte);
   if (!reprise) {
@@ -201,6 +231,13 @@ surEnvoi(formRecuperation, async ({ email, code, mot_de_passe, confirmation }) =
   }
 });
 
+function revenirALaConnexion() {
+  definirCompteCourant(null);
+  afficherEtat("formulaires");
+  choisirFormulaire("form-connexion");
+  afficherMessage("Tu n'es plus connecté. Reconnecte-toi.");
+}
+
 btnNouveauCode.addEventListener("click", () => {
   afficherMessage();
   ouvrirNouveauCode(formNouveauCode.hidden);
@@ -214,11 +251,31 @@ surEnvoi(formNouveauCode, async ({ mot_de_passe }) => {
       afficherConnecte(utilisateurAffiche),
     );
   } else if (resultat.deconnecte) {
-    definirCompteCourant(null);
-    afficherEtat("formulaires");
-    choisirFormulaire("form-connexion");
-    afficherMessage("Tu n'es plus connecté. Reconnecte-toi.");
+    revenirALaConnexion();
   } else if (!afficherErreurs(formNouveauCode, resultat.erreurs)) {
+    afficherMessage(resultat.erreur);
+  }
+});
+
+document.getElementById("btn-modifier-classe").addEventListener("click", () => {
+  afficherMessage();
+  afficherChoixClasse(utilisateurAffiche, { obligatoire: false, suite: afficherConnecte });
+});
+
+document.getElementById("btn-classe-annuler").addEventListener("click", () => {
+  afficherMessage();
+  afficherConnecte(utilisateurAffiche);
+});
+
+surEnvoi(formClasse, async ({ classe }) => {
+  const resultat = await changerClasse(utilisateurAffiche.id, classe);
+  if (resultat.ok) {
+    apresClasse(resultat.utilisateur);
+  } else if (resultat.autreCompte) {
+    location.reload();
+  } else if (resultat.deconnecte) {
+    revenirALaConnexion();
+  } else if (!afficherErreurs(formClasse, resultat.erreurs)) {
     afficherMessage(resultat.erreur);
   }
 });
@@ -232,7 +289,7 @@ function reprendreParConnexion(email, { erreur }) {
   afficherMessage(`Ton compte est créé, mais la connexion a échoué. ${erreur}`);
 }
 
-document.getElementById("btn-deconnexion").addEventListener("click", async () => {
+async function deconnecter() {
   const resultat = await seDeconnecter();
   if (resultat.ok) {
     definirCompteCourant(null);
@@ -243,7 +300,11 @@ document.getElementById("btn-deconnexion").addEventListener("click", async () =>
   } else {
     afficherMessage(resultat.erreur);
   }
-});
+}
+
+for (const id of ["btn-deconnexion", "btn-classe-deconnexion"]) {
+  document.getElementById(id).addEventListener("click", deconnecter);
+}
 
 const { disponible, utilisateur } = await quiEstConnecte();
 if (!disponible) {
@@ -251,6 +312,8 @@ if (!disponible) {
 } else {
   // Le serveur a répondu : on sait qui est connecté, ou que personne ne l'est
   definirCompteCourant(utilisateur?.id ?? null);
-  if (utilisateur) afficherConnecte(utilisateur);
+  // Un élève déjà connecté mais sans classe la choisit, puis continue vers les exos
+  if (doitChoisirClasse(utilisateur)) entrer(utilisateur);
+  else if (utilisateur) afficherConnecte(utilisateur);
   else afficherEtat("formulaires");
 }

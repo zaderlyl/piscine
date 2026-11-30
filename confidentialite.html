@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="src/style.css">
+  <title>Confidentialité · Piscine</title>
+</head>
+<body class="page-compte page-texte">
+  <main>
+    <p><a href="index.html">← Retour à l'accueil</a></p>
+    <h1>Confidentialité</h1>
+    <p>Piscine est un <strong>prototype</strong> d'exercices pour le programme MMI. Cette page dit quelles
+      données il enregistre, qui les voit et combien de temps elles sont gardées.</p>
+
+    <h2>Qui s'occupe du site</h2>
+    <p><strong>Lilian CORNET</strong>, administrateur du site :
+      <a href="mailto:lcornet38@gmail.com">lcornet38@gmail.com</a>.<br>
+      Le site et sa base de données sont hébergés sur un serveur de l'IUT de Béziers.</p>
+
+    <h2>Ce qui est enregistré sur le serveur</h2>
+    <h3>Ton compte</h3>
+    <ul>
+      <li>ton e-mail, ton prénom, ton nom et ta classe (promo et groupe de TP) ;</li>
+      <li>ton mot de passe et ton code de récupération, sous une forme chiffrée à sens unique : personne
+        ne peut les relire ;</li>
+      <li>le type de compte (élève ou prof), s'il est actif, sa date de création et ta dernière connexion.</li>
+    </ul>
+    <p>Ces données servent à te connecter et à savoir qui tu es. La classe sert à connaître les groupes qui
+      participent au prototype ; elle servira plus tard à la feuille d'appel et aux échanges entre élèves.</p>
+
+    <h3>Ton travail</h3>
+    <ul>
+      <li>les exos réussis, avec leur date, pour retrouver ta progression sur un autre ordinateur ;</li>
+      <li>les exos réussis dans la partie « Entraînement ».</li>
+    </ul>
+
+    <h3>Les échanges entre élèves</h3>
+    <p>Pour organiser les échanges, le site enregistre :</p>
+    <ul>
+      <li>ta présence (dernier signal de la page des exos, depuis quand tu es là) et ton état (libre, en
+        recherche, en échange) ;</li>
+      <li>les exos que tu as validés, avec leur date, et ce qui décide du prochain échange ;</li>
+      <li>chaque échange : l'élève corrigé, le correcteur, l'exo, le résultat (« C'est bon » ou « Pas bon »),
+        les dates et le code à 6 chiffres ;</li>
+      <li><strong>une copie de ton code</strong> au moment où un échange est lancé ;</li>
+      <li>le détail des tirages au sort (les élèves possibles et celui qui a été choisi), pour vérifier
+        que le tirage est équitable.</li>
+    </ul>
+
+    <h3>Les essais refusés</h3>
+    <p>Quand une connexion ou un code de récupération est refusé, le site note <strong>l'e-mail saisi et
+      l'adresse IP</strong>, pour bloquer les essais à répétition. Ces lignes sont effacées après une
+      réussite. Sinon, celles de plus d'un jour sont effacées au prochain essai de même type fait sur le
+      site : certaines peuvent donc rester plus longtemps.</p>
+
+    <p>Le serveur de l'IUT peut aussi tenir ses propres journaux et sauvegardes, que Piscine ne gère pas.</p>
+
+    <h2>Qui voit tes données</h2>
+    <ul>
+      <li><strong>L'administrateur</strong> a accès à la base de données.</li>
+      <li><strong>Pendant un échange</strong>, ton camarade voit ton prénom, ton nom et l'exo concerné. Si
+        tu es l'élève corrigé, il vient aussi voir ton code sur ton écran, et vous pouvez le modifier
+        ensemble.</li>
+      <li><strong>L'IUT</strong>, qui héberge le serveur, peut techniquement y accéder.</li>
+    </ul>
+    <p>Les données ne sont ni vendues ni utilisées pour de la publicité.</p>
+
+    <h2>Ce qui reste dans ton navigateur</h2>
+    <ul>
+      <li>un cookie de connexion, valable 24 h au maximum. Il est nécessaire pour rester connecté ;
+        Piscine n'utilise aucun cookie de suivi ;</li>
+      <li>tes brouillons, ta progression et quelques réglages. Les brouillons ne sont pas sauvegardés sur
+        le serveur. Quand tu valides un exo, ton code lui est envoyé, mais il n'est gardé que si un échange
+        est lancé.</li>
+    </ul>
+    <p>Sur un ordinateur partagé, pense à te déconnecter. Effacer les données du navigateur supprime aussi
+      les brouillons.</p>
+
+    <h2>Sites extérieurs</h2>
+    <p>Certains outils (l'éditeur de code, l'exécution de PHP et de SQL, des bibliothèques utilisées dans
+      des exos) sont chargés depuis <strong>esm.sh</strong>, <strong>cdn.jsdelivr.net</strong> et
+      <strong>cdnjs.cloudflare.com</strong>. Ces sites reçoivent alors, comme tout site visité, ton
+      adresse IP et des informations sur ton navigateur. Piscine ne leur envoie ni ton nom ni ton compte.</p>
+
+    <h2>Combien de temps</h2>
+    <p><strong>Les données sont supprimées à la fin du prototype, et au plus tard le 31 août 2027.</strong></p>
+
+    <h2>Voir, corriger ou supprimer tes données</h2>
+    <p>Tu peux changer ta classe toi-même sur l'accueil. Pour voir tes données, les corriger ou demander
+      leur suppression avant la fin du prototype, écris à l'administrateur :
+      <a href="mailto:lcornet38@gmail.com">lcornet38@gmail.com</a>.</p>
+    <p>Si tu penses que tes droits ne sont pas respectés, tu peux aussi saisir la
+      <a href="https://www.cnil.fr/">CNIL</a>.</p>
+
+    <p class="aide">Dernière mise à jour : 30 novembre 2026.</p>
+  </main>
+</body>
+</html>
