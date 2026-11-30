@@ -255,7 +255,10 @@ if (exo.type === "cours") {
 
 // Premier signal au serveur PTP, puis un autre dès que l'onglet redevient visible
 if (ptp) {
-  ptpUi = creerPtpUi(ptp);
+  ptpUi = creerPtpUi(ptp, {
+    texte: exo["Explication"] ?? "",
+    suivant: suivant ? () => boutonSuivant.click() : null,
+  });
   ptp.demarrer();
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) ptp.signaler();

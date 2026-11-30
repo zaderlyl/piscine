@@ -33,6 +33,11 @@ export function decrireEcran(vue) {
   return null;
 }
 
+// Après « Pas bon », l'explication préparée dans l'exo est à lire. lue : l'élève l'a déjà fermée.
+export function aExpliquer(vue, exo, lue) {
+  return !lue && Boolean(vue?.non_valides.includes(exo));
+}
+
 // Pendant la correction, l'élève corrigé reste sur l'exo de l'échange : l'exo à rouvrir, ou null.
 export function exoImpose(vue, exoOuvert) {
   const e = vue?.echange;

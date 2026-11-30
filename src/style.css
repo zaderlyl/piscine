@@ -438,6 +438,20 @@ font-family: sans-serif;
   padding: 20px;
 }
 
+.ptp-explication {
+  max-height: 50vh;
+  overflow: auto;
+  margin-bottom: 12px;
+  line-height: 1.4;
+}
+
+.ptp-explication pre {
+  overflow: auto;
+  padding: 8px 12px;
+  background: #f0f4f8;
+  border-radius: 4px;
+}
+
 #ptp-modal.cache {
   display: none !important;
 }

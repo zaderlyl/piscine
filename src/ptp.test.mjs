@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { lirePtp } from "./exo.js";
-import { creerPtp, decrireEcran, exoImpose, DELAI_ECHANGE, DELAI_REPOS, DELAI_PANNE } from "./ptp.js";
+import { creerPtp, decrireEcran, aExpliquer, exoImpose, DELAI_ECHANGE, DELAI_REPOS, DELAI_PANNE } from "./ptp.js";
 
 const EXO = "html/vanilla/05";
 const LIBRE = { etat: "libre", bloque: null, message: "" };
@@ -55,6 +55,15 @@ test("decrireEcran : un écran par état, bloquant pendant un échange", () => {
   assert.deepEqual(decrireEcran(reponse({}, { role: "eleve", etat: "en_cours" }).donnees), { type: "eleve-correction", bloquant: false });
   assert.equal(decrireEcran(reponse().donnees), null);
   assert.equal(decrireEcran(null), null);
+});
+
+test("après « Pas bon » : l'explication de l'exo ouvert, tant qu'elle n'est pas lue", () => {
+  const vue = reponse({}, null, { non_valides: [EXO] }).donnees;
+  assert.equal(aExpliquer(vue, EXO, null), true);
+  assert.equal(aExpliquer(vue, EXO, "oui"), false);
+  assert.equal(aExpliquer(vue, "html/vanilla/01", null), false);
+  assert.equal(aExpliquer(reponse().donnees, EXO, null), false);
+  assert.equal(aExpliquer(null, EXO, null), false);
 });
 
 test("pendant la correction, l'élève corrigé est ramené sur l'exo de l'échange", () => {

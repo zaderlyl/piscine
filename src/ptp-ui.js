@@ -1,9 +1,11 @@
 // Les écrans des échanges PTP. Tout ce qui vient d'un autre élève (nom, code, commentaire)
 // est affiché avec textContent : rien ne peut être interprété comme du HTML.
+import { marked } from "https://esm.sh/marked@12.0.2";
 import { cleLocale } from "./espace-compte.js";
-import { decrireEcran } from "./ptp.js";
+import { decrireEcran, aExpliquer } from "./ptp.js";
 
 const CLE_MESSAGE_LU = cleLocale("piscine-ptp-message-lu");
+const cleExplicationLue = (exo) => cleLocale("piscine-ptp-explication-lue:" + exo);
 
 const PENSE_BETE = [
   "Que fait ton code, dans l'ordre ?",
@@ -130,7 +132,9 @@ const ECRANS = {
 
 };
 
-export function creerPtpUi(ptp, conteneur = document.body) {
+// texte : la section « Explication » de l'exo ouvert (vide si elle n'est pas encore écrite)
+// suivant : ouvre l'exo suivant, ou null s'il n'y en a pas
+export function creerPtpUi(ptp, { texte = "", suivant = null } = {}, conteneur = document.body) {
   const fenetre = el("div", "", "cache");
   fenetre.id = "ptp-modal";
   conteneur.append(fenetre);
@@ -153,7 +157,31 @@ export function creerPtpUi(ptp, conteneur = document.body) {
     return null;
   }
 
+  function explication(exo) {
+    const bloc = el("div", "", "ptp-explication");
+    // le texte vient du dépôt du projet, pas d'un élève
+    if (texte.trim()) bloc.innerHTML = marked.parse(texte.trim());
+    else bloc.textContent = "L'explication de cet exo n'est pas encore écrite.";
+
+    const fermer = () => {
+      noter(cleExplicationLue(exo), "oui");
+      noter(CLE_MESSAGE_LU, ptp.etat().vue.moi.message);
+      afficher();
+    };
+    return [
+      el("h3", "Exo non validé : l'explication"),
+      bloc,
+      el("p", "Cet exo est rangé dans « Entraînement ». Tu pourras le refaire si tu veux."),
+      // dernier exo du parcours : il n'y a pas de suivant, on ferme seulement
+      bouton(suivant ? "Exo suivant →" : "J'ai compris", () => {
+        fermer();
+        suivant?.();
+      }, "principal"),
+    ];
+  }
+
   function construire(ecran, etat) {
+    if (ecran.type === "explication") return explication(etat.exo);
     if (ECRANS[ecran.type]) return ECRANS[ecran.type](etat, ptp, minuteur);
     const message = etat.vue.moi.message;
     return [
@@ -168,7 +196,13 @@ export function creerPtpUi(ptp, conteneur = document.body) {
 
   function afficher() {
     const etat = ptp.etat();
-    const ecran = etat.vue ? decrireEcran(etat.vue) ?? information(etat.vue) : null;
+    let ecran = etat.vue ? decrireEcran(etat.vue) : null;
+    // L'échange en cours passe d'abord, puis l'explication, puis les messages
+    if (!ecran && etat.vue) {
+      ecran = aExpliquer(etat.vue, etat.exo, lire(cleExplicationLue(etat.exo)))
+        ? { type: "explication", bloquant: true }
+        : information(etat.vue);
+    }
 
     document.title = ecran?.type === "correcteur-appel" ? "🔔 On a besoin de toi !" : titreOriginal;
     bloquerLaPage(Boolean(ecran?.bloquant));
