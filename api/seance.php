@@ -1,0 +1,105 @@
+<?php
+declare(strict_types=1);
+
+// Les sessions de cours (« séances » dans le code : « session » désigne déjà la connexion PHP).
+// L'admin ouvre une session, qui a un code ; les autres comptes entrent avec ce code.
+// Requête : POST avec un corps JSON { utilisateur, action, ... }
+//   « utilisateur » : le compte de la page (voir progression.php). Actions :
+//     etat                       où en est ce compte
+//     rejoindre { code }         entrer dans la session ouverte
+//     ouvrir                     admin : ouvre une session (ou redonne celle qui est ouverte)
+//     fermer                     admin : ferme la session ouverte
+// Réponses : 200 { ok, acces, ouverte, seance }. « acces » : ce compte peut utiliser la plateforme
+//            (toujours vrai pour l'admin). « seance » : null, sauf pour l'admin quand une session
+//            est ouverte : { code, ouverte_le (ms), participants }.
+//            400 demande mal formée ou code refusé, 401 personne n'est connecté,
+//            403 action réservée à l'admin, 405 mauvaise méthode, 409 la page est à un autre compte,
+//            429 trop de codes faux, 500 erreur du serveur.
+
+require_once __DIR__ . '/outils.php';
+require_once __DIR__ . '/session.php';
+require_once __DIR__ . '/seances.php';
+
+const SEANCE_ACTIONS = ['etat', 'rejoindre', 'ouvrir', 'fermer'];
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+    header('Allow: POST');
+    repondreJson(405, ['erreur' => "Méthode non autorisée : utilise POST."]);
+}
+
+$donnees = lireCorpsJson();
+$action = $donnees['action'] ?? null;
+if (!is_string($action) || !in_array($action, SEANCE_ACTIONS, true)) {
+    repondreJson(400, ['erreur' => "Action inconnue."]);
+}
+
+try {
+    header('Cache-Control: no-store');
+    $pdo = connecterBase();
+    $compte = compteConnecte($pdo);
+    if ($compte === null) {
+        repondreJson(401, ['erreur' => "Tu n'es pas connecté."]);
+    }
+    $moi = (int) $compte['id'];
+    session_write_close();
+
+    // Poste partagé : si la session a changé de compte entre-temps, on ne fait rien.
+    if (($donnees['utilisateur'] ?? null) !== $moi) {
+        repondreJson(409, ['erreur' => "Cette page est ouverte pour un autre compte."]);
+    }
+    $admin = $compte['role'] === 'admin';
+    if (!$admin && ($action === 'ouvrir' || $action === 'fermer')) {
+        repondreJson(403, ['erreur' => "Réservé à l'admin."]);
+    }
+
+    // Une seule écriture à la fois : deux ouvertures ne peuvent pas se croiser, et les codes faux
+    // envoyés en même temps sont bien tous comptés. Verrou libéré à la fin du script.
+    // Le nom contient celui de la base : le serveur MySQL de l'IUT est partagé.
+    if ($action !== 'etat') {
+        $requete = $pdo->prepare('SELECT GET_LOCK(?, 5)');
+        $requete->execute(['seance_' . sha1(chargerConfig()['base']['nom'])]);
+        if ((int) $requete->fetchColumn() !== 1) {
+            throw new RuntimeException("Verrou de session indisponible.");
+        }
+    }
+
+    if ($action === 'ouvrir' && seanceOuverte($pdo) === null) {
+        $pdo->prepare('INSERT INTO seances (code, ouverte_par) VALUES (?, ?)')
+            ->execute([seanceNouveauCode(), $moi]);
+    }
+    if ($action === 'fermer') {
+        $pdo->exec('UPDATE seances SET fermee_le = NOW() WHERE fermee_le IS NULL');
+    }
+    if ($action === 'rejoindre') {
+        $attente = seanceAttente($pdo, $moi);
+        if ($attente !== null) {
+            header('Retry-After: ' . $attente);
+            repondreJson(429, ['erreur' => "Trop d'essais. Réessaie dans " . (int) ceil($attente / 60) . " min."]);
+        }
+        $code = is_string($donnees['code'] ?? null) ? seanceNormaliserCode($donnees['code']) : '';
+        if ($code === '') {
+            repondreJson(400, ['erreur' => "Entre le code de la session."]);
+        }
+        $requete = $pdo->prepare('SELECT id FROM seances WHERE code = ? AND fermee_le IS NULL');
+        $requete->execute([$code]);
+        $id = $requete->fetchColumn();
+        if ($id === false) {
+            $pdo->prepare('INSERT INTO tentatives_seance (user_id) VALUES (?)')->execute([$moi]);
+            repondreJson(400, ['erreur' => "Code de session incorrect."]);
+        }
+        $pdo->prepare('INSERT IGNORE INTO seance_participants (seance_id, user_id) VALUES (?, ?)')
+            ->execute([(int) $id, $moi]);
+        $pdo->prepare('DELETE FROM tentatives_seance WHERE user_id = ?')->execute([$moi]);
+    }
+
+    $ouverte = seanceOuverte($pdo);
+    repondreJson(200, [
+        'ok' => true,
+        'acces' => $admin || seanceDeCompte($pdo, $moi) !== null,
+        'ouverte' => $ouverte !== null,
+        'seance' => $admin ? $ouverte : null,
+    ]);
+} catch (Throwable $e) {
+    error_log('seance : ' . $e->getMessage());
+    repondreJson(500, ['erreur' => "Erreur du serveur. Réessaie plus tard."]);
+}
