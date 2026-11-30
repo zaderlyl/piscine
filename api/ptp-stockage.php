@@ -126,7 +126,7 @@ function ptpReparer(array &$s): void
     }
 }
 
-// La copie du dernier échange de $moi sur l'exo en attente, pour pouvoir relancer la recherche.
+// Le dernier échange de $moi sur l'exo en attente (copie, correcteurs écartés), pour pouvoir relancer.
 function ptpChargerDerniereCopie(PDO $pdo, array &$s, int $moi): void
 {
     $exo = $s['eleves'][$moi]['exoPtp'] ?? null;
@@ -134,13 +134,15 @@ function ptpChargerDerniereCopie(PDO $pdo, array &$s, int $moi): void
         return;
     }
     $requete = $pdo->prepare(
-        'SELECT id, etat, copie FROM ptp_echanges WHERE eleve_id = :moi AND exo = :exo ORDER BY id DESC LIMIT 1'
+        'SELECT id, etat, correcteur_id, tentatives, copie FROM ptp_echanges WHERE eleve_id = :moi AND exo = :exo ORDER BY id DESC LIMIT 1'
     );
     $requete->execute([':moi' => $moi, ':exo' => $exo]);
     if ($ligne = $requete->fetch()) {
         $echId = 'D' . $ligne['id'];
         $s['echanges'][$echId] = ($s['echanges'][$echId] ?? [
-            'id' => $echId, 'eleve' => $moi, 'correcteur' => null, 'etat' => $ligne['etat'], 'exo' => $exo,
+            'id' => $echId, 'eleve' => $moi, 'etat' => $ligne['etat'], 'exo' => $exo,
+            'correcteur' => ptpNombreOuNul($ligne['correcteur_id']),
+            'tentatives' => ptpEnListe($ligne['tentatives']),
         ]);
         $s['echanges'][$echId]['copie'] = $ligne['copie'];
     }

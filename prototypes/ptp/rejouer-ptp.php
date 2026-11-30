@@ -34,7 +34,6 @@ foreach ($entree['actions'] as $action) {
         'confirmer' => ptpConfirmer($s, $action[0], $action[1], $rng),
         'code' => ptpSaisirCode($s, ...$action),
         'avis' => ptpDonnerAvis($s, ...$action),
-        'clore' => ptpCloreParProf($s, ...$action),
         'plafond' => ptpPlafondEchanges($s, $action[0]),
         'malus' => ptpMalusPaire($s, ...$action),
     };

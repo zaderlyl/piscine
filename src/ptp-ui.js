@@ -119,11 +119,6 @@ const ECRANS = {
     bouton("Pas bon", () => ptp.agir("avis", { verdict: "erreur" })),
   ],
 
-  "appel-prof": () => [
-    el("h3", "Appelle le prof"),
-    el("p", "Le correcteur n'est pas venu à temps. Préviens le prof."),
-  ],
-
   relance: ({ vue }, ptp) => [
     el("h3", "Échange à faire"),
     el("p", vue.moi.message || "L'échange n'a pas encore eu lieu : l'exo suivant reste bloqué."),

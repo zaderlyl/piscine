@@ -17,7 +17,6 @@ export function decrireEcran(vue) {
   const panneau = (type) => ({ type, bloquant: false });
 
   if (echange) {
-    if (echange.etat === "appel_prof") return bloquant("appel-prof");
     if (echange.role === "eleve") {
       if (echange.etat === "confirme") return bloquant("eleve-code");
       // Le correcteur a saisi le code : l'élève retrouve son éditeur, ils corrigent ensemble

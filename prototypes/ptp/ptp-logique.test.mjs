@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   nouvelEtat, rejoindre, validerExo, tick, confirmer, saisirCode, donnerAvis, annuler,
-  relancer, cloreParProf, probabilite, tirerPondere, battement, scorer, plafondEchanges, malusPaire,
+  relancer, probabilite, tirerPondere, battement, scorer, plafondEchanges, malusPaire,
 } from "./ptp-logique.js";
 
 // Générateur pseudo-aléatoire déterministe (injecté, pour des tests reproductibles)
@@ -150,18 +150,26 @@ test("9. correcteur qui ne répond pas en 30 s : libéré, un autre est tiré", 
   assert.equal(ech.etat, "verification");
 });
 
-test("10. correcteur confirmé qui ne vient pas depuis 10 min : appel du prof", () => {
+test("10. correcteur confirmé qui ne vient pas depuis 10 min : échange expiré, écarté de la relance", () => {
   const { s, t0 } = session();
   const rng = graine(8);
   validerExo(s, "A", t0, rng);
   const ech = s.echanges[s.eleves.A.echangeId];
-  confirmer(s, ech.correcteur, t0, rng);
+  const absent = ech.correcteur;
+  confirmer(s, absent, t0, rng);
   const t = t0 + 601000;
   for (const id of "ABCD") battement(s, id, t);
   tick(s, t, rng);
-  assert.equal(ech.etat, "appel_prof");
-  assert.ok(cloreParProf(s, ech.id, t).ok);
+  assert.equal(ech.etat, "expire");
   assert.equal(s.eleves.A.etat, "libre");
+  assert.equal(s.eleves.A.exoEnAttente, true);
+  assert.equal(s.eleves[absent].etat, "libre");
+  assert.match(s.eleves.A.message, /n'est pas venu/);
+
+  assert.ok(relancer(s, "A", t, rng).ok);
+  const nouveau = s.echanges[s.eleves.A.echangeId];
+  assert.notEqual(nouveau.correcteur, absent);
+  assert.deepEqual(nouveau.tentatives, [absent]);
 });
 
 test("11. annulation : déclenchement conservé, exo suivant bloqué", () => {

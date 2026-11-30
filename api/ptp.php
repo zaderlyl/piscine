@@ -60,7 +60,7 @@ function ptpVue(PDO $pdo, array $s, int $moi): array
     if ($echId !== null && isset($s['echanges'][$echId])) {
         $ech = $s['echanges'][$echId];
         $corrige = $ech['eleve'] === $moi;
-        $rencontre = in_array($ech['etat'], ['confirme', 'en_cours', 'appel_prof'], true);
+        $rencontre = in_array($ech['etat'], ['confirme', 'en_cours'], true);
         $detail = [
             'role' => $corrige ? 'eleve' : 'correcteur',
             'etat' => $ech['etat'],

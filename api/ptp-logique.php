@@ -34,7 +34,7 @@ const PTP_CONFIG = [
     'probas' => PTP_PROBAS,
 ];
 
-const PTP_ETATS_ACTIFS = ['recherche', 'verification', 'confirme', 'en_cours', 'appel_prof'];
+const PTP_ETATS_ACTIFS = ['recherche', 'verification', 'confirme', 'en_cours'];
 const PTP_VERDICTS = ['bon', 'erreur'];    // « C'est bon » ou « Pas bon »
 
 function ptpNouvelEtat(): array
@@ -174,12 +174,12 @@ function ptpLiberer(array &$s, $id): void
     }
 }
 
-function ptpDemanderEchange(array &$s, $id, int $now, callable $rng, ?string $copie): void
+function ptpDemanderEchange(array &$s, $id, int $now, callable $rng, ?string $copie, array $tentatives = []): void
 {
     $echId = 'E' . $s['suite']++;
     $s['echanges'][$echId] = [
         'id' => $echId, 'eleve' => $s['eleves'][$id]['id'], 'correcteur' => null, 'etat' => 'recherche',
-        'tentatives' => [], 'essais' => 0, 'code' => null, 'codeExpire' => null, 'deadline' => null,
+        'tentatives' => $tentatives, 'essais' => 0, 'code' => null, 'codeExpire' => null, 'deadline' => null,
         'rechercheDeadline' => $now + $s['config']['rechercheMs'], 'creeLe' => $now, 'avis' => null,
         'exo' => $s['eleves'][$id]['exoPtp'], 'copie' => $copie,
     ];
@@ -322,7 +322,14 @@ function ptpTick(array &$s, int $now, callable $rng): void
                 }
                 ptpLiberer($s, $parti['id']);
             } elseif ($ech['etat'] === 'confirme' && $now >= $ech['deadline']) {
-                $s['echanges'][$echId]['etat'] = 'appel_prof';
+                // Pas venu en 10 min : l'échange s'arrête, et ce correcteur est écarté de la relance
+                $s['echanges'][$echId]['etat'] = 'expire';
+                $s['echanges'][$echId]['tentatives'][] = $ech['correcteur'];
+                ptpLiberer($s, $ech['correcteur']);
+                ptpLiberer($s, $e['id']);
+                $s['eleves'][$e['id']]['exoEnAttente'] = true;
+                $s['eleves'][$e['id']]['message'] = "{$c['prenom']} n'est pas venu. Relance la recherche.";
+                $s['eleves'][$c['id']]['message'] = "Tu n'es pas venu à temps : l'échange est annulé.";
             } elseif ($ech['etat'] === 'confirme' && $now >= $ech['codeExpire']) {
                 $s['echanges'][$echId]['code'] = ptpCodeAleatoire($rng);
                 $s['echanges'][$echId]['codeExpire'] = $now + $s['config']['codeMs'];
@@ -369,13 +376,18 @@ function ptpRelancer(array &$s, $id, int $now, callable $rng): array
     if ($e === null || $e['etat'] !== 'libre' || !$e['exoEnAttente']) {
         return ['ok' => false];
     }
-    $copie = null;
+    $dernier = null;
     foreach ($s['echanges'] as $ancien) {    // le dernier de la liste est le plus récent
         if ($ancien['eleve'] === $e['id'] && ($ancien['exo'] ?? null) === $e['exoPtp']) {
-            $copie = $ancien['copie'] ?? null;
+            $dernier = $ancien;
         }
     }
-    ptpDemanderEchange($s, $id, $now, $rng, $copie);
+    // Après un correcteur qui n'est pas venu, la nouvelle recherche garde les correcteurs écartés
+    $pasVenu = $dernier !== null && $dernier['etat'] === 'expire' && $dernier['correcteur'] !== null
+        && in_array($dernier['correcteur'], $dernier['tentatives'] ?? [], true);
+    ptpDemanderEchange(
+        $s, $id, $now, $rng, $dernier['copie'] ?? null, $pasVenu ? $dernier['tentatives'] : []
+    );
     return ['ok' => true];
 }
 
@@ -462,21 +474,5 @@ function ptpDonnerAvis(array &$s, $id, string $verdict, string $commentaire, int
     } else {
         $s['eleves'][$eleve]['message'] = 'Exo non validé. Tu peux passer à la suite.';
     }
-    return ['ok' => true];
-}
-
-function ptpCloreParProf(array &$s, string $echId): array
-{
-    $ech = $s['echanges'][$echId] ?? null;
-    if ($ech === null || $ech['etat'] !== 'appel_prof') {
-        return ['ok' => false];
-    }
-    $s['echanges'][$echId]['etat'] = 'clos_par_prof';
-    ptpLiberer($s, $ech['correcteur']);
-    ptpLiberer($s, $ech['eleve']);
-    $s['eleves'][$ech['eleve']]['exoEnAttente'] = false;
-    $s['eleves'][$ech['eleve']]['exoPtp'] = null;
-    $s['eleves'][$ech['eleve']]['exoIdx']++;
-    $s['eleves'][$ech['eleve']]['message'] = "Le prof a clos l'échange.";
     return ['ok' => true];
 }

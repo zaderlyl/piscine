@@ -143,7 +143,7 @@ function vueEleve(s) {
       h("p", {}, `${demandeur.prenom} (${demandeur.classe}, année ${demandeur.annee}) veut te présenter son exo. Tu es là ?`),
       h("p", { class: "petit" }, `Réponds dans ${secondes(ech.deadline)} s, sinon quelqu'un d'autre sera tiré.`),
       h("button", { class: "principal", onclick: () => agir((st, n, r) => P.confirmer(st, moi, n, r)) }, "Je suis là")));
-  } else if (ech && ech.correcteur === moi && ["confirme", "en_cours", "appel_prof"].includes(ech.etat)) {
+  } else if (ech && ech.correcteur === moi && ["confirme", "en_cours"].includes(ech.etat)) {
     racine.append(blocCorrecteur(s, ech));
   }
 
@@ -197,9 +197,6 @@ function blocEleve(s, e, ech) {
     return h("div", { class: "carte alerte" }, h("h3", {}, "Explique ton exo à l'oral"),
       h("p", {}, `${s.eleves[ech.correcteur].prenom} lit ton code et te donnera son avis.`));
   }
-  if (ech.etat === "appel_prof") {
-    return h("div", { class: "carte alerte" }, "Le correcteur n'est pas venu : un prof est appelé.");
-  }
   return h("span");
 }
 
@@ -246,13 +243,12 @@ function vueProfesseur(s) {
   eleves.forEach((e) => { const k = e.classe || `année ${e.annee}`; parClasse[k] = (parClasse[k] || 0) + 1; });
   racine.append(h("div", { class: "carte info" }, h("h3", {}, "Pool par classe"),
     h("p", { class: "petit" }, Object.entries(parClasse).map(([k, v]) => `${k} : ${v} élève${v > 1 ? "s" : ""}`).join(" · ") || "aucune classe"),
-    h("p", { class: "petit" }, `Le tirage porte sur toutes les classes. Échanges en cours : ${Object.values(s.echanges).filter((x) => ["recherche", "verification", "confirme", "en_cours", "appel_prof"].includes(x.etat)).length} sur ${P.plafondEchanges(s, Date.now())} au maximum (connectés ÷ 5, arrondi au supérieur).`)));
+    h("p", { class: "petit" }, `Le tirage porte sur toutes les classes. Échanges en cours : ${Object.values(s.echanges).filter((x) => ["recherche", "verification", "confirme", "en_cours"].includes(x.etat)).length} sur ${P.plafondEchanges(s, Date.now())} au maximum (connectés ÷ 5, arrondi au supérieur).`)));
 
-  const actifs = Object.values(s.echanges).filter((x) => ["recherche", "verification", "confirme", "en_cours", "appel_prof"].includes(x.etat));
+  const actifs = Object.values(s.echanges).filter((x) => ["recherche", "verification", "confirme", "en_cours"].includes(x.etat));
   racine.append(h("div", { class: "carte info" }, h("h3", {}, "Échanges en cours et alertes"),
     actifs.length ? actifs.map((x) => h("div", {},
-      `${s.eleves[x.eleve].prenom} ← ${x.correcteur ? s.eleves[x.correcteur].prenom : "?"} : ${x.etat}`, " ",
-      x.etat === "appel_prof" ? h("button", { onclick: () => agir((st, n) => P.cloreParProf(st, x.id, n)) }, "Clore (prof)") : null))
+      `${s.eleves[x.eleve].prenom} ← ${x.correcteur ? s.eleves[x.correcteur].prenom : "?"} : ${x.etat}`))
       : h("p", { class: "petit" }, "Aucun échange en cours.")));
 
   const paires = {};

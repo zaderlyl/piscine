@@ -120,7 +120,8 @@ function seance(graine) {
     const e = s.eleves[id];
     const ech = e.echangeId ? s.echanges[e.echangeId] : null;
     if (e.etat === "reserve" && alea() < 0.7) faire(["confirmer", id, now], () => P.confirmer(s, id, now, rng));
-    else if (ech?.etat === "confirme" && ech.eleve === id) {
+    else if (ech?.etat === "confirme" && ech.eleve === id && ech.id.at(-1) !== "3") {
+      // (les échanges en « 3 » ne reçoivent jamais de code : le correcteur n'y vient pas)
       if (alea() < 0.05) faire(["annuler", id], () => P.annuler(s, id, now));
       else {
         const code = alea() < 0.6 ? ech.code : "abc";
@@ -129,8 +130,7 @@ function seance(graine) {
     } else if (ech?.etat === "en_cours" && ech.correcteur === id) {
       const verdict = choisir(["bon", "bon", "erreur"]);
       faire(["avis", id, verdict, "ok", now], () => P.donnerAvis(s, id, verdict, "ok", now));
-    } else if (ech?.etat === "appel_prof") faire(["clore", ech.id], () => P.cloreParProf(s, ech.id, now));
-    else if (e.etat === "en_recherche" && alea() < 0.05) faire(["annuler", id], () => P.annuler(s, id, now));
+    } else if (e.etat === "en_recherche" && alea() < 0.05) faire(["annuler", id], () => P.annuler(s, id, now));
     else if (e.etat === "libre" && e.exoEnAttente) faire(["relancer", id, now], () => P.relancer(s, id, now, rng));
     else if (e.etat === "libre") {
       const eligible = alea() < 0.8;
@@ -147,14 +147,17 @@ test("séances au hasard : PHP et JavaScript donnent les mêmes états", { skip:
     const js = seance(graine);
     const php = enPhp(js.depart, js.tirages, js.actions);
     assert.ok(php.etat, "état PHP");
-    for (const e of Object.values(js.s.echanges)) vus.add(e.etat);
+    for (const e of Object.values(js.s.echanges)) {
+      vus.add(e.etat);
+      if (e.etat === "expire" && e.tentatives.includes(e.correcteur)) vus.add("pas venu");
+    }
     js.retours.forEach((r, i) => {
       if (js.actions[i][0] === "battement" || js.actions[i][0] === "tick") return;
       assert.deepEqual(php.retours[i], r, `graine ${graine}, action ${i} : ${js.actions[i]}`);
     });
     assert.deepEqual(commun(php.etat), commun(js.s), `graine ${graine}`);
   }
-  for (const etat of ["termine", "reporte", "perdu", "annule", "expire", "clos_par_prof"])
+  for (const etat of ["termine", "reporte", "perdu", "annule", "expire", "pas venu"])
     assert.ok(vus.has(etat), `les séances doivent passer par « ${etat} »`);
 });
 
@@ -202,6 +205,30 @@ test("PHP : mauvais rôle, mauvais code et avis inconnu sont refusés", { skip: 
   assert.equal(Object.values(etat.echanges)[0].etat, "confirme");
   const refus = echangeJusquAuCode([["code", "A", "500000"], ["avis", "A", "bon", "", T0], ["avis", "B", "super", "", T0]]);
   assert.deepEqual(refus.retours.slice(3).map((r) => r.ok), [false, false]);
+});
+
+test("PHP : correcteur pas venu en 10 min : tout le monde est libéré, il est écarté de la relance", { skip: SANS_PHP }, () => {
+  const s = P.nouvelEtat();
+  s.config.toujours = true;
+  for (const id of ["A", "B", "C"]) {
+    P.rejoindre(s, { id, prenom: id, annee: 1 }, T0);
+    s.eleves[id].exoPtp = null;
+  }
+  delete s.journal;
+  const tard = T0 + 601000;
+  const presents = (t) => ["A", "B", "C"].map((id) => ["battement", id, t]);
+  const { etat } = enPhp(s, Array(50).fill(0), [
+    ["valider", "A", T0, true, "html/vanilla/05", "<p>copie</p>"], ["confirmer", "B", T0],
+    ...presents(tard), ["tick", tard], ["relancer", "A", tard],
+  ]);
+  const [premier, second] = Object.values(etat.echanges);
+  assert.equal(premier.etat, "expire");
+  assert.equal(premier.correcteur, "B");
+  assert.equal(second.correcteur, "C");
+  assert.deepEqual(second.tentatives, ["B"]);
+  assert.equal(second.copie, "<p>copie</p>");
+  assert.equal(etat.eleves.B.etat, "libre");
+  assert.match(etat.eleves.B.message, /pas venu à temps/);
 });
 
 // Les séances reçoivent les réglages de JavaScript : ceux par défaut se comparent à part.

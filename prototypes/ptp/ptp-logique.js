@@ -113,10 +113,10 @@ export function tirerPondere(scores, topN, rng) {
 
 // ---------- Cycle d'un échange ----------
 
-function demanderEchange(s, e, now, rng) {
+function demanderEchange(s, e, now, rng, tentatives = []) {
   const id = "E" + s.suite++;
   s.echanges[id] = {
-    id, eleve: e.id, correcteur: null, etat: "recherche", tentatives: [], essais: 0,
+    id, eleve: e.id, correcteur: null, etat: "recherche", tentatives, essais: 0,
     code: null, codeExpire: null, deadline: null, rechercheDeadline: now + s.config.rechercheMs, creeLe: now, avis: null,
   };
   e.etat = "en_recherche";
@@ -197,8 +197,11 @@ function liberer(s, id) {
   }
 }
 
+const pasVenu = (ech) =>
+  ech?.etat === "expire" && ech.correcteur !== null && (ech.tentatives ?? []).includes(ech.correcteur);
+
 function actif(ech) {
-  return ["recherche", "verification", "confirme", "en_cours", "appel_prof"].includes(ech.etat);
+  return ["recherche", "verification", "confirme", "en_cours"].includes(ech.etat);
 }
 
 // Fait avancer tout ce qui dépend du temps (évaluation paresseuse : appelée par chaque battement).
@@ -229,8 +232,15 @@ export function tick(s, now, rng) {
         parti.etat = "libre";
         parti.echangeId = null;
       } else if (ech.etat === "confirme" && now >= ech.deadline) {
-        ech.etat = "appel_prof";
-        log(s, now, `ALERTE : ${nom(s, ech.correcteur)} n'est pas venu voir ${e.prenom} depuis 10 min, appel du prof`);
+        // Pas venu en 10 min : l'échange s'arrête, et ce correcteur est écarté de la relance
+        log(s, now, `${c.prenom} n'est pas venu voir ${e.prenom} depuis 10 min : échange expiré`);
+        ech.etat = "expire";
+        ech.tentatives.push(ech.correcteur);
+        liberer(s, c.id);
+        liberer(s, e.id);
+        e.exoEnAttente = true;
+        e.message = `${c.prenom} n'est pas venu. Relance la recherche.`;
+        c.message = "Tu n'es pas venu à temps : l'échange est annulé.";
       } else if (ech.etat === "confirme" && now >= ech.codeExpire) {
         ech.code = codeAleatoire(rng);
         ech.codeExpire = now + s.config.codeMs;
@@ -269,7 +279,9 @@ export function validerExo(s, id, now, rng, eligible = true) {
 export function relancer(s, id, now, rng) {
   const e = s.eleves[id];
   if (!e || e.etat !== "libre" || !e.exoEnAttente) return { ok: false };
-  demanderEchange(s, e, now, rng);
+  // Après un correcteur qui n'est pas venu, la nouvelle recherche garde les correcteurs écartés
+  const ancien = Object.values(s.echanges).filter((x) => x.eleve === e.id).at(-1);
+  demanderEchange(s, e, now, rng, pasVenu(ancien) ? [...ancien.tentatives] : []);
   return { ok: true };
 }
 
@@ -330,19 +342,5 @@ export function donnerAvis(s, id, verdict, commentaire, now) {
   if (verdict === "bon") e.exoIdx++;
   e.message = verdict === "bon" ? "Exo validé : tu peux passer à la suite." : "Exo non validé. Tu peux passer à la suite.";
   log(s, now, `${c.prenom} a corrigé ${e.prenom} (${verdict})`);
-  return { ok: true };
-}
-
-export function cloreParProf(s, echId, now) {
-  const ech = s.echanges[echId];
-  if (!ech || ech.etat !== "appel_prof") return { ok: false };
-  ech.etat = "clos_par_prof";
-  liberer(s, ech.correcteur);
-  liberer(s, ech.eleve);
-  const e = s.eleves[ech.eleve];
-  e.exoEnAttente = false;
-  e.exoIdx++;
-  e.message = "Le prof a clos l'échange.";
-  log(s, now, `Le prof a clos l'échange de ${e.prenom}`);
   return { ok: true };
 }

@@ -20,7 +20,7 @@ Depuis la racine du dépôt :
 node prototypes/ptp/simuler.mjs
 ```
 
-Par défaut : 30 élèves répartis en 4 classes, une séance de 180 minutes. Le programme affiche un tableau par élève (présence, exos validés, échanges reçus, corrections faites, attente moyenne) puis un bilan : échanges terminés, reportés (personne de connecté ou plafond atteint), perdus (aucun correcteur trouvé en 2 min), expirés, appels du prof, écart entre élèves, paires répétées, délai d'attente.
+Par défaut : 30 élèves répartis en 4 classes, une séance de 180 minutes. Le programme affiche un tableau par élève (présence, exos validés, échanges reçus, corrections faites, attente moyenne) puis un bilan : échanges terminés, reportés (personne de connecté ou plafond atteint), perdus (aucun correcteur trouvé en 2 min), expirés (dont correcteur pas venu), écart entre élèves, paires répétées, délai d'attente.
 
 Options :
 

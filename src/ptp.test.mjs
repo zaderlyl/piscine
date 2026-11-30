@@ -41,11 +41,9 @@ test("decrireEcran : un écran par état, bloquant pendant un échange", () => {
     ["eleve", "recherche", "recherche"],
     ["eleve", "verification", "recherche"],
     ["eleve", "confirme", "eleve-code"],
-    ["eleve", "appel_prof", "appel-prof"],
     ["correcteur", "verification", "correcteur-appel"],
     ["correcteur", "confirme", "correcteur-code"],
     ["correcteur", "en_cours", "correcteur-attente"],
-    ["correcteur", "appel_prof", "appel-prof"],
   ];
   for (const [role, etat, type] of cas) {
     assert.deepEqual(decrireEcran(reponse({}, { role, etat }).donnees), { type, bloquant: true }, `${role} ${etat}`);
