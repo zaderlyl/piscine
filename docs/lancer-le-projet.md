@@ -115,8 +115,7 @@ Le serveur de l'IUT fait tourner PHP et MySQL : c'est là que l'API est testée 
 **2. Envoyer les fichiers** avec FileZilla dans `public_html/piscine/`, en gardant la même organisation que le dépôt :
 
 - le fichier `index.html` de la racine (l'accueil) ;
-- les dossiers `api/`, `base/`, `src/`, `exos/` et `assets/` ;
-- le fichier `prototypes/ptp/ptp-logique.js`, dont la page des exos a besoin (#185). Sans lui, elle ne démarre pas et affiche à tort un message sur la connexion internet.
+- les dossiers `api/`, `base/`, `src/`, `exos/` et `assets/`.
 
 N'envoie jamais ton `api/config.local.php` local : celui du serveur est différent (étape 3). Après une mise à jour, recharge sans cache (Cmd+Shift+R). L'adresse du site est `https://<serveur>/~<identifiant>/piscine/`.
 
@@ -159,6 +158,17 @@ rm cookies.txt
 En HTTPS, la ligne `Set-Cookie` de la connexion doit contenir `secure`, et un `path` qui pointe sur le dossier de Piscine. Ne partage pas la valeur de `piscine_session` d'un vrai compte : elle permet d'utiliser sa session. Lance ces commandes hors du dépôt, pour ne pas y créer `cookies.txt`.
 
 Une erreur `500` « Erreur du serveur » cache la vraie cause, écrite dans `error_log` : le plus souvent le nom de la base (préfixe oublié), l'hôte MySQL ou une table manquante. Après les tests, supprime la ligne de test dans la table `users`.
+
+## Tester un échange PTP
+
+Il faut le serveur PHP et la base (migrations 003 et 004 comprises), en local ou sur le serveur de l'IUT, et **deux comptes élèves**.
+
+1. Dans `api/config.local.php` (celui de la machine testée), mets `'ptp_toujours' => true` : chaque exo éligible validé déclenche alors un échange. Une erreur de syntaxe dans ce fichier met toute l'API en erreur 500.
+2. Ouvre une **fenêtre normale et une fenêtre privée** (deux fenêtres normales partagent la même connexion), avec un compte dans chacune, sur un exo éligible.
+3. Dans la première, clique sur « Valider mon exo » ; dans la seconde, réponds « Je suis là », puis saisis dans la première le code affiché dans la seconde.
+4. **Remets `'ptp_toujours' => false`** à la fin : le réglage touche tous les comptes.
+
+Un compte reste « présent » 2 minutes après la fermeture de sa page : il peut encore être tiré.
 
 ## En cas de problème
 

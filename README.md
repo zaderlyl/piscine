@@ -139,10 +139,10 @@ La numérotation est **propre à chaque ressource**. En interne, la ressource de
 - **Passage à l'année suivante** : le prof fait passer la promo au niveau supérieur, d'un clic.
 
 ### États d'un exo
-Verrouillé · Disponible · En cours · Gelé / en échange PTP · Validé · À refaire (avec les conseils reçus).
+Verrouillé · Disponible · En cours · Gelé / en échange PTP · Validé · Non validé (après « Pas bon », à refaire si l'élève veut dans « Entraînement », §6).
 
 ### Vue « où j'ai eu juste ou faux » (en réflexion)
-À stocker dès maintenant, à afficher plus tard : cases cochées par le correcteur, tentatives et avis négatifs par exo, **tags de notions** sur chaque exo.
+À stocker dès maintenant, à afficher plus tard : cases cochées par le correcteur, tentatives et exos « non validés », **tags de notions** sur chaque exo.
 
 ---
 
@@ -173,7 +173,7 @@ Verrouillé · Disponible · En cours · Gelé / en échange PTP · Validé · �
 
 ## 6. Échanges PTP (peer-to-peer) en présentiel
 
-Un échange PTP n'est **pas demandé** par l'élève : c'est l'app qui le déclenche, de façon **aléatoire mais équitable**, quand l'élève termine un exo éligible. Le correcteur donne un **avis extérieur**, pas un verdict : le but est l'entraide.
+Un échange PTP n'est **pas demandé** par l'élève : c'est l'app qui le déclenche, de façon **aléatoire mais équitable**, quand l'élève termine un exo éligible. Le but est l'entraide : le correcteur vient voir l'élève, ils vérifient et corrigent le code **ensemble**.
 
 ### Déclenchement équitable
 Un compteur par élève (**exos validés** depuis son dernier échange, éligibles ou non) pilote la probabilité. Valeurs **indicatives**, à régler au pilote (visée : un échange garanti tous les 6 à 8 exos validés) :
@@ -203,23 +203,36 @@ Un compteur par élève (**exos validés** depuis son dernier échange, éligibl
 - **Préférence légère** pour un correcteur d'une **autre année**, à équité comparable ; ignorée si le pool est petit.
 - Piste ultérieure : léger coup de pouce pour un correcteur de la même salle.
 
-### Déroulé
-1. L'élève termine l'exo, le tirage décide qu'il y a échange : son **écran est gelé** (code figé, copie enregistrée) avec « Recherche d'un correcteur… », un pense-bête pour préparer son explication et un bouton « Annuler ».
-2. Un correcteur est tiré et **confirmé par une vérification d'activité de 30 s**. Sans activité, il est libéré sans conséquence et un autre est tiré.
-3. Chacun voit **le nom, le prénom, la salle et l'année** de l'autre (« Marie Dupont, 3ᵉ année, salle A102 »). Si la salle n'est pas renseignée : « salle non précisée ».
-4. Le correcteur est **bloqué sur son propre exo** tant qu'il n'a pas corrigé. Son brouillon est conservé.
-5. Un **code à 6 chiffres** s'affiche chez le correcteur et se saisit sur le PC de l'élève corrigé (valable 5 min, usage unique, 3 à 5 essais, lié à cet échange).
-6. L'élève **explique à l'oral** ; le correcteur lit l'énoncé et le code, coche la grille (générée à partir des consignes) et donne son **avis**. Le résultat des tests auto est affiché quand il existe.
-7. Avis positif : l'exo suivant se débloque. Avis négatif : l'élève refait l'exo avec les conseils reçus.
+### Quand un exo est-il terminé ?
+- **Exo `ptp: non`** : les tests automatiques le valident.
+- **Exo éligible** : l'élève clique sur **« Valider mon exo »**. Le clic est toujours accepté (les tests ne décident rien). S'il n'y a pas de tirage, ou si aucun correcteur n'est trouvé, l'exo est validé.
 
-### Avis possibles
-« Ça me paraît bon » · « Je pense qu'il y a une erreur » · « Je ne suis pas sûr » (droit au doute), avec un commentaire libre. L'écran rappelle au correcteur : « Ton rôle est de comprendre, pas de juger ». Le vocabulaire exact sera revu plus tard.
+La liste des tests reste affichée pour l'instant ; elle sera retirée plus tard.
+
+### Déroulé
+Dans la suite, **A** est l'élève corrigé et **B** le correcteur.
+1. A valide son exo et le tirage décide qu'il y a échange : son écran est bloqué avec « Recherche d'un correcteur… », un pense-bête pour préparer son explication et un bouton « Annuler ». Une copie du code est enregistrée.
+2. B est tiré et **confirmé par une vérification d'activité de 30 s**. Sans réponse, il est libéré sans conséquence et un autre est tiré.
+3. Chacun voit **le prénom et le nom** de l'autre. B est bloqué sur son propre exo (brouillon conservé).
+4. Un **code à 6 chiffres** s'affiche chez B (renouvelé toutes les 5 min, 5 essais). B le retient, va voir A et **le saisit lui-même sur l'ordinateur de A**.
+5. L'écran de A se débloque. A **explique à l'oral**, puis ils vérifient le code et peuvent le **modifier ensemble** sur l'ordinateur de A. B n'a besoin de son ordinateur que pour lire le code, puis pour reprendre son travail.
+6. Ils font **un seul choix, sur l'écran de A**, à propos du code final : « C'est bon » ou « Pas bon ». Un code corrigé ensemble et qui marche est « bon ».
+7. « C'est bon » : l'exo est validé. « Pas bon » : l'**explication préparée dans l'exo** s'affiche (section `## Explication`), avec un seul bouton « Exo suivant ».
+
+### Après « Pas bon » : « non validé » et Entraînement
+- L'exo reste **définitivement « non validé »** (en orange) dans le parcours principal. L'élève continue quand même.
+- Il est rangé dans la partie **« Entraînement »**, facultative, où l'élève peut le refaire à partir d'un éditeur vide. Les tests y valident l'exo, **sans effet** sur le parcours principal. Le code du parcours principal est gardé à part.
 
 ### Cas limites
-- Correcteur confirmé mais qui ne se déplace pas : au bout de ~10 min (à ajuster selon la distance entre salles), alerte au prof.
-- Aucun correcteur confirmé : l'élève reste gelé pendant une **recherche d'environ 2 min** (nouveaux tirages si un correcteur ne répond pas). Si aucun n'est trouvé, l'échange est **perdu** (pas de report) et l'élève passe à l'exo suivant. L'appel du prof ne concerne que l'échange déjà confirmé qui traîne (ci-dessus).
-- Fin de session pendant un échange : délai de grâce pour le terminer.
-- Plantage pendant le gel : l'élève retrouve l'écran gelé sur la copie enregistrée.
+- **B ne vient pas dans les 10 min** (avant la saisie du code) : l'échange est annulé et les deux sont libérés. A relance la recherche ; B est écarté de cette relance.
+- **Aucun correcteur** : recherche d'environ 2 min (nouveaux tirages si un correcteur ne répond pas). Sans résultat, l'échange est **perdu** : A passe à l'exo suivant.
+- **Annulation** : l'exo suivant reste bloqué. Une fois qu'un élève a annulé un échange sur un exo, une relance qui ne trouve personne **ne valide plus** cet exo : il reste en attente.
+- **A disparaît** (aucun signal pendant plus de 2 min, par exemple page fermée) : compte comme une annulation.
+- **B disparaît** avant la saisie du code : A relance la recherche. **Après** la saisie du code, rien ne s'arrête : tout se passe chez A, qui garde le choix.
+- **Rechargement de la page** : l'échange est gardé par le serveur, l'élève retrouve son écran.
+
+### Prévu, pas encore codé
+Salle et année affichées, sessions ouvertes par les profs (tirage et plafond de corrections par session, par jour en attendant), préférence pour une autre année, grille générée à partir des consignes, tableau de bord des profs, gel de l'écran et chrono, signalement d'une correction, délai de grâce en fin de session.
 
 ### Double vérification
 Tests automatiques en arrière-plan, second correcteur ou prof sur échantillon. En cas d'erreur de validation, **feedback explicite aux deux élèves** (erreur localisée, concept en cause, piste), jamais comme une sanction. Pas de score de fiabilité des correcteurs.
@@ -420,7 +433,7 @@ L'écran change selon l'exo ; les panneaux sont déclarés dans l'en-tête (`pan
 | Chart.js | Énoncé, éditeur, aperçu du graphique |
 | Exo 00 | Cours seul, pleine page |
 
-Panneaux redimensionnables et repliables ; documentation dans un panneau si possible. Pendant un échange PTP, l'écran du corrigé affiche la grille et le code ; chez le correcteur, l'écran de blocage.
+Panneaux redimensionnables et repliables ; documentation dans un panneau si possible. Pendant un échange PTP, l'écran du corrigé garde l'éditeur et les deux boutons du choix (la grille viendra plus tard) ; chez le correcteur, l'écran de blocage.
 
 ---
 

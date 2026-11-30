@@ -40,6 +40,8 @@ export function monterPanneauSqlExo({
     },
   });
 
+  const lireCopie = () => ({ "requete.sql": editeurSql.state.doc.toString() });
+
   const conteneurSql = document.createElement("div");
   document.getElementById("droite").append(conteneurSql);
 
@@ -47,9 +49,10 @@ export function monterPanneauSqlExo({
     conteneur: conteneurSql,
     exo,
     lireRequete: () => editeurSql.state.doc.toString(),
-    onSucces,
+    onSucces: () => onSucces(lireCopie()),
     verification: exo.verification,
   });
 
   onOuvert();
+  return { lireCopie };
 }

@@ -70,3 +70,15 @@ test("determinerEtatExo en mode auteur déverrouille tous les exos", () => {
   assert.equal(etatAuteur.accessible, true);
   assert.equal(etatAuteur.etiquette, "Disponible");
 });
+
+test("determinerEtatExo : un exo « non validé » le reste, et la suite est débloquée", () => {
+  const listeExos = ["html/vanilla/05", "html/vanilla/06", "html/vanilla/07"];
+  const nonValides = ["html/vanilla/05"];
+  const etat = (id, progression = {}) =>
+    determinerEtatExo({ id, exoCourant: "html/vanilla/05", listeExos, progression, nonValides });
+
+  assert.deepEqual(etat("html/vanilla/05"), { etat: "non-valide", etiquette: "Non validé", accessible: true });
+  assert.equal(etat("html/vanilla/05", { "html/vanilla/05": { reussi: true } }).etat, "non-valide");
+  assert.equal(etat("html/vanilla/06").etat, "accessible");
+  assert.equal(etat("html/vanilla/07").etat, "verrouille");
+});

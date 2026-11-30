@@ -10,7 +10,7 @@ import { parseArgs } from "node:util";
 import { pathToFileURL } from "node:url";
 import {
   nouvelEtat, rejoindre, battement, validerExo, relancer, tick, confirmer, saisirCode,
-  donnerAvis, cloreParProf, CONFIG_DEFAUT, PROBAS_DEFAUT,
+  donnerAvis, CONFIG_DEFAUT, PROBAS_DEFAUT,
 } from "./ptp-logique.js";
 
 // =====================================================================================
@@ -44,11 +44,10 @@ export const PARAMS = {
   // Correcteur
   probRepond: 0.9,            // répond à la vérification d'activité (sinon libéré au bout de 30 s)
   delaiReponseS: [3, 25],
-  probAbsentApresConfirmation: 0.05, // confirme mais ne vient pas (appel du prof après 10 min)
+  probAbsentApresConfirmation: 0.05, // confirme mais ne vient pas (l'échange expire après 10 min)
   deplacementS: [30, 120],
   explicationS: [120, 240],
   probAvis: { bon: 0.85, erreur: 0.10, doute: 0.05 },
-  delaiProfS: 300,            // le prof clôt un échange en alerte au bout de 5 min
 
   // Surcharges de CONFIG_DEFAUT (ptp-logique.js) : plafond, repos, bonus, portée…
   reglages: {},               // exemple : { plafondSession: 2, topN: 4, diviseurPlafond: 4, rechercheMs: 60000 }
@@ -159,9 +158,6 @@ export function simuler(surcharge = {}) {
         if (now >= p.a && connecte(co, now)) {
           if (donnerAvis(s, co.id, p.v, "", now).ok) el.recus++;
         }
-      } else if (ech.etat === "appel_prof") {
-        const p = plan(`p${ech.id}`, () => ({ a: now + P.delaiProfS * 1000 }));
-        if (now >= p.a) cloreParProf(s, ech.id, now);
       }
     }
     tick(s, now, rng);
@@ -201,7 +197,7 @@ function statistiques(s, eleves, P, t0, fin) {
     echangesReportes: compte("reporte"),
     echangesPerdus: compte("perdu"),
     echangesExpires: compte("expire"),
-    appelsProf: compte("appel_prof") + compte("clos_par_prof"),
+    correcteursPasVenus: echanges.filter((x) => x.etat === "expire" && x.tentatives.includes(x.correcteur)).length,
     echangesEnCoursALaFin: echanges.filter((x) => ["recherche", "verification", "confirme", "en_cours"].includes(x.etat)).length,
     correctionsMin: Math.min(...corr), correctionsMax: Math.max(...corr),
     correctionsMoyenne: +moy.toFixed(2), correctionsEcartType: +ecartType(corr).toFixed(2),
@@ -230,7 +226,7 @@ function afficher({ lignes, resume, params }, nomScenario) {
   }
   const r = resume;
   console.log("\nBilan");
-  console.log(`  Échanges terminés : ${r.echangesTermines} · reportés : ${r.echangesReportes} · perdus : ${r.echangesPerdus} · expirés : ${r.echangesExpires} · appels du prof : ${r.appelsProf} · en cours à la fin : ${r.echangesEnCoursALaFin}`);
+  console.log(`  Échanges terminés : ${r.echangesTermines} · reportés : ${r.echangesReportes} · perdus : ${r.echangesPerdus} · expirés : ${r.echangesExpires} · dont correcteur pas venu : ${r.correcteursPasVenus} · en cours à la fin : ${r.echangesEnCoursALaFin}`);
   console.log(`  Corrections par élève (venus) : min ${r.correctionsMin}, max ${r.correctionsMax}, moyenne ${r.correctionsMoyenne}, écart-type ${r.correctionsEcartType}, max/moyenne ${r.rapportMaxSurMoyenne}`);
   console.log(`  Élèves présents plus d'1 h qui n'ont jamais corrigé : ${r.jamaisCorrecteurAlorsPresent1h} sur ${r.elevesPresent1h}`);
   console.log(`  Paires distinctes : ${r.pairesDistinctes} · paire la plus répétée : ${r.pairePlusRepetee} fois`);

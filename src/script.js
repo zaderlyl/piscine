@@ -1,4 +1,5 @@
-import { cleLocale } from "./espace-compte.js";
+import { cleLocale, lireCompteCourant } from "./espace-compte.js";
+import { appelerPtp } from "./compte-api.js";
 import { chargerExo } from "./exo.js";
 import { creerMenuNavigation } from "./navigation.js";
 import { demarrerChrono } from "./chrono.js";
@@ -19,12 +20,8 @@ import {
   exoSuivant,
   exoParDefaut,
 } from "./progression.js";
-import {
-  initialiserPtp,
-  notifierValidationExo,
-  ptpBloqueSuivant,
-  afficherPtpUI,
-} from "./ptp.js";
+import { creerPtp, exoImpose } from "./ptp.js";
+import { creerPtpUi } from "./ptp-ui.js";
 
 const apercu = document.getElementById("apercu");
 const onglets = document.getElementById("onglets");
@@ -35,6 +32,23 @@ const docOnglet = document.getElementById("doc-onglet");
 
 const listeExos = await chargerListeExos();
 
+// Les exos « non validés » après un échange, et ceux réussis depuis en entraînement. Le serveur les
+// donne ; on en garde une copie pour que le menu soit juste dès l'ouverture.
+const CLE_ECHECS = cleLocale("piscine-ptp-echecs");
+function lireEchecs() {
+  try {
+    const { nonValides, entraines } = JSON.parse(localStorage.getItem(CLE_ECHECS));
+    if (Array.isArray(nonValides) && Array.isArray(entraines)) return { nonValides, entraines };
+  } catch {
+    // rien d'enregistré ou stockage bloqué
+  }
+  return { nonValides: [], entraines: [] };
+}
+let echecs = lireEchecs();
+
+// Ouvert depuis « Entraînement » : éditeur à part, et rien ne change dans le parcours principal
+const ENTRAINEMENT = new URLSearchParams(location.search).has("entrainement");
+
 // exo choisi dans l'adresse, par exemple ?exo=html/vanilla/04 (sinon : le premier non réussi)
 async function choisirExo() {
   const params = new URLSearchParams(location.search);
@@ -43,7 +57,7 @@ async function choisirExo() {
 
   // Sur un nouveau poste, les réussites sont d'abord sur le serveur
   await attendrePremiereSynchro();
-  const choisi = exoParDefaut(listeExos, lireProgression());
+  const choisi = exoParDefaut(listeExos, lireProgression(), echecs.nonValides);
   // L'adresse précise ensuite l'exo : recharger la page après une réussite n'en change pas
   params.set("exo", choisi);
   history.replaceState(null, "", `?${params}${location.hash}`);
@@ -54,14 +68,15 @@ const EXO = await choisirExo();
 // Temps actif de l'élève sur cet exo (enregistré dans le localStorage, rien n'est affiché)
 demarrerChrono(EXO);
 
-const CLE_BROUILLON = cleLocale("piscine-brouillon:" + EXO);
+// En entraînement, l'élève repart d'un éditeur vide : son code du parcours principal reste à part
+const CLE_BROUILLON = cleLocale((ENTRAINEMENT ? "piscine-entrainement:" : "piscine-brouillon:") + EXO);
 
 const FICHIER_EXO = `../exos/${EXO}.md`;
 
-let enregistrerBrouillonActif = null;
+let panneau = null; // ce que renvoie le panneau monté : { lireCopie, enregistrerBrouillon? }
 
 // Export et import de la progression (src/progression-ui.js)
-monterProgressionUi({ avantExport: () => enregistrerBrouillonActif?.() });
+monterProgressionUi({ avantExport: () => panneau?.enregistrerBrouillon?.() });
 
 // bouton "suivant"
 const boutonSuivant = document.createElement("button");
@@ -77,43 +92,128 @@ const menuNavigation = creerMenuNavigation({
   exoCourant: EXO,
   listeExos,
   lireProgressionFn: lireProgression,
+  lireEchecsFn: () => echecs,
+  entrainement: ENTRAINEMENT,
   estAuteur: new URLSearchParams(location.search).has("auteur"),
 });
 
-function afficherSuivant() {
-  const bloquePtp = ptpBloqueSuivant();
-  boutonSuivant.classList.toggle("cache", !(suivant && estReussi(EXO) && !bloquePtp));
+// Échanges PTP (src/ptp.js) : seulement avec un compte. Sans serveur, rien ne s'affiche.
+const compte = lireCompteCourant();
+let ptpUi = null;
+const ptp = compte === null ? null : creerPtp({
+  exo: EXO,
+  envoyer: (corps) => appelerPtp({ utilisateur: Number(compte), ...corps }),
+  onValidation: () => ptpUi?.oublierMessageLu(),
+  onChangement: () => suivrePtp(),
+});
+
+// Le serveur dit ce qui est validé : rien n'est coché pendant un échange
+function suivrePtp() {
+  const { vue } = ptp.etat();
+  const autreExo = exoImpose(vue, EXO);
+  if (autreExo) {
+    location.search = new URLSearchParams({ exo: autreExo }).toString();
+    return;
+  }
+  if (vue) {
+    echecs = { nonValides: vue.non_valides, entraines: vue.entraines };
+    try {
+      localStorage.setItem(CLE_ECHECS, JSON.stringify(echecs));
+    } catch {
+      // stockage bloqué : le menu attendra la réponse du serveur
+    }
+  }
+  for (const nom of vue?.valides ?? []) {
+    if (!estReussi(nom)) marquerReussi(nom);
+  }
+  ptpUi?.afficher();
+  menuNavigation.mettreAJour();
+  afficherSuivant();
+  afficherValider();
 }
+
+const nonValide = () => echecs.nonValides.includes(EXO);
+
+function afficherSuivant() {
+  const bloquePtp = ptp?.bloqueSuivant() ?? false;
+  // Après « Pas bon », l'élève peut aussi passer à la suite
+  const fait = estReussi(EXO) || nonValide();
+  boutonSuivant.classList.toggle("cache", !(suivant && fait && !bloquePtp && !ENTRAINEMENT));
+}
+
+// Exo avec PTP : c'est l'élève qui valide, avec ce bouton ; les tests ne décident plus.
+// Exo « ptp: non » : les tests le valident tout seuls.
+const boutonValider = document.createElement("button");
+boutonValider.type = "button";
+boutonValider.className = "valider-exo cache";
+onglets.append(boutonValider);
+let avecBouton = false; // connu une fois l'exo chargé
+
+let reussiIci = false; // les tests viennent de passer en entraînement
+
+function afficherValider() {
+  boutonValider.classList.toggle("cache", !avecBouton && !ENTRAINEMENT);
+  const attente = ptp && (ptp.enAttente() || ptp.etat().vue?.moi.bloque === EXO);
+  const texte = ENTRAINEMENT
+    ? (reussiIci || echecs.entraines.includes(EXO) ? "Réussi en entraînement ✓" : "Entraînement")
+    : nonValide() ? "Exo non validé"
+    : estReussi(EXO) ? "Exo validé ✓"
+    : attente ? "Échange en attente…"
+    : "Valider mon exo";
+  boutonValider.textContent = texte;
+  boutonValider.disabled = texte !== "Valider mon exo";
+  boutonValider.classList.toggle("non-valide", texte === "Exo non validé");
+}
+
+boutonValider.addEventListener("click", async () => {
+  const copie = panneau?.lireCopie?.() ?? {};
+  if (!ptp) return validerExo(copie);
+  const envoi = ptp.valider(copie);
+  afficherValider();
+  await envoi;
+  // Pas de PTP ici (serveur absent, compte prof) : l'exo est validé tout de suite
+  if (!ptp.etat().vue) validerExo(copie);
+});
 
 // Des réussites sont arrivées du serveur (compte-exos.js)
 window.addEventListener("piscine:progression-recue", () => {
   menuNavigation.mettreAJour();
   afficherSuivant();
+  afficherValider();
 });
 
 boutonSuivant.addEventListener("click", () => {
   const params = new URLSearchParams(location.search);
   params.set("exo", suivant);
+  params.delete("entrainement");
   location.search = params.toString();
 });
 
 const exo = await chargerExo(FICHIER_EXO);
+avecBouton = exo.ptp !== "non" && exo.type !== "cours";
+afficherValider();
 
-// validation + exo suivant + tirage PTP
-// Les tests repassent à chaque frappe : on ne prévient le PTP qu'à la première réussite de l'exo,
-// sinon chaque frappe compterait comme un nouvel exo validé (et relancerait le tirage).
-let ptpPrevenu = estReussi(EXO);
-async function validerExo() {
-  // Une réussite reçue du serveur depuis l'ouverture de la page n'est pas une nouvelle réussite
-  const dejaReussi = estReussi(EXO);
+// Coche l'exo sur cette page
+function validerExo() {
   marquerReussi(EXO);
-  if (!ptpPrevenu && !dejaReussi) {
-    ptpPrevenu = true;
-    await notifierValidationExo(EXO, exo.ptp !== "non");
-  }
   afficherSuivant();
   menuNavigation.mettreAJour();
-  afficherPtpUI(document.body, () => afficherSuivant());
+  afficherValider();
+}
+
+// Appelé par les panneaux quand les tests passent : ils ne décident que pour les exos « ptp: non »
+function testsReussis(copie) {
+  if (ENTRAINEMENT) {
+    reussiIci = true;
+    ptp?.entrainer();
+    afficherValider();
+    return;
+  }
+  if (avecBouton) return;
+  // Une réussite reçue du serveur depuis l'ouverture de la page n'est pas une nouvelle réussite
+  const nouvelle = !estReussi(EXO);
+  validerExo();
+  if (nouvelle) ptp?.valider(copie);
 }
 
 // Barres pour agrandir ou réduire les colonnes
@@ -141,7 +241,7 @@ if (exo.type === "cours") {
   });
 } else if (panneaux.includes("depot")) {
   // Dépôt Git (src/panneaux/depot.js)
-  monterPanneauDepotExo({
+  panneau = monterPanneauDepotExo({
     exo,
     nomExo: EXO,
     apercu,
@@ -149,24 +249,24 @@ if (exo.type === "cours") {
     panneauEnonce,
     zones,
     panneauResultats,
-    onSucces: validerExo,
+    onSucces: testsReussis,
     onOuvert: afficherSuivant,
   });
 } else if (panneaux.includes("schema")) {
   // Schéma de base de données (src/panneaux/schema.js)
-  monterPanneauSchemaExo({
+  panneau = monterPanneauSchemaExo({
     exo,
     apercu,
     docOnglet,
     panneauEnonce,
     zones,
     panneauResultats,
-    onSucces: validerExo,
+    onSucces: testsReussis,
     onOuvert: afficherSuivant,
   });
 } else if (panneaux.includes("sql")) {
   // Requêtes SQL (src/panneaux/sql.js)
-  monterPanneauSqlExo({
+  panneau = monterPanneauSqlExo({
     exo,
     cleBrouillon: CLE_BROUILLON,
     apercu,
@@ -174,12 +274,12 @@ if (exo.type === "cours") {
     panneauEnonce,
     zones,
     panneauResultats,
-    onSucces: validerExo,
+    onSucces: testsReussis,
     onOuvert: afficherSuivant,
   });
 } else {
   // HTML / CSS / JS / PHP classique (src/panneaux/classique.js)
-  enregistrerBrouillonActif = monterPanneauClassique({
+  panneau = monterPanneauClassique({
     exo,
     nomExo: EXO,
     cleBrouillon: CLE_BROUILLON,
@@ -189,14 +289,20 @@ if (exo.type === "cours") {
     panneauResultats,
     panneauEnonce,
     docOnglet,
-    onSucces: validerExo,
+    onSucces: testsReussis,
     onOuvert: afficherSuivant,
   });
 }
 
-// Initialisation PTP
-initialiserPtp(() => {
-  afficherSuivant();
-  afficherPtpUI(document.body, () => afficherSuivant());
-});
-afficherPtpUI(document.body, () => afficherSuivant());
+// Premier signal au serveur PTP, puis un autre dès que l'onglet redevient visible
+if (ptp) {
+  ptpUi = creerPtpUi(ptp, {
+    texte: exo["Explication"] ?? "",
+    sansExplication: ENTRAINEMENT, // l'élève l'a lue après la correction
+    suivant: suivant ? () => boutonSuivant.click() : null,
+  });
+  ptp.demarrer();
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) ptp.signaler();
+  });
+}

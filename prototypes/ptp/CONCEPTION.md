@@ -1,6 +1,8 @@
 # Programme PTP : le vrai système de tirage des correcteurs
 
-Document de travail, version 3 : les points du §10 sont tranchés (décisions de l'équipe après relecture de la version 2).
+Document de travail, version 4 : le déroulé de l'échange a été revu après le premier essai à deux ordinateurs sur le serveur (§10, décisions 10 à 14).
+
+**Le serveur est codé** : `api/ptp.php` (l'API), `api/ptp-logique.php` (la même logique qu'ici, comparée par `ptp-php.test.mjs`), `api/ptp-stockage.php` (les tables `ptp_*` de `base/schema.sql`, qui remplacent les noms de tables des §3 et §7.3). L'annexe du §7 est le plan d'origine ; pour les appels réels, voir l'en-tête de `api/ptp.php`. Le tableau de bord, les sessions et la salle ne sont pas encore codés.
 
 **La demande** : pas un simulateur, mais **le programme lui-même**, avec une page HTML, qui choisit **automatiquement** qui corrige qui, qui permet de **voir qui est avancé**, et qui évite que ce soient **toujours les mêmes personnes**. Inspiration : l'évaluation par les pairs de l'école 42.
 
@@ -25,7 +27,7 @@ Une page montre en direct **qui est connecté, qui en est où, qui est en échan
 | L'élève demande l'évaluation et réserve un créneau | Le programme **déclenche l'échange** au bon moment, sans réservation | Pas d'attente ni de stratégie pour éviter de corriger (README §6) |
 | Monnaie : points gagnés en évaluant, dépensés en se faisant évaluer | **Compteur d'équité** par élève, sans monnaie visible | Tout le monde explique à peu près autant, sans « acheter » son tour |
 | L'évaluateur a déjà fait le projet | Pas obligé d'avoir fait l'exo | C'est l'explication orale qui compte (README §6) |
-| Verdict validé / non validé | **Avis**, jamais un verdict | Feedback non punitif (README §6) |
+| Verdict validé / non validé | « C'est bon » / « Pas bon », choisi ensemble sur le code final | Un exo « non validé » ne bloque pas et se retravaille à part (README §6) |
 | Les évaluateurs disponibles reviennent souvent | **Tirage varié** : malus de paire qui s'atténue, plafond, tirage pondéré | Objectif de la demande : pas toujours les mêmes |
 
 ## 3. Ce que le programme sait de chaque élève
@@ -43,13 +45,14 @@ Une page montre en direct **qui est connecté, qui en est où, qui est en échan
 ## 4. Les écrans
 
 ### 4.1 Élève
-- Un exo terminé peut déclencher le tirage. Si oui : écran gelé « Recherche d'un correcteur… » avec un bouton « Annuler » (règles d'annulation au §6.3).
-- Correcteur trouvé : « Marie Dupont, 3ᵉ année, salle A102 », et un **code à 6 chiffres à saisir** sur son PC.
-- Après l'avis : l'exo suivant se débloque, ou il refait l'exo avec les conseils.
+- « Valider mon exo » peut déclencher le tirage. Si oui : écran bloqué « Recherche d'un correcteur… » avec un bouton « Annuler » (règles d'annulation au §6.4).
+- Correcteur confirmé : son prénom et son nom, et un champ où **le correcteur saisira le code à 6 chiffres**.
+- Code saisi : l'éditeur se débloque, ils corrigent ensemble, puis un seul choix : « C'est bon » ou « Pas bon ».
+- « Pas bon » : l'explication de l'exo, puis « Exo suivant ». L'exo passe en « non validé » et dans « Entraînement ».
 
 ### 4.2 Correcteur
-- Notification : « Un camarade a besoin d'un avis ». Son propre exo est bloqué tant qu'il n'a pas corrigé (brouillon conservé).
-- Son écran affiche le code à 6 chiffres, l'énoncé, le code de l'élève, la grille à cocher et le champ d'avis.
+- Notification : « Un camarade a besoin d'un avis ». Son propre exo est bloqué jusqu'à la fin (brouillon conservé).
+- Son écran n'affiche que le nom du camarade, l'exo et le code à 6 chiffres. Il va le saisir sur l'ordinateur du camarade, où tout se passe ensuite.
 
 ### 4.3 Tableau de bord : voir qui est avancé
 - Liste des élèves **connectés dans la session**, avec : avancement (nombre d'exos validés, dernier exo), état (libre, en échange, gelé, inactif), nombre de corrections faites, dernière correction.
@@ -112,12 +115,12 @@ Il faut les séparer, sinon la logique se mélange.
 
 **État de l'élève** (une valeur à la fois) : `libre`, `en_recherche`, `réservé`, `en_echange`. À part, un **indicateur** `declenche` (le déclenchement attend un exo éligible).
 
-**État de l'échange** : `recherche`, `verification`, `confirme`, `en_cours`, `avis_donne`, `termine`, `annule`, `expire`, `appel_prof`, `clos_par_prof`.
+**État de l'échange** : `recherche`, `verification`, `confirme`, `en_cours`, `termine`, `reporte`, `perdu`, `annule`, `expire`.
 
 ### 6.2 Déclenchement
 1. À **chaque exo validé**, le serveur fait **un seul jet** avec la probabilité de la table du README §6 (3 exos : 10 %, 4 : 20 %, 5 : 35 %, 6 : 60 %, 7 : 100 %). Le résultat est **stocké** (`declenche`) : on ne retire pas au hasard à l'exo suivant.
 2. Si `declenche`, l'échange a lieu **au prochain exo éligible**.
-3. Le compteur repart à 0 quand l'échange est **terminé**. Un exo en attente d'avis compte comme validé ; en cas d'avis négatif, le refaire ne rajoute rien au compteur.
+3. Le compteur repart à 0 quand l'échange est **terminé**, quel que soit le choix. Un exo ne compte qu'une fois.
 
 ### 6.3 Cas « personne de disponible » *(décidé)*
 | Situation | Que fait le programme |
@@ -125,15 +128,18 @@ Il faut les séparer, sinon la logique se mélange.
 | **Aucun autre élève connecté** | On **reporte sans geler** l'élève. `declenche` reste vrai, on réessaie au prochain exo éligible. |
 | **Plafond d'échanges en cours atteint** | Même chose : report sans geler. |
 | **Recherche sans résultat** (aucun correcteur libre ou qui répond) | Recherche d'environ **2 min** avec écran gelé, puis l'échange est **perdu** : pas de report, le compteur repart à 0 et l'élève passe à l'exo suivant. |
-| Échange **déjà confirmé** qui traîne (correcteur absent, 10 min) | Appel du prof. |
+| Échange **confirmé** mais correcteur pas venu en 10 min | Échange annulé, les deux sont libérés. L'élève relance ; ce correcteur est écarté de la relance. |
 
 **Plafond d'échanges en cours** = connectés (tous comptes, toutes séances) ÷ 5, arrondi au supérieur. Exemple : 17 connectés, 4 échanges au maximum. Les absents (signal périmé) ne sont pas comptés. Un échange en recherche compte déjà. Le plafond évite le cas « présents mais tous occupés » : au plus 40 % des connectés sont mobilisés. La recherche de 2 min reste le filet de sécurité si, malgré cela, aucun correcteur ne répond.
 
-### 6.4 Annulation *(proposition)*
+### 6.4 Annulation et départ *(décidé)*
 « Annuler » ne doit pas servir à esquiver l'explication :
 - le déclenchement **reste en attente** (`declenche` reste vrai) ;
-- l'annulation est **journalisée** et visible des profs ;
-- l'exo suivant reste bloqué tant que l'échange n'a pas eu lieu.
+- l'annulation est **gardée en base** (elle sera visible des profs avec le tableau de bord) ;
+- l'exo suivant reste bloqué tant que l'échange n'a pas eu lieu ;
+- à partir d'une annulation sur un exo, une relance **reportée ou perdue ne valide plus** cet exo : il reste en attente.
+
+L'élève corrigé **sans signal depuis plus de 2 min** pendant un échange (page fermée, ordinateur en veille) est traité de la même façon. Le correcteur qui disparaît met fin à l'échange **seulement avant la saisie du code** : ensuite, tout se passe chez l'élève corrigé, qui garde le choix.
 
 ### 6.5 Schéma général
 
@@ -154,15 +160,17 @@ exo éligible terminé
         |
         v
    CONFIRMÉ (code valable 5 min, régénéré s'il expire)
-        | ──ne vient pas depuis 10 min──> APPEL_PROF
+        | ──correcteur pas venu en 10 min──> expire (les deux sont libérés, relance)
+        | ──correcteur disparu──> expire (relance)
+        | ──élève disparu──> annule (comme une annulation)
         v
-   EN_COURS ──déconnexion de l'un des deux──> expire (l'autre est libéré)
+   EN_COURS (code saisi par le correcteur sur l'ordinateur de l'élève) ──élève disparu──> annule
         |
         v
-   AVIS_DONNÉ ──> TERMINÉ : compteur à 0, exo suivant débloqué ou à refaire
+   TERMINÉ : compteur à 0, « C'est bon » = validé, « Pas bon » = non validé (exo suivant dans les deux cas)
 ```
 
-La fin de session pendant un échange laisse un **délai de grâce** pour le terminer (README §6). L'appel du prof finit par `clos_par_prof` : il réassigne, prend la correction ou clôt.
+La fin de session pendant un échange laissera un **délai de grâce** pour le terminer (README §6, pas encore codé).
 
 ---
 
@@ -221,7 +229,7 @@ Index utiles : `(etat, deadline)`, `(user_id, date)`, `attendance.derniere_activ
 | **1. Page de démo** | Une page HTML (nom à choisir) qui lit des élèves dans un fichier JSON, affiche le tableau de bord et un bouton « cet élève termine un exo ». | Non |
 | **2. Serveur** | Compte, présence, progression en base (PR #51). | Oui |
 | **3. Échange réel** | Gel, code à 6 chiffres, avis, écrans élève et correcteur. | Oui |
-| **4. Cas limites** | Correcteur absent, recherche de 2 min, appel du prof, fin de session. | Oui |
+| **4. Cas limites** | Correcteur absent, recherche de 2 min, annulation, fin de session. | Oui |
 | **5. Pilote** | 10 à 15 volontaires (README §19) ; réglage des valeurs. | Oui |
 
 Les étapes 0 et 1 se font sans attendre le serveur.
@@ -243,9 +251,9 @@ Les étapes 0 et 1 se font sans attendre le serveur.
 | 7 | A et B sont les deux seuls libres | A demande, B a déjà corrigé A | B est tiré quand même (relâchement du pool) |
 | 8 | A et B demandent **au même instant** | Les deux demandes arrivent ensemble | Deux échanges distincts, ou l'un des deux reporté ; jamais « A corrige B et B corrige A » |
 | 9 | C est tiré mais ne répond pas à la vérification de 30 s | Attendre | C est libéré, D est tiré à la place |
-| 10 | Correcteur confirmé qui ne vient pas | Attendre 10 min | Appel du prof |
+| 10 | Correcteur confirmé qui ne vient pas | Attendre 10 min | Échange annulé, les deux libérés ; ce correcteur est écarté de la relance |
 | 11 | A annule pendant la recherche | A annule | `declenche` reste vrai, annulation journalisée, exo suivant bloqué |
-| 12 | A ferme l'onglet en plein échange | Fermer | L'échange expire, B est libéré |
+| 12 | A ferme l'onglet en plein échange | Fermer | Après 2 min, compte comme une annulation ; B est libéré |
 | 13 | 17 connectés, 4 échanges déjà en cours | Un cinquième élève termine un exo avec `declenche` | Plafond atteint : report sans geler, `declenche` reste vrai |
 
 Avec 4 connectés, le plafond est de 1 échange (4 ÷ 5, arrondi au supérieur) : les cas 3 et 8, qui demandent deux échanges en même temps, se testent avec au moins 6 connectés ou en levant le plafond (`diviseurPlafond: 1`). Les cas 1, 9 et 12 restent les plus parlants à 4 vraies sessions. Les autres (2, 5, 6, 7, 13) se vérifient mieux avec les cas de test JSON de l'étape 0.
@@ -264,4 +272,8 @@ Avec 4 connectés, le plafond est de 1 échange (4 ÷ 5, arrondi au supérieur) 
 8. **Portée du tirage** : toutes les classes, comme le README ; le seuil de 6 correcteurs libres disparaît (§5.5).
 9. **Issue #23** : reformulée en « Prototype du tirage PTP (simulation, logique, démo) » et fermée avec cette PR.
 
-**Encore ouvert** : l'annulation (§6.4) n'a pas été revue ; la proposition (le déclenchement reste en attente) tient jusqu'à nouvel ordre.
+10. **Validation** : sur un exo éligible, « Valider mon exo » est toujours accepté ; les tests ne valident que les exos `ptp: non`.
+11. **Échange** : le correcteur saisit le code sur l'ordinateur de l'élève, ils corrigent ensemble, un seul choix « C'est bon » / « Pas bon » (§4).
+12. **« Pas bon »** : explication préparée dans l'exo, exo « non validé » définitivement, retravaillable dans « Entraînement » sans effet sur le parcours.
+13. **Correcteur pas venu** : libération automatique, plus d'appel au prof (§6.3).
+14. **Annulation et départ** : voir §6.4.

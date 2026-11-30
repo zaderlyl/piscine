@@ -70,6 +70,7 @@ Le texte du cours, en Markdown. Les sous-titres `###` sont permis.
 | `## Méthode` | Contraintes d'outil (exos seulement). |
 | `## Résultat` | Ce qui doit être obtenu. |
 | `## Indice` | Un coup de pouce, sans donner la solution. |
+| `## Explication` | Exos éligibles au PTP : pourquoi et comment il fallait faire, affiché après « Pas bon » (voir plus bas). |
 | `## Tests` | Code JS exécuté dans l'aperçu, dans un bloc de code. |
 | `## Solution: <fichier>` | Solution de référence pour ce fichier, dans un bloc de code. |
 | `## Squelette` | Projets seulement (voir « Exos projet ») : les fichiers de départ, facultatifs, que l'élève peut charger d'un clic. |
@@ -77,6 +78,22 @@ Le texte du cours, en Markdown. Les sous-titres `###` sont permis.
 | `## Base` / `## Solutions` | Exos de requêtes SQL seulement (voir plus bas). Remplacent Tests et Solution. |
 
 Tout le texte est du Markdown : gras, listes, code avec des backticks.
+
+## PTP et section Explication
+
+Le champ `ptp` de l'en-tête change la façon dont l'exo se termine (détail dans le [README](../README.md), section 6) :
+
+- `ptp: non` : les tests valident l'exo ;
+- sinon (`oui`, `simple`, `riche` ou rien) : l'élève clique sur « Valider mon exo », et un échange avec un camarade peut se déclencher.
+
+Si l'échange finit par « Pas bon », la section `## Explication` de l'exo s'affiche. Elle dit **pourquoi et comment il fallait faire** :
+
+- quelques phrases, plus un court extrait de code si besoin ;
+- elle doit se comprendre seule, par un élève qui vient de ne pas réussir : l'idée à retenir, puis l'erreur fréquente ;
+- elle n'apparaît dans aucun onglet avant l'échange (mais le fichier `.md` reste public) ;
+- sans cette section, l'élève voit « L'explication de cet exo n'est pas encore écrite. »
+
+Exemples : `exos/html/vanilla/05.md` et `06.md`. Les autres restent à écrire.
 
 ## Écrire les tests
 

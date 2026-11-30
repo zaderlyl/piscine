@@ -24,11 +24,12 @@ export function monterPanneauSchemaExo({
   const conteneurSchema = document.createElement("div");
   document.getElementById("droite").append(conteneurSchema);
 
-  monterPanneauSchema({
+  const panneau = monterPanneauSchema({
     conteneur: conteneurSchema,
     section: exo["Schéma"],
     onSucces,
   });
 
   onOuvert();
+  return { lireCopie: panneau?.lireCopie };
 }

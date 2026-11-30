@@ -253,3 +253,8 @@ test("exoParDefaut : le premier non réussi, le dernier si tout est réussi", ()
   assert.equal(exoParDefaut(liste, { "a/0": ok, "a/1": ok, "a/2": ok }), "a/2");
   assert.equal(exoParDefaut([], {}), "html/vanilla/00");
 });
+
+test("exoParDefaut saute les exos « non validés »", () => {
+  const liste = ["a/b/01", "a/b/02", "a/b/03"];
+  assert.equal(exoParDefaut(liste, { "a/b/01": { reussi: true } }, ["a/b/02"]), "a/b/03");
+});

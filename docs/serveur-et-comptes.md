@@ -55,6 +55,8 @@ Le script complet est [base/schema.sql](../base/schema.sql). Une base **déjà c
 
 - [001](../base/migrations/001-tentatives-connexion.sql) ajoute `tentatives_connexion` (sans danger si on la lance deux fois) ;
 - [002](../base/migrations/002-code-recuperation.sql) ajoute le code de récupération. À passer **avant** de mettre en ligne les fichiers de l'API, sinon l'inscription échoue. Lancée une deuxième fois, elle s'arrête sur « Duplicate column name » : sans danger.
+- [003](../base/migrations/003-ptp.sql) ajoute les quatre tables des échanges PTP (sans danger si on la lance deux fois).
+- [004](../base/migrations/004-entrainement.sql) ajoute les réussites de la partie « Entraînement ». À passer **avant** de mettre en ligne les fichiers de l'API, sinon les échanges PTP ne marchent plus (sans danger si on la lance deux fois).
 
 Les promos, les brouillons et le chrono viendront dans leurs propres tables, quand on les développera. La durée de vie des données (README §14 : suppression des comptes après 3 ans, prolongation d'un an, suppression anticipée) demandera aussi une date d'expiration et un lien avec la promo.
 

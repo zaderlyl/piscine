@@ -17,4 +17,8 @@ return [
 
     // Code que l'élève saisit à l'inscription (comptes « eleve » seulement)
     'code_inscription' => 'a-remplacer',
+
+    // Mode test du PTP : true déclenche un échange à chaque exo éligible validé.
+    // À laisser à false en dehors des tests.
+    'ptp_toujours' => false,
 ];

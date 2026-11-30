@@ -1,270 +1,167 @@
-// Intégration du tirage PTP dans l'application principale
-import * as P from "../prototypes/ptp/ptp-logique.js";
+// Les échanges PTP côté page : le dialogue avec api/ptp.php, sans rien afficher (voir ptp-ui.js).
+// C'est le serveur qui décide de tout (tirage, délais, code) : la page signale sa présence
+// régulièrement, transmet les actions de l'élève et affiche l'état qu'elle reçoit.
 
-const CLE_STOCKAGE = "piscine-ptp-etat";
-const CANAL_NOM = "piscine-ptp-canal";
+export const DELAI_ECHANGE = 2500;     // pendant un échange
+export const DELAI_REPOS = 15000;      // le reste du temps
+export const DELAI_PANNE = 5000;       // serveur perdu en plein échange
 
-let canal = null;
-if (typeof window !== "undefined" && typeof BroadcastChannel !== "undefined") {
-  try {
-    canal = new BroadcastChannel(CANAL_NOM);
-  } catch {
-    canal = null;
+const enEchange = (vue) => Boolean(vue && (vue.echange || vue.moi.etat !== "libre"));
+
+// L'écran à montrer pour l'état reçu du serveur, ou null s'il n'y a rien à montrer.
+// « bloquant » : l'écran couvre toute la page, quel que soit l'exo ouvert.
+export function decrireEcran(vue) {
+  if (!vue) return null;
+  const { moi, echange } = vue;
+  const bloquant = (type) => ({ type, bloquant: true });
+  const panneau = (type) => ({ type, bloquant: false });
+
+  if (echange) {
+    if (echange.role === "eleve") {
+      if (echange.etat === "confirme") return bloquant("eleve-code");
+      // Le correcteur a saisi le code : l'élève retrouve son éditeur, ils corrigent ensemble
+      if (echange.etat === "en_cours") return panneau("eleve-correction");
+      return bloquant("recherche");
+    }
+    if (echange.etat === "verification") return bloquant("correcteur-appel");
+    if (echange.etat === "confirme") return bloquant("correcteur-code");
+    if (echange.etat === "en_cours") return bloquant("correcteur-attente");
+    return null;
   }
+  if (moi.bloque) return panneau("relance");
+  return null;
 }
 
-// Identifiant unique pour cet onglet/session
-export function obtenirMonId() {
-  if (typeof window === "undefined") return "eleve-test";
-  const params = new URLSearchParams(window.location.search);
-  const nomUrl = params.get("eleve");
-  if (nomUrl) return nomUrl.trim();
+// Après « Pas bon », l'explication préparée dans l'exo est à lire. lue : l'élève l'a déjà fermée.
+export function aExpliquer(vue, exo, lue) {
+  return !lue && Boolean(vue?.non_valides.includes(exo));
+}
 
-  let id = sessionStorage.getItem("ptp-moi");
-  if (!id) {
-    id = "eleve-" + Math.random().toString(36).slice(2, 6);
-    sessionStorage.setItem("ptp-moi", id);
+// Pendant la correction, l'élève corrigé reste sur l'exo de l'échange : l'exo à rouvrir, ou null.
+export function exoImpose(vue, exoOuvert) {
+  const e = vue?.echange;
+  return e?.role === "eleve" && e.etat === "en_cours" && e.exo !== exoOuvert ? e.exo : null;
+}
+
+// exo : l'exo ouvert. envoyer(corps) : appelle l'API et renvoie { statut, donnees } ou null.
+// onChangement() : l'état a changé, il faut réafficher. onValidation() : un exo part au serveur.
+export function creerPtp({
+  exo,
+  envoyer,
+  onChangement = () => {},
+  onValidation = () => {},
+  programmer = (fn, delai) => setTimeout(fn, delai),
+  deprogrammer = (id) => clearTimeout(id),
+  horloge = () => Date.now(),
+}) {
+  let vue = null;           // la dernière réponse du serveur
+  let recuA = 0;
+  let horsLigne = false;
+  let raison = null;        // pourquoi la dernière action a été refusée
+  let arrete = false;
+  let minuteur = null;
+  let copie = null;         // le travail de l'élève au moment de la validation
+  let aEnvoyer = false;     // une validation que le serveur n'a pas encore comptée
+  let envoiEnCours = false;
+  let entrainement = null;  // réussite en entraînement : "a-envoyer", puis "envoye"
+  let file = Promise.resolve();
+
+  // La validation part quand l'élève est libre : un correcteur réservé la fait compter plus tard.
+  const peutValider = () => aEnvoyer && vue !== null && vue.moi.etat === "libre" && !vue.moi.bloque;
+
+  async function requete(corps) {
+    const reponse = await envoyer(corps);
+    if (arrete) return null;
+    // 401 : personne de connecté ; 409 : autre compte. compte-exos.js s'occupe de la page.
+    if (reponse?.statut === 401 || reponse?.statut === 409 || reponse?.donnees.actif === false) {
+      arrete = true;
+      vue = null;
+      return null;
+    }
+    if (reponse?.statut === 400 && corps.action === "valider") aEnvoyer = false; // jamais acceptée
+    if (reponse?.statut !== 200 || !reponse.donnees.moi) {
+      horsLigne = true;
+      if (corps.action !== "signal") raison = reponse?.donnees.erreur ?? "Le serveur ne répond pas. Réessaie.";
+      return null;
+    }
+    horsLigne = false;
+    vue = reponse.donnees;
+    recuA = horloge();
+    if (corps.action !== "signal") raison = vue.ok ? null : vue.raison;
+    return vue;
   }
-  return id;
-}
 
-export function obtenirMonPrenom() {
-  const id = obtenirMonId();
-  return id.replace(/^eleve-/, "Élève ");
-}
-
-export function chargerEtat(stockage = localStorage) {
-  try {
-    const brut = stockage.getItem(CLE_STOCKAGE);
-    return brut ? JSON.parse(brut) : P.nouvelEtat();
-  } catch {
-    return P.nouvelEtat();
+  async function validerEnAttente() {
+    envoiEnCours = true;
+    onValidation();
+    const reponse = await requete({ action: "valider", exo, copie });
+    envoiEnCours = false;
+    if (reponse?.ok) aEnvoyer = false;
+    raison = null; // un refus n'intéresse pas l'élève : on réessaiera
   }
-}
 
-export function sauverEtat(s, stockage = localStorage) {
-  try {
-    stockage.setItem(CLE_STOCKAGE, JSON.stringify(s));
-    canal?.postMessage({ type: "ptp-sync" });
-  } catch {
-    // ignore
+  async function envoyerEntrainement() {
+    const reponse = await requete({ action: "entrainement", exo });
+    if (reponse) entrainement = "envoye";
+    raison = null;
   }
-}
 
-// Effectue une action sur l'état partagé sous verrou
-export async function avecEtat(fn, stockage = localStorage) {
-  const corps = () => {
-    const s = chargerEtat(stockage);
-    const moi = obtenirMonId();
-    const now = Date.now();
-    P.battement(s, moi, now);
-    P.tick(s, now, Math.random);
-    const res = fn(s, moi, now, Math.random);
-    P.tick(s, now, Math.random);
-    sauverEtat(s, stockage);
-    return res;
+  function planifier() {
+    deprogrammer(minuteur);
+    if (arrete) return;
+    const delai = !enEchange(vue) ? DELAI_REPOS : horsLigne ? DELAI_PANNE : DELAI_ECHANGE;
+    minuteur = programmer(() => agir("signal"), delai);
+  }
+
+  // Les appels se suivent, jamais deux à la fois.
+  function agir(action, extra = {}) {
+    file = file.then(async () => {
+      if (arrete) return;
+      await requete({ action, ...extra });
+      if (action === "signal" && peutValider()) await validerEnAttente();
+      if (action === "signal" && entrainement === "a-envoyer" && vue) await envoyerEntrainement();
+      planifier();
+      onChangement();
+    });
+    return file;
+  }
+
+  return {
+    demarrer: () => agir("signal"),
+    signaler: () => agir("signal"),
+    agir,
+
+    // L'exo est terminé (bouton « Valider mon exo », ou tests réussis pour un exo « ptp: non »).
+    // Après l'appel, un état toujours inconnu (etat().vue nul) veut dire : pas de PTP ici.
+    valider(contenu) {
+      copie = contenu ?? {};
+      aEnvoyer = true;
+      envoiEnCours = true;
+      return agir("signal").finally(() => { envoiEnCours = false; });
+    },
+
+    enAttente: () => aEnvoyer,
+
+    // En entraînement, les tests passent : envoyé une seule fois (ils repassent à chaque frappe)
+    entrainer() {
+      if (entrainement) return file;
+      entrainement = "a-envoyer";
+      return agir("signal");
+    },
+
+    // Pas d'exo suivant pendant un échange, ni tant qu'une réussite part vers le serveur
+    bloqueSuivant() {
+      if (envoiEnCours && !horsLigne) return true;
+      return Boolean(vue && (vue.moi.bloque || vue.moi.etat !== "libre"));
+    },
+
+    // Secondes avant l'échéance, d'après l'horloge du serveur (celle du poste peut être fausse)
+    secondesRestantes() {
+      if (!vue?.echange?.echeance) return null;
+      const maintenant = vue.maintenant + (horloge() - recuA);
+      return Math.max(0, Math.ceil((vue.echange.echeance - maintenant) / 1000));
+    },
+
+    etat: () => ({ vue, horsLigne, raison, exo }),
   };
-
-  if (typeof navigator !== "undefined" && navigator.locks) {
-    return await navigator.locks.request("piscine-ptp-lock", corps);
-  }
-  return corps();
-}
-
-// Initialise la présence de l'élève
-export function initialiserPtp(onChangement) {
-  if (typeof window === "undefined") return;
-
-  const moi = obtenirMonId();
-  const prenom = obtenirMonPrenom();
-
-  avecEtat((s, id, now) => {
-    P.rejoindre(s, { id, prenom, annee: 1 }, now);
-  }).then(() => onChangement?.());
-
-  // Battement régulier
-  setInterval(() => {
-    avecEtat(() => {}).then(() => onChangement?.());
-  }, 10000);
-
-  // Écoute des mises à jour des autres onglets
-  window.addEventListener("storage", (e) => {
-    if (e.key === CLE_STOCKAGE) onChangement?.();
-  });
-  canal?.addEventListener("message", () => onChangement?.());
-}
-
-// Appelé quand un élève valide un exercice
-export async function notifierValidationExo(nomExo, eligible = true, stockage = localStorage) {
-  return await avecEtat((s, moi, now, rng) => {
-    // Si l'élève n'avait pas encore rejoint
-    if (!s.eleves[moi]) {
-      P.rejoindre(s, { id: moi, prenom: obtenirMonPrenom(), annee: 1 }, now);
-    }
-    return P.validerExo(s, moi, now, rng, eligible);
-  }, stockage);
-}
-
-// Vérifie si un échange bloque le passage à l'exercice suivant
-export function ptpBloqueSuivant(stockage = localStorage) {
-  const s = chargerEtat(stockage);
-  const moi = obtenirMonId();
-  const e = s.eleves[moi];
-  if (!e) return false;
-  return Boolean(e.exoEnAttente || (e.etat && e.etat !== "libre"));
-}
-
-// Construit et met à jour le modal / panneau d'échange PTP
-export function afficherPtpUI(conteneur = document.body, onMiseAJour = null) {
-  let modal = document.getElementById("ptp-modal");
-  if (!modal) {
-    modal = document.createElement("div");
-    modal.id = "ptp-modal";
-    modal.className = "ptp-modal cache";
-    conteneur.append(modal);
-  }
-
-  const s = chargerEtat();
-  const moi = obtenirMonId();
-  const e = s.eleves[moi];
-  const ech = e?.echangeId ? s.echanges[e.echangeId] : null;
-
-  // Le battement (toutes les 10 s) et les autres onglets redemandent l'affichage :
-  // on ne reconstruit que si l'échange a changé, sinon le code en cours de saisie serait effacé.
-  const signature = JSON.stringify([e?.etat, e?.exoEnAttente, e?.message, ech?.id, ech?.etat, ech?.code, ech?.correcteur]);
-  if (modal.dataset.signature === signature) return;
-  modal.dataset.signature = signature;
-
-  if (!e || (!e.exoEnAttente && e.etat === "libre")) {
-    modal.classList.add("cache");
-    modal.replaceChildren();
-    return;
-  }
-
-  modal.classList.remove("cache");
-  modal.replaceChildren();
-
-  const boite = document.createElement("div");
-  boite.className = "ptp-boite";
-
-  const titre = document.createElement("h3");
-  titre.textContent = "Échange entre pairs (PTP)";
-  boite.append(titre);
-
-  // Cas 1 : En recherche d'un correcteur
-  if (e.etat === "en_recherche" || (ech && ech.etat === "recherche")) {
-    const p = document.createElement("p");
-    p.textContent = "Recherche d'un correcteur parmi les élèves connectés...";
-    const annulerBtn = document.createElement("button");
-    annulerBtn.textContent = "Annuler la recherche";
-    annulerBtn.addEventListener("click", async () => {
-      await avecEtat((etat, id, now) => P.annuler(etat, id, now));
-      onMiseAJour?.();
-      afficherPtpUI(conteneur, onMiseAJour);
-    });
-    boite.append(p, annulerBtn);
-  }
-  // Cas 2 : Un correcteur est tiré mais doit confirmer
-  else if (ech && ech.etat === "verification") {
-    if (ech.correcteur === moi) {
-      const p = document.createElement("p");
-      p.textContent = `Tu as été tiré au sort pour corriger ${s.eleves[ech.eleve]?.prenom || "un élève"} !`;
-      const btn = document.createElement("button");
-      btn.className = "principal";
-      btn.textContent = "J'accepte et je vais le voir";
-      btn.addEventListener("click", async () => {
-        await avecEtat((etat, id, now, rng) => P.confirmer(etat, id, now, rng));
-        onMiseAJour?.();
-        afficherPtpUI(conteneur, onMiseAJour);
-      });
-      boite.append(p, btn);
-    } else {
-      const p = document.createElement("p");
-      p.textContent = `Correcteur trouvé (${s.eleves[ech.correcteur]?.prenom || "en attente"}), confirmation en cours...`;
-      boite.append(p);
-    }
-  }
-  // Cas 3 : Échange confirmé avec code à 6 chiffres
-  else if (ech && ech.etat === "confirme") {
-    if (ech.eleve === moi) {
-      const p = document.createElement("p");
-      p.textContent = `Ton correcteur est ${s.eleves[ech.correcteur]?.prenom || "ton binôme"}. Donne-lui ce code :`;
-      const codeSpan = document.createElement("div");
-      codeSpan.className = "ptp-code";
-      codeSpan.textContent = ech.code || "------";
-      // Seul le correcteur saisit le code : c'est la preuve qu'il est venu voir l'élève.
-      boite.append(p, codeSpan);
-    } else if (ech.correcteur === moi) {
-      const p = document.createElement("p");
-      p.textContent = `Rends-toi auprès de ${s.eleves[ech.eleve]?.prenom || "l'élève"}, demande-lui son code à 6 chiffres :`;
-      const inputCode = document.createElement("input");
-      inputCode.type = "text";
-      inputCode.maxLength = 6;
-      inputCode.placeholder = "Code 6 chiffres";
-      const btnValider = document.createElement("button");
-      btnValider.className = "principal";
-      btnValider.textContent = "Valider le code";
-      const retour = document.createElement("p");
-      retour.className = "ptp-retour";
-      btnValider.addEventListener("click", async () => {
-        // Valide le code pour l'échange de l'élève
-        const r = await avecEtat((etat, id, now) => P.saisirCode(etat, ech.eleve, inputCode.value, now));
-        retour.textContent = r?.ok ? "" : r?.raison || "Code refusé.";
-        onMiseAJour?.();
-        afficherPtpUI(conteneur, onMiseAJour);
-      });
-      boite.append(p, inputCode, " ", btnValider, retour);
-    }
-  }
-  // Cas 4 : En cours de correction (Avis du correcteur)
-  else if (ech && ech.etat === "en_cours") {
-    if (ech.correcteur === moi) {
-      const p = document.createElement("p");
-      p.textContent = `Vérifie le code et le fonctionnement de l'exercice avec ${s.eleves[ech.eleve]?.prenom}. Ton avis :`;
-      const btnBon = document.createElement("button");
-      btnBon.className = "principal";
-      btnBon.textContent = "✅ Valider l'exercice (Bon)";
-      btnBon.addEventListener("click", async () => {
-        await avecEtat((etat, id, now) => P.donnerAvis(etat, id, "bon", "Exercice bien validé", now));
-        onMiseAJour?.();
-        afficherPtpUI(conteneur, onMiseAJour);
-      });
-
-      const btnRevoir = document.createElement("button");
-      btnRevoir.textContent = "⚠️ À retravailler";
-      btnRevoir.addEventListener("click", async () => {
-        await avecEtat((etat, id, now) => P.donnerAvis(etat, id, "a_revoir", "À retravailler", now));
-        onMiseAJour?.();
-        afficherPtpUI(conteneur, onMiseAJour);
-      });
-
-      boite.append(p, btnBon, " ", btnRevoir);
-    } else {
-      const p = document.createElement("p");
-      p.textContent = `Correction en cours avec ${s.eleves[ech.correcteur]?.prenom || "ton correcteur"}...`;
-      boite.append(p);
-    }
-  }
-  // Cas 5 : le correcteur n'est pas venu à temps, le prof est prévenu
-  else if (ech && ech.etat === "appel_prof") {
-    const p = document.createElement("p");
-    p.textContent = "Le correcteur n'est pas venu à temps : le prof a été prévenu et va passer.";
-    boite.append(p);
-  }
-  // Cas 6 : échange annulé ou correcteur parti, l'exo suivant reste bloqué : on relance
-  else if (e.exoEnAttente) {
-    const p = document.createElement("p");
-    p.textContent = e.message || "L'échange n'a pas encore eu lieu : l'exo suivant reste bloqué.";
-    const relancerBtn = document.createElement("button");
-    relancerBtn.className = "principal";
-    relancerBtn.textContent = "Relancer la recherche";
-    relancerBtn.addEventListener("click", async () => {
-      await avecEtat((etat, id, now, rng) => P.relancer(etat, id, now, rng));
-      onMiseAJour?.();
-      afficherPtpUI(conteneur, onMiseAJour);
-    });
-    boite.append(p, relancerBtn);
-  }
-
-  modal.append(boite);
 }
