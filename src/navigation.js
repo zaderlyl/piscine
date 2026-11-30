@@ -19,7 +19,11 @@ export function formaterNomExo(identifiant) {
 // - courant : l'exercice actuellement affiché
 // - accessible : disponible pour être tenté (immédiatement après le dernier réussi)
 // - verrouille : pas encore débloqué dans le fil linéaire
-export function determinerEtatExo({ id, exoCourant, listeExos = [], progression = {}, estAuteur = false }) {
+// - non-valide : « Pas bon » après un échange ; définitif, mais la suite est débloquée
+export function determinerEtatExo({
+  id, exoCourant, listeExos = [], progression = {}, nonValides = [], estAuteur = false,
+}) {
+  if (nonValides.includes(id)) return { etat: "non-valide", etiquette: "Non validé", accessible: true };
   const reussi = Boolean(progression[id]?.reussi);
   const estLeCourant = id === exoCourant;
 
@@ -30,8 +34,10 @@ export function determinerEtatExo({ id, exoCourant, listeExos = [], progression 
     return { etat: "accessible", etiquette: "Disponible", accessible: true };
   }
 
-  // Trouver le premier exercice non encore validé dans la liste ordonnée
-  const premierNonReussiIndex = listeExos.findIndex((exoId) => !progression[exoId]?.reussi);
+  // Trouver le premier exercice ni validé ni « non validé » dans la liste ordonnée
+  const premierNonReussiIndex = listeExos.findIndex(
+    (exoId) => !progression[exoId]?.reussi && !nonValides.includes(exoId),
+  );
   const indexCourant = listeExos.indexOf(id);
 
   // Un exercice est accessible s'il est déjà réussi ou s'il s'agit du tout premier non réussi
@@ -55,6 +61,8 @@ export function creerMenuNavigation({
   exoCourant,
   listeExos = [],
   lireProgressionFn = () => ({}),
+  lireEchecsFn = () => ({ nonValides: [], entraines: [] }),
+  entrainement = false, // l'exo courant est ouvert depuis « Entraînement »
   estAuteur = false,
   surChangerExo,
 }) {
@@ -93,13 +101,24 @@ export function creerMenuNavigation({
   listeEl.className = "liste-menu-exos";
   panneau.append(listeEl);
 
-  function naviguerVers(id) {
+  // « Entraînement » : les exos « non validés », à refaire si l'élève le veut
+  const enTeteEntrainement = document.createElement("div");
+  enTeteEntrainement.className = "en-tete-menu-exos";
+  enTeteEntrainement.textContent = "Entraînement (facultatif)";
+  const listeEntrainement = document.createElement("ul");
+  listeEntrainement.className = "liste-menu-exos liste-entrainement";
+  // en haut du menu : sous les dizaines d'exos du parcours, personne ne la verrait
+  panneau.prepend(enTeteEntrainement, listeEntrainement);
+
+  function naviguerVers(id, enEntrainement = false) {
     if (typeof surChangerExo === "function") {
       surChangerExo(id);
       return;
     }
     const params = new URLSearchParams(location.search);
     params.set("exo", id);
+    if (enEntrainement) params.set("entrainement", "oui");
+    else params.delete("entrainement");
     location.search = params.toString();
   }
 
@@ -138,47 +157,72 @@ export function creerMenuNavigation({
     }
   });
 
+  // actif : c'est la page ouverte ; ouvrir : null si l'exo est verrouillé
+  function ligne(id, { classe, etiquette, actif, ouvrir }) {
+    const li = document.createElement("li");
+    li.className = "item-menu-exo";
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `btn-choix-exo ${actif ? "actif" : ""}`;
+    btn.disabled = !ouvrir;
+
+    const nom = document.createElement("span");
+    nom.className = "nom-exo";
+    nom.textContent = formaterNomExo(id);
+
+    const badge = document.createElement("span");
+    badge.className = `badge-etat-exo ${classe}`;
+    badge.textContent = etiquette;
+
+    btn.append(nom, badge);
+
+    if (ouvrir && !actif) {
+      btn.addEventListener("click", () => {
+        fermerMenu();
+        ouvrir();
+      });
+    }
+
+    li.append(btn);
+    return li;
+  }
+
   function mettreAJour() {
     const progression = lireProgressionFn();
-    texteDeclencheur.textContent = formaterNomExo(exoCourant);
+    const { nonValides, entraines } = lireEchecsFn();
+    texteDeclencheur.textContent = formaterNomExo(exoCourant) + (entrainement ? " · Entraînement" : "");
     listeEl.innerHTML = "";
 
     for (const id of listeExos) {
       const { etat, etiquette, accessible } = determinerEtatExo({
         id,
-        exoCourant,
+        exoCourant: entrainement ? null : exoCourant,
         listeExos,
         progression,
+        nonValides,
         estAuteur,
       });
+      listeEl.append(ligne(id, {
+        classe: `etat-${etat}`,
+        etiquette,
+        actif: !entrainement && id === exoCourant,
+        ouvrir: accessible ? () => naviguerVers(id) : null,
+      }));
+    }
 
-      const li = document.createElement("li");
-      li.className = "item-menu-exo";
-
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = `btn-choix-exo ${etat === "courant" ? "actif" : ""}`;
-      btn.disabled = !accessible;
-
-      const nom = document.createElement("span");
-      nom.className = "nom-exo";
-      nom.textContent = formaterNomExo(id);
-
-      const badge = document.createElement("span");
-      badge.className = `badge-etat-exo etat-${etat}`;
-      badge.textContent = etiquette;
-
-      btn.append(nom, badge);
-
-      if (accessible && id !== exoCourant) {
-        btn.addEventListener("click", () => {
-          fermerMenu();
-          naviguerVers(id);
-        });
-      }
-
-      li.append(btn);
-      listeEl.append(li);
+    const aRefaire = listeExos.filter((id) => nonValides.includes(id));
+    enTeteEntrainement.classList.toggle("cache", !aRefaire.length);
+    listeEntrainement.classList.toggle("cache", !aRefaire.length);
+    listeEntrainement.innerHTML = "";
+    for (const id of aRefaire) {
+      const reussi = entraines.includes(id);
+      listeEntrainement.append(ligne(id, {
+        classe: reussi ? "etat-valide" : "etat-accessible",
+        etiquette: reussi ? "Réussi" : "À refaire",
+        actif: entrainement && id === exoCourant,
+        ouvrir: () => naviguerVers(id, true),
+      }));
     }
   }
 

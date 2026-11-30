@@ -534,6 +534,10 @@ font-family: sans-serif;
   color: #2e7d32;
 }
 
+#onglets button.valider-exo.non-valide:disabled {
+  color: #e65100;
+}
+
 #onglets button.valider-exo.cache {
   display: none;
 }
@@ -695,6 +699,22 @@ font-family: sans-serif;
   background: #fff8e1;
   color: #f57f17;
   border-color: #ffe082;
+}
+
+.badge-etat-exo.etat-non-valide {
+  background: #fff3e0;
+  color: #e65100;
+}
+
+/* Entraînement défile seul pour laisser le parcours visible */
+.liste-entrainement {
+  max-height: 140px;
+  overflow: auto;
+}
+
+.liste-entrainement.cache,
+.en-tete-menu-exos.cache {
+  display: none;
 }
 
 .badge-etat-exo.etat-verrouille {

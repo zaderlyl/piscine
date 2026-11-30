@@ -11,7 +11,8 @@ declare(strict_types=1);
 //     code      { code }                  l'élève corrigé saisit le code du correcteur
 //     avis      { verdict }               l'élève corrigé : bon ou erreur (« Pas bon »), après le code
 //     annuler | relancer                  l'élève annule ou relance sa recherche
-// Réponses : 200 { ok, raison, utilisateur, actif, maintenant, moi, echange, valides, non_valides }
+//     entrainement { exo }                les tests d'un exo « non validé » passent en entraînement
+// Réponses : 200 { ok, raison, utilisateur, actif, maintenant, moi, echange, valides, non_valides, entraines }
 //            (heures en millisecondes, données par le serveur ; ok faux : action refusée),
 //            400 demande mal formée, 401 personne n'est connecté, 405 mauvaise méthode,
 //            409 la page est à un autre compte, 500 erreur du serveur.
@@ -23,7 +24,7 @@ require_once __DIR__ . '/ptp-stockage.php';
 
 const PTP_FORMAT_EXO = '#^[a-z0-9_-]+(/[a-z0-9_-]+)+$#iD';
 const PTP_COPIE_MAX = 200000;        // octets
-const PTP_ACTIONS = ['signal', 'valider', 'confirmer', 'code', 'avis', 'annuler', 'relancer'];
+const PTP_ACTIONS = ['signal', 'valider', 'confirmer', 'code', 'avis', 'annuler', 'relancer', 'entrainement'];
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     header('Allow: POST');
@@ -97,6 +98,9 @@ function ptpVue(PDO $pdo, array $s, int $moi): array
             $vue['valides'][] = $ligne['exo'];
         }
     }
+    $requete = $pdo->prepare('SELECT exo FROM ptp_entrainement WHERE user_id = ? ORDER BY exo');
+    $requete->execute([$moi]);
+    $vue['entraines'] = $requete->fetchAll(PDO::FETCH_COLUMN);
     return $vue;
 }
 
@@ -183,6 +187,18 @@ try {
                     $pdo->prepare('INSERT INTO ptp_validations (user_id, exo, valide_le) VALUES (?, ?, ?)')
                         ->execute([$moi, $exo, $now]);
                 }
+            }
+            break;
+        case 'entrainement':
+            // Seulement pour un exo « non validé » : le parcours principal ne change pas
+            $rate = $pdo->prepare(
+                "SELECT 1 FROM ptp_echanges WHERE eleve_id = ? AND exo = ? AND etat = 'termine' AND verdict <> 'bon'"
+            );
+            $rate->execute([$moi, $exo]);
+            $resultat = ['ok' => (bool) $rate->fetchColumn()];
+            if ($resultat['ok']) {
+                $pdo->prepare('INSERT IGNORE INTO ptp_entrainement (user_id, exo, reussi_le) VALUES (?, ?, ?)')
+                    ->execute([$moi, $exo, $now]);
             }
             break;
         case 'confirmer':

@@ -55,10 +55,11 @@ export function exoSuivant(exo, liste) {
   return position === -1 ? null : (liste[position + 1] ?? null);
 }
 
-// L'exo à ouvrir quand l'adresse n'en précise aucun : le premier pas encore réussi, ou le dernier
-// si tout est réussi. Sans liste (exos/index.json introuvable), on ouvre le tout premier exo.
-export function exoParDefaut(liste, progression) {
-  return liste.find((exo) => !progression[exo]?.reussi) ?? liste.at(-1) ?? "html/vanilla/00";
+// L'exo à ouvrir quand l'adresse n'en précise aucun : le premier pas encore réussi (ni « non validé »
+// après un échange), ou le dernier si tout est fait. Sans liste (exos/index.json introuvable), on ouvre le tout premier exo.
+export function exoParDefaut(liste, progression, nonValides = []) {
+  const aFaire = liste.find((exo) => !progression[exo]?.reussi && !nonValides.includes(exo));
+  return aFaire ?? liste.at(-1) ?? "html/vanilla/00";
 }
 
 export function estReussi(exo, stockage = null) {

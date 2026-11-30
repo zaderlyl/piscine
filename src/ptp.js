@@ -64,6 +64,7 @@ export function creerPtp({
   let copie = null;         // le travail de l'élève au moment de la validation
   let aEnvoyer = false;     // une validation que le serveur n'a pas encore comptée
   let envoiEnCours = false;
+  let entrainement = null;  // réussite en entraînement : "a-envoyer", puis "envoye"
   let file = Promise.resolve();
 
   // La validation part quand l'élève est libre : un correcteur réservé la fait compter plus tard.
@@ -100,6 +101,12 @@ export function creerPtp({
     raison = null; // un refus n'intéresse pas l'élève : on réessaiera
   }
 
+  async function envoyerEntrainement() {
+    const reponse = await requete({ action: "entrainement", exo });
+    if (reponse) entrainement = "envoye";
+    raison = null;
+  }
+
   function planifier() {
     deprogrammer(minuteur);
     if (arrete) return;
@@ -113,6 +120,7 @@ export function creerPtp({
       if (arrete) return;
       await requete({ action, ...extra });
       if (action === "signal" && peutValider()) await validerEnAttente();
+      if (action === "signal" && entrainement === "a-envoyer" && vue) await envoyerEntrainement();
       planifier();
       onChangement();
     });
@@ -134,6 +142,13 @@ export function creerPtp({
     },
 
     enAttente: () => aEnvoyer,
+
+    // En entraînement, les tests passent : envoyé une seule fois (ils repassent à chaque frappe)
+    entrainer() {
+      if (entrainement) return file;
+      entrainement = "a-envoyer";
+      return agir("signal");
+    },
 
     // Pas d'exo suivant pendant un échange, ni tant qu'une réussite part vers le serveur
     bloqueSuivant() {

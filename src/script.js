@@ -32,6 +32,23 @@ const docOnglet = document.getElementById("doc-onglet");
 
 const listeExos = await chargerListeExos();
 
+// Les exos « non validés » après un échange, et ceux réussis depuis en entraînement. Le serveur les
+// donne ; on en garde une copie pour que le menu soit juste dès l'ouverture.
+const CLE_ECHECS = cleLocale("piscine-ptp-echecs");
+function lireEchecs() {
+  try {
+    const { nonValides, entraines } = JSON.parse(localStorage.getItem(CLE_ECHECS));
+    if (Array.isArray(nonValides) && Array.isArray(entraines)) return { nonValides, entraines };
+  } catch {
+    // rien d'enregistré ou stockage bloqué
+  }
+  return { nonValides: [], entraines: [] };
+}
+let echecs = lireEchecs();
+
+// Ouvert depuis « Entraînement » : éditeur à part, et rien ne change dans le parcours principal
+const ENTRAINEMENT = new URLSearchParams(location.search).has("entrainement");
+
 // exo choisi dans l'adresse, par exemple ?exo=html/vanilla/04 (sinon : le premier non réussi)
 async function choisirExo() {
   const params = new URLSearchParams(location.search);
@@ -40,7 +57,7 @@ async function choisirExo() {
 
   // Sur un nouveau poste, les réussites sont d'abord sur le serveur
   await attendrePremiereSynchro();
-  const choisi = exoParDefaut(listeExos, lireProgression());
+  const choisi = exoParDefaut(listeExos, lireProgression(), echecs.nonValides);
   // L'adresse précise ensuite l'exo : recharger la page après une réussite n'en change pas
   params.set("exo", choisi);
   history.replaceState(null, "", `?${params}${location.hash}`);
@@ -51,7 +68,8 @@ const EXO = await choisirExo();
 // Temps actif de l'élève sur cet exo (enregistré dans le localStorage, rien n'est affiché)
 demarrerChrono(EXO);
 
-const CLE_BROUILLON = cleLocale("piscine-brouillon:" + EXO);
+// En entraînement, l'élève repart d'un éditeur vide : son code du parcours principal reste à part
+const CLE_BROUILLON = cleLocale((ENTRAINEMENT ? "piscine-entrainement:" : "piscine-brouillon:") + EXO);
 
 const FICHIER_EXO = `../exos/${EXO}.md`;
 
@@ -74,6 +92,8 @@ const menuNavigation = creerMenuNavigation({
   exoCourant: EXO,
   listeExos,
   lireProgressionFn: lireProgression,
+  lireEchecsFn: () => echecs,
+  entrainement: ENTRAINEMENT,
   estAuteur: new URLSearchParams(location.search).has("auteur"),
 });
 
@@ -95,6 +115,14 @@ function suivrePtp() {
     location.search = new URLSearchParams({ exo: autreExo }).toString();
     return;
   }
+  if (vue) {
+    echecs = { nonValides: vue.non_valides, entraines: vue.entraines };
+    try {
+      localStorage.setItem(CLE_ECHECS, JSON.stringify(echecs));
+    } catch {
+      // stockage bloqué : le menu attendra la réponse du serveur
+    }
+  }
   for (const nom of vue?.valides ?? []) {
     if (!estReussi(nom)) marquerReussi(nom);
   }
@@ -104,12 +132,13 @@ function suivrePtp() {
   afficherValider();
 }
 
-const nonValide = () => ptp?.etat().vue?.non_valides.includes(EXO) ?? false;
+const nonValide = () => echecs.nonValides.includes(EXO);
 
 function afficherSuivant() {
   const bloquePtp = ptp?.bloqueSuivant() ?? false;
   // Après « Pas bon », l'élève peut aussi passer à la suite
-  boutonSuivant.classList.toggle("cache", !(suivant && (estReussi(EXO) || nonValide()) && !bloquePtp));
+  const fait = estReussi(EXO) || nonValide();
+  boutonSuivant.classList.toggle("cache", !(suivant && fait && !bloquePtp && !ENTRAINEMENT));
 }
 
 // Exo avec PTP : c'est l'élève qui valide, avec ce bouton ; les tests ne décident plus.
@@ -120,15 +149,20 @@ boutonValider.className = "valider-exo cache";
 onglets.append(boutonValider);
 let avecBouton = false; // connu une fois l'exo chargé
 
+let reussiIci = false; // les tests viennent de passer en entraînement
+
 function afficherValider() {
-  boutonValider.classList.toggle("cache", !avecBouton);
+  boutonValider.classList.toggle("cache", !avecBouton && !ENTRAINEMENT);
   const attente = ptp && (ptp.enAttente() || ptp.etat().vue?.moi.bloque === EXO);
-  const texte = estReussi(EXO) ? "Exo validé ✓"
+  const texte = ENTRAINEMENT
+    ? (reussiIci || echecs.entraines.includes(EXO) ? "Réussi en entraînement ✓" : "Entraînement")
     : nonValide() ? "Exo non validé"
+    : estReussi(EXO) ? "Exo validé ✓"
     : attente ? "Échange en attente…"
     : "Valider mon exo";
   boutonValider.textContent = texte;
   boutonValider.disabled = texte !== "Valider mon exo";
+  boutonValider.classList.toggle("non-valide", texte === "Exo non validé");
 }
 
 boutonValider.addEventListener("click", async () => {
@@ -151,6 +185,7 @@ window.addEventListener("piscine:progression-recue", () => {
 boutonSuivant.addEventListener("click", () => {
   const params = new URLSearchParams(location.search);
   params.set("exo", suivant);
+  params.delete("entrainement");
   location.search = params.toString();
 });
 
@@ -168,6 +203,12 @@ function validerExo() {
 
 // Appelé par les panneaux quand les tests passent : ils ne décident que pour les exos « ptp: non »
 function testsReussis(copie) {
+  if (ENTRAINEMENT) {
+    reussiIci = true;
+    ptp?.entrainer();
+    afficherValider();
+    return;
+  }
   if (avecBouton) return;
   // Une réussite reçue du serveur depuis l'ouverture de la page n'est pas une nouvelle réussite
   const nouvelle = !estReussi(EXO);
@@ -257,6 +298,7 @@ if (exo.type === "cours") {
 if (ptp) {
   ptpUi = creerPtpUi(ptp, {
     texte: exo["Explication"] ?? "",
+    sansExplication: ENTRAINEMENT, // l'élève l'a lue après la correction
     suivant: suivant ? () => boutonSuivant.click() : null,
   });
   ptp.demarrer();

@@ -8,7 +8,7 @@ const LIBRE = { etat: "libre", bloque: null, message: "" };
 
 const reponse = (moi = {}, echange = null, autres = {}) => ({
   statut: 200,
-  donnees: { ok: true, raison: null, actif: true, maintenant: 5000, moi: { ...LIBRE, ...moi }, echange, valides: [], non_valides: [], ...autres },
+  donnees: { ok: true, raison: null, actif: true, maintenant: 5000, moi: { ...LIBRE, ...moi }, echange, valides: [], non_valides: [], entraines: [], ...autres },
 });
 
 // Un faux serveur : « repondre » choisit la réponse à chaque appel
@@ -173,6 +173,18 @@ test("la raison d'un refus reste affichée jusqu'à l'action suivante", async ()
   assert.equal(ptp.etat().raison, "Code faux.");
   await ptp.agir("relancer");
   assert.equal(ptp.etat().raison, null);
+});
+
+test("en entraînement : la réussite est envoyée une seule fois, même après une panne", async () => {
+  let panne = true;
+  const { ptp, envois } = monter((corps) => (corps.action === "entrainement" && panne ? null : reponse()));
+  await ptp.entrainer();
+  await ptp.entrainer();
+  panne = false;
+  await ptp.signaler();
+  await ptp.signaler();
+  await ptp.entrainer();
+  assert.deepEqual(envois.filter((e) => e.action === "entrainement"), Array(2).fill({ action: "entrainement", exo: EXO }));
 });
 
 test("le temps restant suit l'horloge du serveur", async () => {

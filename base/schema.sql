@@ -144,3 +144,15 @@ CREATE TABLE IF NOT EXISTS ptp_tirages (
         FOREIGN KEY (correcteur_id) REFERENCES users (id)
         ON DELETE SET NULL
 ) ENGINE=InnoDB;
+
+-- Les exos « non validés » après un échange, puis réussis dans « Entraînement » (sans effet sur le
+-- parcours principal). La liste des exos non validés se lit dans ptp_echanges.
+CREATE TABLE IF NOT EXISTS ptp_entrainement (
+    user_id INT UNSIGNED NOT NULL,
+    exo VARCHAR(100) NOT NULL,
+    reussi_le BIGINT UNSIGNED NOT NULL,
+    PRIMARY KEY (user_id, exo),
+    CONSTRAINT fk_ptp_entrainement_user
+        FOREIGN KEY (user_id) REFERENCES users (id)
+        ON DELETE CASCADE
+) ENGINE=InnoDB;

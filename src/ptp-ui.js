@@ -134,7 +134,7 @@ const ECRANS = {
 
 // texte : la section « Explication » de l'exo ouvert (vide si elle n'est pas encore écrite)
 // suivant : ouvre l'exo suivant, ou null s'il n'y en a pas
-export function creerPtpUi(ptp, { texte = "", suivant = null } = {}, conteneur = document.body) {
+export function creerPtpUi(ptp, { texte = "", suivant = null, sansExplication = false } = {}, conteneur = document.body) {
   const fenetre = el("div", "", "cache");
   fenetre.id = "ptp-modal";
   conteneur.append(fenetre);
@@ -199,7 +199,7 @@ export function creerPtpUi(ptp, { texte = "", suivant = null } = {}, conteneur =
     let ecran = etat.vue ? decrireEcran(etat.vue) : null;
     // L'échange en cours passe d'abord, puis l'explication, puis les messages
     if (!ecran && etat.vue) {
-      ecran = aExpliquer(etat.vue, etat.exo, lire(cleExplicationLue(etat.exo)))
+      ecran = !sansExplication && aExpliquer(etat.vue, etat.exo, lire(cleExplicationLue(etat.exo)))
         ? { type: "explication", bloquant: true }
         : information(etat.vue);
     }
