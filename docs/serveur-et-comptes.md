@@ -12,7 +12,7 @@ Aujourd'hui, tout est dans le navigateur d'un seul poste : la progression et le 
 - **Pile** : PHP, MySQL, sessions PHP (README section 15). Le serveur de l'IUT héberge la vraie application.
 - **Un seul serveur pour le front et l'API** : le HTML et le JS sont servis par le même serveur PHP que l'API. Pas de CORS, les cookies de session fonctionnent normalement. GitHub Pages ne sert plus qu'à la vitrine et aux prototypes.
 - **Format de l'API** : fichiers PHP simples qui reçoivent et renvoient du JSON (ex. `api/connexion.php`, `api/progression.php`), sans framework. Choix validé par l'équipe.
-- **Inscription de test** : l'élève saisit son mail, son prénom, son nom, un mot de passe et un **code d'inscription universel**. La confirmation par mail et le code de promo viendront plus tard.
+- **Inscription de test** : l'élève saisit son mail, son prénom, son nom, sa classe, un mot de passe et un **code d'inscription universel**. La confirmation par mail et le code de promo viendront plus tard.
 - **Le code universel n'est pas dans le code versionné** : il est dans un fichier de configuration local, `config.local.php`, ignoré par Git, avec un fichier d'exemple `config.exemple.php` versionné dans le dépôt
 - **Hébergement confirmé** : le serveur de l'IUT, avec phpMyAdmin pour administrer la base. Les versions de PHP et MySQL sont des versions standard récentes. Les fichiers sont déposés avec FileZilla (SFTP), sans `git pull` sur le serveur.
 - **Développement en local** : PHP et MySQL sur chaque poste, une base créée par un script SQL versionné. Le serveur de l'IUT sert pour la mise en ligne, pas pour développer.
@@ -36,7 +36,7 @@ Aujourd'hui, tout est dans le navigateur d'un seul poste : la progression et le 
 
 ```
 users
-  id, email (unique), prenom, nom, mot_de_passe_hash, code_recuperation_hash,
+  id, email (unique), prenom, nom, classe (« MMI2-B1 », vide pour un prof), mot_de_passe_hash, code_recuperation_hash,
   role ('eleve' ou 'prof'), actif, cree_le, derniere_connexion
 
 progression
@@ -57,12 +57,13 @@ Le script complet est [base/schema.sql](../base/schema.sql). Une base **déjà c
 - [002](../base/migrations/002-code-recuperation.sql) ajoute le code de récupération. À passer **avant** de mettre en ligne les fichiers de l'API, sinon l'inscription échoue. Lancée une deuxième fois, elle s'arrête sur « Duplicate column name » : sans danger.
 - [003](../base/migrations/003-ptp.sql) ajoute les quatre tables des échanges PTP (sans danger si on la lance deux fois).
 - [004](../base/migrations/004-entrainement.sql) ajoute les réussites de la partie « Entraînement ». À passer **avant** de mettre en ligne les fichiers de l'API, sinon les échanges PTP ne marchent plus (sans danger si on la lance deux fois).
+- [005](../base/migrations/005-classe.sql) ajoute la classe des élèves. À passer **avant** de mettre en ligne les fichiers de l'API, sinon plus personne ne peut se connecter. Lancée une deuxième fois, elle s'arrête sur « Duplicate column name » : sans danger.
 
 Les promos, les brouillons et le chrono viendront dans leurs propres tables, quand on les développera. La durée de vie des données (README §14 : suppression des comptes après 3 ans, prolongation d'un an, suppression anticipée) demandera aussi une date d'expiration et un lien avec la promo.
 
 ## Parcours à construire
 
-1. **Inscription** : mail, prénom, nom, mot de passe, code d'inscription. Le mot de passe est enregistré avec `password_hash`.
+1. **Inscription** : mail, prénom, nom, classe, mot de passe, code d'inscription. Le mot de passe est enregistré avec `password_hash`.
 2. **Connexion** : session PHP dans un cookie `HttpOnly`.
 3. **Progression** : récupérer ce qui est réussi, et enregistrer la réussite d'un exo.
 4. **Migration** : après la connexion, proposer d'ajouter au compte le travail fait sans compte.
@@ -79,6 +80,18 @@ Ces règles sont des **choix faits sans l'avis de l'équipe : ils pourront être
 - **Déjà connecté** : « Tu es connecté en tant que… », avec « Continuer », **« Ce n'est pas moi »**, qui déconnecte et réaffiche le formulaire (utile sur un poste partagé), et **« Nouveau code de récupération »**.
 - **Travail fait sans compte** dans ce navigateur : après la connexion ou la création du compte, l'accueil demande « Est-ce ton travail ? » (voir plus bas). La question n'apparaît pas à un élève déjà connecté.
 - Après la connexion, l'élève arrive sur l'exo demandé (`index.html?exo=html/vanilla/04`). Seul un identifiant d'exo est accepté, jamais une adresse.
+
+### La classe
+
+- Une classe = une promo (**MMI1 à MMI3**) et un groupe de TP (**A1, A2, B1, B2**), soit 12 choix. Le TD se déduit du TP.
+- La liste est écrite deux fois : [api/classes.php](../api/classes.php) (le serveur vérifie) et [src/classes.js](../src/classes.js) (l'affichage). Un test vérifie qu'elles sont identiques : **modifier les deux**.
+- Elle est demandée à l'inscription et modifiable depuis l'accueil (« Modifier ma classe »).
+- Un élève **sans classe** (compte créé avant cet ajout) doit la choisir sur l'accueil avant d'accéder aux exos. Un prof n'en a pas.
+- Le site ne s'en sert pas encore : ni feuille d'appel, ni choix du correcteur.
+
+### La page Confidentialité
+
+[confidentialite.html](../confidentialite.html) dit aux élèves ce qui est enregistré, qui le voit, combien de temps et qui contacter. Elle est liée depuis le bas de l'accueil et le formulaire d'inscription. **Quand on enregistre une nouvelle donnée, qu'on ajoute un site extérieur ou qu'on change qui y accède, il faut la mettre à jour.** Elle suffit pour le prototype et devra être complétée ensuite (#179).
 
 ### Le compte obligatoire
 
@@ -164,16 +177,17 @@ Toutes les réponses sont en JSON. En cas d'échec, `erreur` contient un message
 
 | Script | Requête | Succès | Échecs |
 |---|---|---|---|
-| `api/inscription.php` | `POST` `{ email, prenom, nom, mot_de_passe, code }` | `201` `{ ok, id, code_recuperation }` | `400` champs incorrects, `409` e-mail déjà utilisé |
+| `api/inscription.php` | `POST` `{ email, prenom, nom, classe, mot_de_passe, code }` | `201` `{ ok, id, code_recuperation }` | `400` champs incorrects, `409` e-mail déjà utilisé |
 | `api/connexion.php` | `POST` `{ email, mot_de_passe }` | `200` `{ ok, utilisateur }` | `400` champs manquants, `401` e-mail inconnu ou mot de passe incorrect, `403` compte désactivé, `429` trop d'essais |
 | `api/recuperation.php` | `POST` `{ email, code, mot_de_passe }` (le nouveau) | `200` `{ ok, utilisateur, code_recuperation }`, et l'élève est connecté | `400` champs incorrects (le code n'est pas consommé), `401` e-mail inconnu ou code incorrect, `403` compte désactivé, `429` trop d'essais |
 | `api/nouveau-code.php` | `POST` `{ mot_de_passe }` | `200` `{ ok, code_recuperation }` | `400` mot de passe absent, `401` personne n'est connecté, `403` mot de passe incorrect, `429` trop d'essais |
 | `api/deconnexion.php` | `POST`, sans corps | `200` `{ ok }`, même si personne n'était connecté | |
 | `api/moi.php` | `GET` | `200` `{ utilisateur }` | `401` personne n'est connecté |
+| `api/classe.php` | `POST` `{ utilisateur, classe }` | `200` `{ ok, utilisateur }` | `400` classe hors de la liste, `401` personne n'est connecté, `403` compte prof, `409` page ouverte pour un autre compte |
 | `api/progression.php` | `GET` | `200` `{ utilisateur, progression }` | `401` personne n'est connecté |
 | `api/progression.php` | `POST` `{ utilisateur?, progression }` | `200` `{ ok, ignorees, utilisateur, progression }` | `400` liste absente ou trop longue, `401` personne n'est connecté, `409` liste destinée à un autre compte |
 
-Pour la connexion et `moi.php`, `utilisateur` contient `id`, `prenom`, `nom` et `role` ; pour la progression, c'est seulement l'identifiant du compte (un nombre). Tous les scripts répondent aussi `405` (mauvaise méthode) et ceux qui peuvent échouer côté serveur `500`, sans détail technique : la cause est écrite dans le journal d'erreurs de PHP.
+Pour la connexion, la récupération, `classe.php` et `moi.php`, `utilisateur` contient `id`, `prenom`, `nom`, `classe` et `role` ; pour la progression, c'est seulement l'identifiant du compte (un nombre). Tous les scripts répondent aussi `405` (mauvaise méthode) et ceux qui peuvent échouer côté serveur `500`, sans détail technique : la cause est écrite dans le journal d'erreurs de PHP.
 
 L'inscription ne connecte pas : il faut ensuite appeler la connexion.
 
@@ -219,12 +233,70 @@ Les deux scripts du mot de passe oublié suivent la même règle (5 échecs en 1
 - Elle dure **24 h** à partir de la saisie du mot de passe, vérifiées aussi par le serveur.
 - Cookie `piscine_session` : `HttpOnly`, `SameSite=Lax`, `Secure` en HTTPS seulement (pour que le développement local en HTTP marche), et limité au dossier de l'application.
 - L'identifiant de session change à la connexion.
-- Un compte supprimé ou désactivé perd sa session à son prochain appel de `moi.php`, `progression.php` ou `nouveau-code.php`. **Tout script réservé aux connectés doit faire la même vérification**, avec `compteConnecte($pdo)` de `api/session.php`.
+- Un compte supprimé ou désactivé perd sa session à son prochain appel de `moi.php`, `progression.php`, `classe.php`, `nouveau-code.php` ou `ptp.php`. **Tout script réservé aux connectés doit faire la même vérification**, avec `compteConnecte($pdo)` de `api/session.php`.
 
 Limites sur le serveur partagé de l'IUT :
 
 - si son nettoyage des sessions est réglé plus court, des sessions peuvent disparaître **avant** les 24 h ;
 - limiter le cookie à notre dossier réduit l'exposition, mais **ne protège pas complètement** des autres sites du même domaine.
+
+## Supprimer des données
+
+La page Confidentialité promet deux choses : la suppression **sur demande**, et la suppression de **toutes les données à la fin du prototype, au plus tard le 31/08/2027**. Il n'y a pas encore de panneau admin (#173) : tout se fait dans phpMyAdmin (choisir la base, onglet **SQL**, **vider la zone de texte**). Une suppression est **définitive**.
+
+⚠️ **Supprimer seulement la ligne dans `users` ne suffit pas** : les échanges restent, avec la copie du code de l'élève, et les essais refusés gardent son e-mail et son adresse IP.
+
+### Un élève qui le demande
+
+**Vérifier d'abord que la demande vient bien de lui.** Remplacer `eleve@exemple.fr` **partout**.
+
+1. Regarder de quel compte il s'agit. S'il n'y a aucune ligne, l'e-mail est faux :
+
+```sql
+SELECT id, prenom, nom, classe FROM users WHERE email = 'eleve@exemple.fr';
+```
+
+2. Exécuter les quatre suppressions **ensemble**, dans cet ordre (le compte en dernier) :
+
+```sql
+DELETE FROM ptp_echanges WHERE eleve_id = (SELECT id FROM users WHERE email = 'eleve@exemple.fr');
+DELETE FROM tentatives_connexion WHERE email = 'eleve@exemple.fr';
+DELETE FROM tentatives_recuperation WHERE email = 'eleve@exemple.fr';
+DELETE FROM users WHERE email = 'eleve@exemple.fr';
+```
+
+La suppression du compte emporte sa progression, son état PTP, ses exos validés et son entraînement. Les échanges où il était **correcteur** restent, sans son identifiant : ils appartiennent à l'historique de l'autre élève. Le détail de ces tirages peut encore contenir son ancien numéro de compte, qui ne mène plus à personne.
+
+### Toutes les données, à la fin du prototype
+
+1. **Fermer le site** : retirer le dossier `api/` du serveur avec FileZilla, pour que plus personne ne puisse s'inscrire ou envoyer de données.
+2. Vider la base, comptes des profs compris :
+
+```sql
+DELETE FROM ptp_echanges;
+DELETE FROM tentatives_connexion;
+DELETE FROM tentatives_recuperation;
+DELETE FROM users;
+```
+
+3. Vérifier que les neuf tables sont vides (chaque ligne doit afficher `0`) :
+
+```sql
+SELECT 'users' AS nom_table, COUNT(*) AS lignes FROM users
+UNION ALL SELECT 'progression', COUNT(*) FROM progression
+UNION ALL SELECT 'tentatives_connexion', COUNT(*) FROM tentatives_connexion
+UNION ALL SELECT 'tentatives_recuperation', COUNT(*) FROM tentatives_recuperation
+UNION ALL SELECT 'ptp_eleves', COUNT(*) FROM ptp_eleves
+UNION ALL SELECT 'ptp_validations', COUNT(*) FROM ptp_validations
+UNION ALL SELECT 'ptp_echanges', COUNT(*) FROM ptp_echanges
+UNION ALL SELECT 'ptp_tirages', COUNT(*) FROM ptp_tirages
+UNION ALL SELECT 'ptp_entrainement', COUNT(*) FROM ptp_entrainement;
+```
+
+4. Supprimer aussi les **copies faites ailleurs** : exports de phpMyAdmin, listes d'élèves ou captures d'écran sur un ordinateur.
+5. Demander à l'IUT s'il existe des **sauvegardes** de la base, et combien de temps elles sont gardées : Piscine ne les gère pas.
+
+Une nouvelle table contenant des données d'élèves doit être ajoutée à ces deux procédures.
 
 ## Sécurité, dès le départ
 
