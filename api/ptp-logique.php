@@ -5,8 +5,8 @@ declare(strict_types=1);
 // Aucune base, aucune requête : tout prend l'état $s (un tableau), l'heure $now (en millisecondes)
 // et un générateur aléatoire $rng (un nombre de 0 inclus à 1 exclu), pour être testable.
 // Les deux versions sont comparées par prototypes/ptp/ptp-php.test.mjs : modifier les deux.
-// Ajouts de cette version : l'exo et la copie du code de l'échange, l'exo à refaire après un avis
-// qui n'est pas positif, et le détail des tirages (à la place du journal).
+// Ajouts de cette version : l'exo et la copie du code de l'échange, et le détail des tirages (à la
+// place du journal).
 
 // Probabilité de déclenchement selon les exos validés depuis le dernier échange (README §6).
 const PTP_PROBAS = [0, 0, 0, 0.10, 0.20, 0.35, 0.60, 1.0];
@@ -35,7 +35,7 @@ const PTP_CONFIG = [
 ];
 
 const PTP_ETATS_ACTIFS = ['recherche', 'verification', 'confirme', 'en_cours', 'appel_prof'];
-const PTP_VERDICTS = ['bon', 'erreur', 'doute'];
+const PTP_VERDICTS = ['bon', 'erreur'];    // « C'est bon » ou « Pas bon »
 
 function ptpNouvelEtat(): array
 {
@@ -103,7 +103,7 @@ function ptpRejoindre(array &$s, array $infos, int $now): void
         'dernierSignal' => $now, 'presenceDepuis' => $now, 'etat' => 'libre', 'echangeId' => null,
         'exoIdx' => 0, 'valides' => 0, 'depuisPtp' => 0, 'declenche' => false,
         'exoEnAttente' => false, 'corrections' => 0, 'derniereCorrection' => null, 'message' => '',
-        'exoPtp' => null, 'aRefaire' => null,
+        'exoPtp' => null,
     ];
 }
 
@@ -340,7 +340,7 @@ function ptpValiderExo(
     bool $eligible = true, ?string $exo = null, ?string $copie = null
 ): array {
     $e = $s['eleves'][$id] ?? null;
-    if ($e === null || $e['etat'] !== 'libre' || $e['exoEnAttente'] || $e['aRefaire'] !== null) {
+    if ($e === null || $e['etat'] !== 'libre' || $e['exoEnAttente']) {
         return ['ok' => false, 'raison' => 'Tu ne peux pas valider maintenant.'];
     }
     $s['eleves'][$id]['valides']++;
@@ -458,23 +458,10 @@ function ptpDonnerAvis(array &$s, $id, string $verdict, string $commentaire, int
     $s['eleves'][$eleve]['exoPtp'] = null;
     if ($verdict === 'bon') {
         $s['eleves'][$eleve]['exoIdx']++;
-        $s['eleves'][$eleve]['message'] = 'Avis positif : exo suivant débloqué.';
+        $s['eleves'][$eleve]['message'] = 'Exo validé : tu peux passer à la suite.';
     } else {
-        $s['eleves'][$eleve]['aRefaire'] = $ech['exo'] ?? null;
-        $s['eleves'][$eleve]['message'] = "Refais l'exo avec les conseils reçus.";
+        $s['eleves'][$eleve]['message'] = 'Exo non validé. Tu peux passer à la suite.';
     }
-    return ['ok' => true];
-}
-
-// Les tests de l'exo à refaire passent de nouveau : la suite est débloquée, sans nouvel échange.
-function ptpExoRefait(array &$s, $id, string $exo): array
-{
-    if (($s['eleves'][$id]['aRefaire'] ?? null) !== $exo) {
-        return ['ok' => false];
-    }
-    $s['eleves'][$id]['aRefaire'] = null;
-    $s['eleves'][$id]['exoIdx']++;
-    $s['eleves'][$id]['message'] = '';
     return ['ok' => true];
 }
 

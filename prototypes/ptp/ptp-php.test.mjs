@@ -13,9 +13,9 @@ const OUTIL = fileURLToPath(new URL("./rejouer-ptp.php", import.meta.url));
 const SANS_PHP = spawnSync("php", ["-v"]).status !== 0 && "PHP n'est pas installé";
 const T0 = 1_000_000;
 
-function enPhp(etat, tirages, actions, options = {}) {
+function enPhp(etat, tirages, actions) {
   const r = spawnSync("php", [OUTIL], {
-    input: JSON.stringify({ etat, tirages, actions, ...options }),
+    input: JSON.stringify({ etat, tirages, actions }),
     encoding: "utf8",
     maxBuffer: 20 * 1024 * 1024,
   });
@@ -27,7 +27,7 @@ function enPhp(etat, tirages, actions, options = {}) {
 function commun(s) {
   const { journal, tirages, config, echanges, eleves, ...reste } = JSON.parse(JSON.stringify(s));
   for (const e of Object.values(echanges)) { delete e.exo; delete e.copie; }
-  for (const e of Object.values(eleves)) { delete e.exoPtp; delete e.aRefaire; }
+  for (const e of Object.values(eleves)) delete e.exoPtp;
   return { ...reste, echanges, eleves };
 }
 
@@ -36,7 +36,7 @@ function monter(c) {
   Object.assign(s.config, c.config || {});
   const ids = typeof c.eleves === "number" ? Array.from({ length: c.eleves }, (_, i) => "P" + i) : c.eleves;
   for (const id of ids) P.rejoindre(s, { id, prenom: id, annee: 1, classe: "MMI1-A" }, T0);
-  for (const id of ids) Object.assign(s.eleves[id], { exoPtp: null, aRefaire: null });
+  for (const id of ids) s.eleves[id].exoPtp = null;
   for (const id of c.absentsDepuis || []) s.eleves[id].dernierSignal = T0 - 10 * 60000;
   for (const [id, etat] of Object.entries(c.etatInitial || {})) {
     const { echangeActif, ...champs } = etat;
@@ -100,7 +100,7 @@ function seance(graine) {
   const ids = Array.from({ length: nombre }, (_, i) => "P" + i);
   for (const id of ids) {
     P.rejoindre(s, { id, prenom: id, annee: 1 + Math.floor(alea() * 3) }, T0);
-    Object.assign(s.eleves[id], { exoPtp: null, aRefaire: null });
+    s.eleves[id].exoPtp = null;
   }
   const depart = JSON.parse(JSON.stringify(s));
   delete depart.journal;
@@ -127,7 +127,7 @@ function seance(graine) {
         faire(["code", id, code], () => P.saisirCode(s, id, code, now));
       }
     } else if (ech?.etat === "en_cours" && ech.correcteur === id) {
-      const verdict = choisir(["bon", "bon", "erreur", "doute"]);
+      const verdict = choisir(["bon", "bon", "erreur"]);
       faire(["avis", id, verdict, "ok", now], () => P.donnerAvis(s, id, verdict, "ok", now));
     } else if (ech?.etat === "appel_prof") faire(["clore", ech.id], () => P.cloreParProf(s, ech.id, now));
     else if (e.etat === "en_recherche" && alea() < 0.05) faire(["annuler", id], () => P.annuler(s, id, now));
@@ -145,7 +145,7 @@ test("séances au hasard : PHP et JavaScript donnent les mêmes états", { skip:
   const vus = new Set();
   for (let graine = 1; graine <= 60; graine++) {
     const js = seance(graine);
-    const php = enPhp(js.depart, js.tirages, js.actions, { sansARefaire: true });
+    const php = enPhp(js.depart, js.tirages, js.actions);
     assert.ok(php.etat, "état PHP");
     for (const e of Object.values(js.s.echanges)) vus.add(e.etat);
     js.retours.forEach((r, i) => {
@@ -164,7 +164,7 @@ function echangeJusquAuCode(suite) {
   s.config.toujours = true;
   for (const id of ["A", "B"]) {
     P.rejoindre(s, { id, prenom: id, annee: 1 }, T0);
-    Object.assign(s.eleves[id], { exoPtp: null, aRefaire: null });
+    s.eleves[id].exoPtp = null;
   }
   delete s.journal;
   const debut = [["valider", "A", T0, true, "html/vanilla/05", "<p>copie</p>"], ["confirmer", "B", T0]];
@@ -179,19 +179,14 @@ test("PHP : l'échange garde l'exo et la copie, même après une annulation", { 
   assert.equal(second.copie, "<p>copie</p>");
 });
 
-test("PHP : un avis qui n'est pas positif bloque jusqu'à l'exo refait", { skip: SANS_PHP }, () => {
-  for (const verdict of ["erreur", "doute"]) {
-    const { etat, retours } = echangeJusquAuCode([
-      ["code", "A", " 500000 "],
-      ["avis", "B", verdict, "revois les balises", T0],
-      ["valider", "A", T0, true, "html/vanilla/06", ""],
-      ["refait", "A", "html/vanilla/06"],
-      ["refait", "A", "html/vanilla/05"],
-      ["valider", "A", T0, true, "html/vanilla/06", ""],
-    ]);
-    assert.deepEqual(retours.slice(2).map((r) => r.ok), [true, true, false, false, true, true], verdict);
-    assert.equal(etat.eleves.A.valides, 2, "l'exo refait ne compte pas une deuxième fois");
-  }
+test("PHP : après « Pas bon », rien ne reste bloqué", { skip: SANS_PHP }, () => {
+  const { etat, retours } = echangeJusquAuCode([
+    ["code", "A", " 500000 "],
+    ["avis", "B", "erreur", "", T0],
+    ["valider", "A", T0, true, "html/vanilla/06", ""],
+  ]);
+  assert.deepEqual(retours.slice(2).map((r) => r.ok), [true, true, true]);
+  assert.equal(etat.eleves.A.valides, 2);
 });
 
 test("PHP : mauvais rôle, mauvais code et avis inconnu sont refusés", { skip: SANS_PHP }, () => {

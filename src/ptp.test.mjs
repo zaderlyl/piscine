@@ -1,14 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { lirePtp } from "./exo.js";
-import { creerPtp, decrireEcran, DELAI_ECHANGE, DELAI_REPOS, DELAI_PANNE } from "./ptp.js";
+import { creerPtp, decrireEcran, exoImpose, DELAI_ECHANGE, DELAI_REPOS, DELAI_PANNE } from "./ptp.js";
 
 const EXO = "html/vanilla/05";
-const LIBRE = { etat: "libre", bloque: null, a_refaire: null, message: "" };
+const LIBRE = { etat: "libre", bloque: null, message: "" };
 
 const reponse = (moi = {}, echange = null, autres = {}) => ({
   statut: 200,
-  donnees: { ok: true, raison: null, actif: true, maintenant: 5000, moi: { ...LIBRE, ...moi }, echange, dernier_avis: null, ...autres },
+  donnees: { ok: true, raison: null, actif: true, maintenant: 5000, moi: { ...LIBRE, ...moi }, echange, valides: [], non_valides: [], ...autres },
 });
 
 // Un faux serveur : « repondre » choisit la réponse à chaque appel
@@ -41,54 +41,57 @@ test("decrireEcran : un écran par état, bloquant pendant un échange", () => {
     ["eleve", "recherche", "recherche"],
     ["eleve", "verification", "recherche"],
     ["eleve", "confirme", "eleve-code"],
-    ["eleve", "en_cours", "eleve-explique"],
     ["eleve", "appel_prof", "appel-prof"],
     ["correcteur", "verification", "correcteur-appel"],
     ["correcteur", "confirme", "correcteur-code"],
-    ["correcteur", "en_cours", "correcteur-avis"],
+    ["correcteur", "en_cours", "correcteur-attente"],
     ["correcteur", "appel_prof", "appel-prof"],
   ];
   for (const [role, etat, type] of cas) {
     assert.deepEqual(decrireEcran(reponse({}, { role, etat }).donnees), { type, bloquant: true }, `${role} ${etat}`);
   }
   assert.deepEqual(decrireEcran(reponse({ bloque: EXO }).donnees), { type: "relance", bloquant: false });
-  assert.deepEqual(decrireEcran(reponse({ a_refaire: EXO }).donnees), { type: "a-refaire", bloquant: false });
+  // une fois le code saisi, l'élève corrigé retrouve son éditeur
+  assert.deepEqual(decrireEcran(reponse({}, { role: "eleve", etat: "en_cours" }).donnees), { type: "eleve-correction", bloquant: false });
   assert.equal(decrireEcran(reponse().donnees), null);
   assert.equal(decrireEcran(null), null);
 });
 
-test("une nouvelle réussite est envoyée une seule fois, avec la copie", async () => {
+test("pendant la correction, l'élève corrigé est ramené sur l'exo de l'échange", () => {
+  const vue = (role, etat) => reponse({}, { role, etat, exo: EXO }).donnees;
+  assert.equal(exoImpose(vue("eleve", "en_cours"), "html/vanilla/01"), EXO);
+  assert.equal(exoImpose(vue("eleve", "en_cours"), EXO), null);
+  assert.equal(exoImpose(vue("eleve", "confirme"), "html/vanilla/01"), null);
+  assert.equal(exoImpose(vue("correcteur", "en_cours"), "html/vanilla/01"), null);
+  assert.equal(exoImpose(null, EXO), null);
+});
+
+test("une validation est envoyée une seule fois, avec la copie", async () => {
   const { ptp, envois } = monter();
   await ptp.demarrer();
-  await ptp.reussite({ copie: { "index.html": "a" }, nouvelle: true });
-  await ptp.reussite({ copie: { "index.html": "ab" }, nouvelle: false });
+  assert.ok(!actions(envois).includes("valider"));
+  await ptp.valider({ "index.html": "a" });
   await ptp.signaler();
   const validations = envois.filter((e) => e.action === "valider");
   assert.deepEqual(validations, [{ action: "valider", exo: EXO, copie: { "index.html": "a" } }]);
+  assert.equal(ptp.enAttente(), false);
 });
 
-test("un exo déjà réussi n'est pas envoyé", async () => {
-  const { ptp, envois } = monter();
-  await ptp.demarrer();
-  await ptp.reussite({ copie: {}, nouvelle: false });
-  await ptp.signaler();
-  assert.deepEqual(actions(envois), ["signal", "signal"]);
-});
-
-test("un correcteur réservé : sa réussite part quand il est de nouveau libre", async () => {
+test("un correcteur réservé : sa validation part quand il est de nouveau libre", async () => {
   let occupe = true;
   const { ptp, envois } = monter(() =>
     occupe ? reponse({ etat: "reserve" }, { role: "correcteur", etat: "verification" }) : reponse());
-  await ptp.reussite({ copie: {}, nouvelle: true });
+  await ptp.valider({});
   await ptp.signaler();
   assert.ok(!actions(envois).includes("valider"));
+  assert.equal(ptp.enAttente(), true);
   occupe = false;
   await ptp.signaler();
   await ptp.signaler();
   assert.equal(actions(envois).filter((a) => a === "valider").length, 1);
 });
 
-test("une réussite refusée ou perdue est renvoyée, une réussite mal formée est abandonnée", async () => {
+test("une validation refusée ou perdue est renvoyée, une validation mal formée est abandonnée", async () => {
   for (const [premiere, attendu] of [
     [null, 2],
     [{ statut: 500, donnees: { erreur: "panne" } }, 2],
@@ -97,7 +100,7 @@ test("une réussite refusée ou perdue est renvoyée, une réussite mal formée 
   ]) {
     let essais = 0;
     const { ptp, envois } = monter((corps) => (corps.action === "valider" && ++essais === 1 ? premiere : reponse()));
-    await ptp.reussite({ copie: {}, nouvelle: true });
+    await ptp.valider({});
     await ptp.signaler();
     await ptp.signaler();
     assert.equal(actions(envois).filter((a) => a === "valider").length, attendu);
@@ -109,7 +112,7 @@ test("l'exo suivant est bloqué pendant l'envoi puis pendant l'échange", async 
     corps.action === "valider" ? reponse({ etat: "en_recherche", bloque: EXO }, { role: "eleve", etat: "recherche" }) : reponse());
   await ptp.demarrer();
   assert.equal(ptp.bloqueSuivant(), false);
-  const envoi = ptp.reussite({ copie: {}, nouvelle: true });
+  const envoi = ptp.valider({});
   assert.equal(ptp.bloqueSuivant(), true);
   await envoi;
   assert.equal(ptp.bloqueSuivant(), true);
@@ -118,8 +121,9 @@ test("l'exo suivant est bloqué pendant l'envoi puis pendant l'échange", async 
 test("sans serveur : rien ne bloque et rien ne s'affiche", async () => {
   const { ptp, delais } = monter(() => null);
   await ptp.demarrer();
-  await ptp.reussite({ copie: {}, nouvelle: true });
+  await ptp.valider({});
   assert.equal(ptp.bloqueSuivant(), false);
+  assert.equal(ptp.etat().vue, null); // la page valide alors l'exo elle-même
   assert.equal(decrireEcran(ptp.etat().vue), null);
   assert.equal(delais.at(-1), DELAI_REPOS);
 });
@@ -160,23 +164,6 @@ test("la raison d'un refus reste affichée jusqu'à l'action suivante", async ()
   assert.equal(ptp.etat().raison, "Code faux.");
   await ptp.agir("relancer");
   assert.equal(ptp.etat().raison, null);
-});
-
-test("refaire : seulement sur l'exo concerné et après des tests réussis", async () => {
-  const { ptp, envois } = monter(() => reponse({ a_refaire: EXO }));
-  await ptp.demarrer();
-  assert.equal(ptp.peutRefaire(), false);
-  await ptp.refaire();
-  await ptp.reussite({ copie: { "index.html": "corrigé" }, nouvelle: false });
-  assert.equal(ptp.peutRefaire(), true);
-  assert.ok(!actions(envois).includes("valider"));
-  await ptp.refaire();
-  assert.deepEqual(envois.at(-1), { action: "valider", exo: EXO, copie: { "index.html": "corrigé" } });
-
-  const ailleurs = monter(() => reponse({ a_refaire: "html/vanilla/01" }));
-  await ailleurs.ptp.demarrer();
-  await ailleurs.ptp.reussite({ copie: {}, nouvelle: false });
-  assert.equal(ailleurs.ptp.peutRefaire(), false);
 });
 
 test("le temps restant suit l'horloge du serveur", async () => {

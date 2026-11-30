@@ -20,7 +20,7 @@ import {
   exoSuivant,
   exoParDefaut,
 } from "./progression.js";
-import { creerPtp } from "./ptp.js";
+import { creerPtp, exoImpose } from "./ptp.js";
 import { creerPtpUi } from "./ptp-ui.js";
 
 const apercu = document.getElementById("apercu");
@@ -84,15 +84,32 @@ const ptp = compte === null ? null : creerPtp({
   exo: EXO,
   envoyer: (corps) => appelerPtp({ utilisateur: Number(compte), ...corps }),
   onValidation: () => ptpUi?.oublierMessageLu(),
-  onChangement: () => {
-    ptpUi?.afficher();
-    afficherSuivant();
-  },
+  onChangement: () => suivrePtp(),
 });
+
+// Le serveur dit ce qui est validé : rien n'est coché pendant un échange
+function suivrePtp() {
+  const { vue } = ptp.etat();
+  const autreExo = exoImpose(vue, EXO);
+  if (autreExo) {
+    location.search = new URLSearchParams({ exo: autreExo }).toString();
+    return;
+  }
+  for (const nom of vue?.valides ?? []) {
+    if (!estReussi(nom)) marquerReussi(nom);
+  }
+  ptpUi?.afficher();
+  menuNavigation.mettreAJour();
+  afficherSuivant();
+  afficherValider();
+}
+
+const nonValide = () => ptp?.etat().vue?.non_valides.includes(EXO) ?? false;
 
 function afficherSuivant() {
   const bloquePtp = ptp?.bloqueSuivant() ?? false;
-  boutonSuivant.classList.toggle("cache", !(suivant && estReussi(EXO) && !bloquePtp));
+  // Après « Pas bon », l'élève peut aussi passer à la suite
+  boutonSuivant.classList.toggle("cache", !(suivant && (estReussi(EXO) || nonValide()) && !bloquePtp));
 }
 
 // Exo avec PTP : c'est l'élève qui valide, avec ce bouton ; les tests ne décident plus.
@@ -104,13 +121,25 @@ onglets.append(boutonValider);
 let avecBouton = false; // connu une fois l'exo chargé
 
 function afficherValider() {
-  const fait = estReussi(EXO);
   boutonValider.classList.toggle("cache", !avecBouton);
-  boutonValider.disabled = fait;
-  boutonValider.textContent = fait ? "Exo validé ✓" : "Valider mon exo";
+  const attente = ptp && (ptp.enAttente() || ptp.etat().vue?.moi.bloque === EXO);
+  const texte = estReussi(EXO) ? "Exo validé ✓"
+    : nonValide() ? "Exo non validé"
+    : attente ? "Échange en attente…"
+    : "Valider mon exo";
+  boutonValider.textContent = texte;
+  boutonValider.disabled = texte !== "Valider mon exo";
 }
 
-boutonValider.addEventListener("click", () => validerExo(panneau?.lireCopie?.() ?? {}));
+boutonValider.addEventListener("click", async () => {
+  const copie = panneau?.lireCopie?.() ?? {};
+  if (!ptp) return validerExo(copie);
+  const envoi = ptp.valider(copie);
+  afficherValider();
+  await envoi;
+  // Pas de PTP ici (serveur absent, compte prof) : l'exo est validé tout de suite
+  if (!ptp.etat().vue) validerExo(copie);
+});
 
 // Des réussites sont arrivées du serveur (compte-exos.js)
 window.addEventListener("piscine:progression-recue", () => {
@@ -129,23 +158,21 @@ const exo = await chargerExo(FICHIER_EXO);
 avecBouton = exo.ptp !== "non" && exo.type !== "cours";
 afficherValider();
 
-// validation + exo suivant + tirage PTP
-// copie : le travail de l'élève ({ fichier: contenu }), montré au correcteur en cas d'échange
-function validerExo(copie) {
-  // Une réussite reçue du serveur depuis l'ouverture de la page n'est pas une nouvelle réussite
-  const dejaReussi = estReussi(EXO);
+// Coche l'exo sur cette page
+function validerExo() {
   marquerReussi(EXO);
-  ptp?.reussite({ copie, nouvelle: !dejaReussi });
   afficherSuivant();
   menuNavigation.mettreAJour();
   afficherValider();
 }
 
-// Appelé par les panneaux quand les tests passent
+// Appelé par les panneaux quand les tests passent : ils ne décident que pour les exos « ptp: non »
 function testsReussis(copie) {
-  if (!avecBouton) validerExo(copie);
-  // Avec le bouton, la réussite des tests ne sert plus qu'à « C'est refait » (src/ptp.js)
-  else ptp?.reussite({ copie, nouvelle: false });
+  if (avecBouton) return;
+  // Une réussite reçue du serveur depuis l'ouverture de la page n'est pas une nouvelle réussite
+  const nouvelle = !estReussi(EXO);
+  validerExo();
+  if (nouvelle) ptp?.valider(copie);
 }
 
 // Barres pour agrandir ou réduire les colonnes

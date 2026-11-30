@@ -438,10 +438,6 @@ font-family: sans-serif;
   padding: 20px;
 }
 
-#ptp-modal.bloquant.large .ptp-boite {
-  width: min(900px, 100%);
-}
-
 #ptp-modal.cache {
   display: none !important;
 }
@@ -466,14 +462,6 @@ font-family: sans-serif;
   color: #c62828;
 }
 
-.ptp-boite blockquote {
-  margin: 0 0 10px;
-  padding: 6px 10px;
-  border-left: 3px solid #1d76db;
-  background: #f0f4f8;
-  white-space: pre-wrap;
-}
-
 .ptp-boite .ptp-code {
   font-size: 1.8rem;
   font-weight: bold;
@@ -487,49 +475,16 @@ font-family: sans-serif;
   font-family: monospace;
 }
 
-.ptp-dossier {
-  display: grid;
-  gap: 10px;
-}
-
-.ptp-enonce,
-.ptp-copie pre {
-  max-height: 220px;
-  overflow: auto;
-  padding: 8px 12px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  margin: 0;
-}
-
-.ptp-copie h4 {
-  margin: 8px 0 4px;
-}
-
-.ptp-formulaire fieldset {
-  border: 0;
-  padding: 0;
-  margin: 12px 0 8px;
-}
-
-.ptp-formulaire label {
-  display: block;
-  margin: 4px 0;
-}
-
-.ptp-formulaire textarea {
-  display: block;
-  width: 100%;
-  box-sizing: border-box;
-  margin-bottom: 8px;
-}
-
 .ptp-boite button {
   padding: 6px 12px;
   border: 1px solid #bbb;
   background: #fafafa;
   border-radius: 4px;
   cursor: pointer;
+}
+
+.ptp-boite button + button {
+  margin-left: 8px;
 }
 
 .ptp-boite button.principal {

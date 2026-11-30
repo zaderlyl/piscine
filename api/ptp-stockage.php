@@ -51,7 +51,6 @@ function ptpCharger(PDO $pdo, int $moi, int $now, bool $toujours): array
             'declenche' => (bool) $ligne['declenche'],
             'exoEnAttente' => $ligne['exo_en_attente'] !== null,
             'exoPtp' => $ligne['exo_en_attente'],
-            'aRefaire' => $ligne['a_refaire'],
             'message' => $ligne['message'],
         ]);
     }
@@ -193,7 +192,7 @@ function ptpEnregistrer(PDO $pdo, array $avant, array $s, int $now): void
 
     $eleve = $pdo->prepare(
         'UPDATE ptp_eleves SET etat = ?, echange_id = ?, dernier_signal = ?, presence_depuis = ?,
-             depuis_ptp = ?, declenche = ?, exo_en_attente = ?, a_refaire = ?, message = ?
+             depuis_ptp = ?, declenche = ?, exo_en_attente = ?, message = ?
          WHERE user_id = ?'
     );
     foreach ($s['eleves'] as $id => $e) {
@@ -204,7 +203,7 @@ function ptpEnregistrer(PDO $pdo, array $avant, array $s, int $now): void
         $eleve->execute([
             $e['etat'], $echId === null ? null : (int) substr($echId, 1), $e['dernierSignal'],
             $e['presenceDepuis'], $e['depuisPtp'], (int) $e['declenche'],
-            $e['exoEnAttente'] ? $e['exoPtp'] : null, $e['aRefaire'], $e['message'], $id,
+            $e['exoEnAttente'] ? $e['exoPtp'] : null, $e['message'], $id,
         ]);
     }
 }

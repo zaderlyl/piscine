@@ -9,9 +9,9 @@ declare(strict_types=1);
 //     valider   { exo, copie }            les tests de l'exo passent (copie : { fichier: contenu })
 //     confirmer                           le correcteur tiré répond
 //     code      { code }                  l'élève corrigé saisit le code du correcteur
-//     avis      { verdict, commentaire }  verdict : bon, erreur ou doute
+//     avis      { verdict }               l'élève corrigé : bon ou erreur (« Pas bon »), après le code
 //     annuler | relancer                  l'élève annule ou relance sa recherche
-// Réponses : 200 { ok, raison, utilisateur, actif, maintenant, moi, echange, dernier_avis }
+// Réponses : 200 { ok, raison, utilisateur, actif, maintenant, moi, echange, valides, non_valides }
 //            (heures en millisecondes, données par le serveur ; ok faux : action refusée),
 //            400 demande mal formée, 401 personne n'est connecté, 405 mauvaise méthode,
 //            409 la page est à un autre compte, 500 erreur du serveur.
@@ -23,7 +23,6 @@ require_once __DIR__ . '/ptp-stockage.php';
 
 const PTP_FORMAT_EXO = '#^[a-z0-9_-]+(/[a-z0-9_-]+)+$#iD';
 const PTP_COPIE_MAX = 200000;        // octets
-const PTP_COMMENTAIRE_MAX = 4000;    // octets
 const PTP_ACTIONS = ['signal', 'valider', 'confirmer', 'code', 'avis', 'annuler', 'relancer'];
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
@@ -50,11 +49,9 @@ function ptpVue(PDO $pdo, array $s, int $moi): array
         'moi' => [
             'etat' => $e['etat'],
             'bloque' => $e['exoEnAttente'] ? $e['exoPtp'] : null,    // l'exo qui attend son échange
-            'a_refaire' => $e['aRefaire'],
             'message' => $e['message'],
         ],
         'echange' => null,
-        'dernier_avis' => null,
     ];
     $identite = $pdo->prepare('SELECT prenom, nom FROM users WHERE id = ?');
 
@@ -81,23 +78,24 @@ function ptpVue(PDO $pdo, array $s, int $moi): array
         if ($corrige && $ech['etat'] === 'confirme') {
             $detail['essais_restants'] = max(0, $s['config']['essaisCodeMax'] - $ech['essais']);
         }
-        if (!$corrige && $ech['etat'] === 'en_cours') {
-            $requete = $pdo->prepare('SELECT copie FROM ptp_echanges WHERE id = ?');
-            $requete->execute([(int) substr($echId, 1)]);
-            $detail['copie'] = (object) ptpEnListe($requete->fetchColumn() ?: null);
-        }
         $vue['echange'] = $detail;
     }
 
+    // Les exos comptés par le serveur : la page coche « valides » et ne coche jamais « non_valides »
     $requete = $pdo->prepare(
-        "SELECT p.exo, p.verdict, p.commentaire, p.termine_le, u.prenom, u.nom
-         FROM ptp_echanges p LEFT JOIN users u ON u.id = p.correcteur_id
-         WHERE p.eleve_id = ? AND p.etat = 'termine' ORDER BY p.termine_le DESC, p.id DESC LIMIT 1"
+        "SELECT v.exo, EXISTS (SELECT 1 FROM ptp_echanges p WHERE p.eleve_id = v.user_id AND p.exo = v.exo
+             AND p.etat = 'termine' AND p.verdict <> 'bon') AS rate
+         FROM ptp_validations v WHERE v.user_id = ? ORDER BY v.exo"
     );
     $requete->execute([$moi]);
-    if ($avis = $requete->fetch()) {
-        $avis['termine_le'] = (int) $avis['termine_le'];
-        $vue['dernier_avis'] = $avis;
+    $vue['valides'] = [];
+    $vue['non_valides'] = [];
+    foreach ($requete as $ligne) {
+        if ($ligne['rate']) {
+            $vue['non_valides'][] = $ligne['exo'];
+        } elseif (!$e['exoEnAttente'] || $ligne['exo'] !== $e['exoPtp']) {    // pas pendant l'échange
+            $vue['valides'][] = $ligne['exo'];
+        }
     }
     return $vue;
 }
@@ -147,9 +145,6 @@ try {
             repondreJson(400, ['erreur' => "La copie du code est trop grosse."]);
         }
     }
-    if ($action === 'avis' && strlen($texte('commentaire')) > PTP_COMMENTAIRE_MAX) {
-        repondreJson(400, ['erreur' => "Le commentaire est trop long."]);
-    }
     // « ptp_toujours » : mode test, un échange à chaque exo éligible (config.local.php).
     $toujours = (chargerConfig()['ptp_toujours'] ?? false) === true;
     $rng = fn (): float => random_int(0, 999999999) / 1000000000;
@@ -182,9 +177,7 @@ try {
         case 'valider':
             $deja = $pdo->prepare('SELECT 1 FROM ptp_validations WHERE user_id = ? AND exo = ?');
             $deja->execute([$moi, $exo]);
-            if ($s['eleves'][$moi]['aRefaire'] === $exo) {
-                $resultat = ptpExoRefait($s, $moi, $exo);
-            } elseif (!$deja->fetchColumn()) {    // un exo ne compte qu'une fois
+            if (!$deja->fetchColumn()) {    // un exo ne compte qu'une fois
                 $resultat = ptpValiderExo($s, $moi, $now, $rng, $eligible, $exo, $copie);
                 if ($resultat['ok']) {
                     $pdo->prepare('INSERT INTO ptp_validations (user_id, exo, valide_le) VALUES (?, ?, ?)')
@@ -199,7 +192,11 @@ try {
             $resultat = ptpSaisirCode($s, $moi, $texte('code'));
             break;
         case 'avis':
-            $resultat = ptpDonnerAvis($s, $moi, $texte('verdict'), trim($texte('commentaire')), $now);
+            // Le choix se fait sur l'écran de l'élève corrigé, une fois le code saisi par le correcteur
+            $ech = $s['echanges'][$s['eleves'][$moi]['echangeId'] ?? ''] ?? null;
+            $resultat = $ech !== null && $ech['eleve'] === $moi
+                ? ptpDonnerAvis($s, $ech['correcteur'], $texte('verdict'), '', $now)
+                : ['ok' => false];
             break;
         case 'annuler':
             $resultat = ptpAnnuler($s, $moi);

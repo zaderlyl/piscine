@@ -2,8 +2,7 @@
 declare(strict_types=1);
 
 // Outil des tests (ptp-php.test.mjs) : rejoue une suite d'actions avec api/ptp-logique.php.
-// Entrée (JSON sur l'entrée standard) : { etat, tirages: [nombres aléatoires], actions: [[nom, ...]],
-// sansARefaire } ; « sansARefaire » lève ce blocage propre à PHP, pour comparer avec JavaScript.
+// Entrée (JSON sur l'entrée standard) : { etat, tirages: [nombres aléatoires], actions: [[nom, ...]] }.
 // Sortie : { etat, retours }. En ligne de commande seulement.
 
 if (PHP_SAPI !== 'cli') {
@@ -35,16 +34,10 @@ foreach ($entree['actions'] as $action) {
         'confirmer' => ptpConfirmer($s, $action[0], $action[1], $rng),
         'code' => ptpSaisirCode($s, ...$action),
         'avis' => ptpDonnerAvis($s, ...$action),
-        'refait' => ptpExoRefait($s, ...$action),
         'clore' => ptpCloreParProf($s, ...$action),
         'plafond' => ptpPlafondEchanges($s, $action[0]),
         'malus' => ptpMalusPaire($s, ...$action),
     };
-    if ($entree['sansARefaire'] ?? false) {
-        foreach (array_keys($s['eleves']) as $id) {
-            $s['eleves'][$id]['aRefaire'] = null;
-        }
-    }
 }
 
 // Les listes vides restent des objets en JSON, comme en JavaScript.

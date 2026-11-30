@@ -328,7 +328,7 @@ export function donnerAvis(s, id, verdict, commentaire, now) {
   e.declenche = false;
   e.exoEnAttente = false;
   if (verdict === "bon") e.exoIdx++;
-  e.message = verdict === "bon" ? "Avis positif : exo suivant débloqué." : "Refais l'exo avec les conseils reçus.";
+  e.message = verdict === "bon" ? "Exo validé : tu peux passer à la suite." : "Exo non validé. Tu peux passer à la suite.";
   log(s, now, `${c.prenom} a corrigé ${e.prenom} (${verdict})`);
   return { ok: true };
 }

@@ -20,17 +20,23 @@ export function decrireEcran(vue) {
     if (echange.etat === "appel_prof") return bloquant("appel-prof");
     if (echange.role === "eleve") {
       if (echange.etat === "confirme") return bloquant("eleve-code");
-      if (echange.etat === "en_cours") return bloquant("eleve-explique");
+      // Le correcteur a saisi le code : l'élève retrouve son éditeur, ils corrigent ensemble
+      if (echange.etat === "en_cours") return panneau("eleve-correction");
       return bloquant("recherche");
     }
     if (echange.etat === "verification") return bloquant("correcteur-appel");
     if (echange.etat === "confirme") return bloquant("correcteur-code");
-    if (echange.etat === "en_cours") return bloquant("correcteur-avis");
+    if (echange.etat === "en_cours") return bloquant("correcteur-attente");
     return null;
   }
-  if (moi.a_refaire) return panneau("a-refaire");
   if (moi.bloque) return panneau("relance");
   return null;
+}
+
+// Pendant la correction, l'élève corrigé reste sur l'exo de l'échange : l'exo à rouvrir, ou null.
+export function exoImpose(vue, exoOuvert) {
+  const e = vue?.echange;
+  return e?.role === "eleve" && e.etat === "en_cours" && e.exo !== exoOuvert ? e.exo : null;
 }
 
 // exo : l'exo ouvert. envoyer(corps) : appelle l'API et renvoie { statut, donnees } ou null.
@@ -50,14 +56,13 @@ export function creerPtp({
   let raison = null;        // pourquoi la dernière action a été refusée
   let arrete = false;
   let minuteur = null;
-  let copie = null;         // la dernière copie dont les tests passent
-  let aEnvoyer = false;     // une réussite que le serveur n'a pas encore comptée
+  let copie = null;         // le travail de l'élève au moment de la validation
+  let aEnvoyer = false;     // une validation que le serveur n'a pas encore comptée
   let envoiEnCours = false;
   let file = Promise.resolve();
 
-  // La réussite part quand l'élève est libre : un correcteur réservé la fait compter plus tard.
-  const peutValider = () =>
-    aEnvoyer && vue !== null && vue.moi.etat === "libre" && !vue.moi.bloque && !vue.moi.a_refaire;
+  // La validation part quand l'élève est libre : un correcteur réservé la fait compter plus tard.
+  const peutValider = () => aEnvoyer && vue !== null && vue.moi.etat === "libre" && !vue.moi.bloque;
 
   async function requete(corps) {
     const reponse = await envoyer(corps);
@@ -114,27 +119,21 @@ export function creerPtp({
     signaler: () => agir("signal"),
     agir,
 
-    // Les tests de l'exo passent. nouvelle : l'exo n'était pas encore réussi.
-    reussite({ copie: contenu, nouvelle }) {
-      const premiere = copie === null;
+    // L'exo est terminé (bouton « Valider mon exo », ou tests réussis pour un exo « ptp: non »).
+    // Après l'appel, un état toujours inconnu (etat().vue nul) veut dire : pas de PTP ici.
+    valider(contenu) {
       copie = contenu ?? {};
-      if (nouvelle) aEnvoyer = true;
-      else if (premiere) onChangement(); // le bouton « C'est refait » devient utilisable
-      if (!nouvelle || !aEnvoyer) return file;
+      aEnvoyer = true;
       envoiEnCours = true;
       return agir("signal").finally(() => { envoiEnCours = false; });
     },
 
-    // Après un avis qui n'est pas positif : l'élève annonce qu'il a refait l'exo.
-    peutRefaire: () => copie !== null && vue?.moi.a_refaire === exo,
-    refaire() {
-      return this.peutRefaire() ? agir("valider", { exo, copie }) : file;
-    },
+    enAttente: () => aEnvoyer,
 
     // Pas d'exo suivant pendant un échange, ni tant qu'une réussite part vers le serveur
     bloqueSuivant() {
       if (envoiEnCours && !horsLigne) return true;
-      return Boolean(vue && (vue.moi.bloque || vue.moi.a_refaire || vue.moi.etat !== "libre"));
+      return Boolean(vue && (vue.moi.bloque || vue.moi.etat !== "libre"));
     },
 
     // Secondes avant l'échéance, d'après l'horloge du serveur (celle du poste peut être fausse)
