@@ -76,7 +76,7 @@ try {
     }
 
     $requete = $pdo->prepare(
-        'SELECT id, prenom, nom, role, actif, mot_de_passe_hash FROM users WHERE email = :email'
+        'SELECT id, prenom, nom, classe, role, actif, mot_de_passe_hash FROM users WHERE email = :email'
     );
     $requete->execute([':email' => $email]);
     $compte = $requete->fetch();
@@ -102,6 +102,7 @@ try {
         'id' => $id,
         'prenom' => $compte['prenom'],
         'nom' => $compte['nom'],
+        'classe' => $compte['classe'],
         'role' => $compte['role'],
     ]]);
 } catch (Throwable $e) {

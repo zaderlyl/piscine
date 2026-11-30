@@ -1,11 +1,14 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/classes.php';
+
 // Vérifie les champs envoyés à l'inscription.
 // Usage :
 //     $resultat = validerInscription($donnees, $codeAttendu);
 //     $resultat['erreurs']  : [champ => message], vide si tout est bon
-//     $resultat['compte']   : email, prenom et nom nettoyés (espaces retirés, email en minuscules)
+//     $resultat['compte']   : email, prenom, nom et classe ; textes nettoyés (espaces retirés,
+//                             email en minuscules)
 
 const LONGUEUR_MIN_MOT_DE_PASSE = 8;
 // bcrypt ignore ce qui dépasse 72 octets : on refuse plutôt que de tronquer en silence.
@@ -54,6 +57,11 @@ function validerInscription(array $donnees, string $codeAttendu): array
         $erreurs['nom'] = "Entre ton nom (100 caractères maximum).";
     }
 
+    $classe = $lire('classe') ?? '';
+    if (!classeValide($classe)) {
+        $erreurs['classe'] = MESSAGE_CLASSE;
+    }
+
     // Le mot de passe n'est pas nettoyé : les espaces en font partie
     $motDePasse = $lire('mot_de_passe') ?? '';
     $erreurMotDePasse = erreurMotDePasse($motDePasse);
@@ -69,6 +77,6 @@ function validerInscription(array $donnees, string $codeAttendu): array
 
     return [
         'erreurs' => $erreurs,
-        'compte' => ['email' => $email, 'prenom' => $prenom, 'nom' => $nom],
+        'compte' => ['email' => $email, 'prenom' => $prenom, 'nom' => $nom, 'classe' => $classe],
     ];
 }

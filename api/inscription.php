@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 // Inscription d'un élève.
-// Requête : POST avec un corps JSON { email, prenom, nom, mot_de_passe, code }
+// Requête : POST avec un corps JSON { email, prenom, nom, classe, mot_de_passe, code }
 // Réponses : 201 compte créé { ok, id, code_recuperation } (le code n'est donné qu'ici), 400 champs incorrects, 405 mauvaise méthode,
 //            409 e-mail déjà utilisé, 500 erreur du serveur.
 
@@ -33,13 +33,14 @@ try {
     $pdo = connecterBase();
     $codeRecuperation = genererCodeRecuperation();
     $requete = $pdo->prepare(
-        'INSERT INTO users (email, prenom, nom, mot_de_passe_hash, code_recuperation_hash)
-         VALUES (:email, :prenom, :nom, :hash, :hash_code)'
+        'INSERT INTO users (email, prenom, nom, classe, mot_de_passe_hash, code_recuperation_hash)
+         VALUES (:email, :prenom, :nom, :classe, :hash, :hash_code)'
     );
     $requete->execute([
         ':email' => $compte['email'],
         ':prenom' => $compte['prenom'],
         ':nom' => $compte['nom'],
+        ':classe' => $compte['classe'],
         ':hash' => password_hash($donnees['mot_de_passe'], PASSWORD_DEFAULT),
         ':hash_code' => hacherCodeRecuperation($codeRecuperation),
     ]);
