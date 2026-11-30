@@ -7,6 +7,7 @@ import {
   seDeconnecter,
   recupererCompte,
   demanderNouveauCode,
+  changerClasse,
   verifierConfirmation,
   pageRetour,
 } from "./compte-api.js";
@@ -168,5 +169,18 @@ test("pageRetour : seulement un identifiant d'exo", () => {
   assert.equal(pageRetour("html/vanilla/04"), "src/index.html?exo=html/vanilla/04");
   for (const piege of [null, "", "https://mechant.fr", "//mechant.fr", "javascript:alert(1)", "a/../b", "a/b?x=1", "html"]) {
     assert.equal(pageRetour(piege), "src/index.html", String(piege));
+  }
+});
+
+test("changerClasse : envoie le compte et la classe, signale la session perdue ou changée", async () => {
+  const modifie = { ...lea, classe: "MMI2-B1" };
+  const oui = fauxServeur([200, { ok: true, utilisateur: modifie }]);
+  assert.deepEqual(await changerClasse(1, "MMI2-B1", oui.fetcher), { ok: true, utilisateur: modifie });
+  assert.equal(oui.appels[0].url, adresseApi("classe.php"));
+  assert.deepEqual(JSON.parse(oui.appels[0].options.body), { utilisateur: 1, classe: "MMI2-B1" });
+
+  for (const [statut, deconnecte, autreCompte] of [[401, true, false], [409, false, true], [400, false, false]]) {
+    const r = await changerClasse(1, "x", fauxServeur([statut, { erreur: "Non." }]).fetcher);
+    assert.deepEqual([r.ok, r.erreur, r.deconnecte, r.autreCompte], [false, "Non.", deconnecte, autreCompte]);
   }
 });

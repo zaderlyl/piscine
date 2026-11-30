@@ -835,14 +835,16 @@ body.page-compte {
   font-size: 14px;
 }
 
-.page-compte input {
+.page-compte input,
+.page-compte select {
   padding: 8px;
   border: 1px solid #bbb;
   border-radius: 4px;
   font-size: 16px;
 }
 
-.page-compte input[aria-invalid="true"] {
+.page-compte input[aria-invalid="true"],
+.page-compte select[aria-invalid="true"] {
   border-color: #c62828;
 }
 

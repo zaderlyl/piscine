@@ -55,7 +55,7 @@ export async function seConnecter(email, motDePasse, fetcher) {
   return echec(reponse);
 }
 
-// Crée le compte puis connecte l'élève. champs : { email, prenom, nom, mot_de_passe, code }
+// Crée le compte puis connecte l'élève. champs : { email, prenom, nom, classe, mot_de_passe, code }
 // En cas d'échec, « compteCree » dit si le compte existe malgré tout (seule la connexion a échoué).
 // Quand le compte est créé, « codeRecuperation » est à montrer à l'élève : il n'est donné qu'ici.
 export async function creerCompte(champs, fetcher) {
@@ -92,6 +92,16 @@ export async function demanderNouveauCode(motDePasse, fetcher) {
   const codeRecuperation = reponse?.donnees.code_recuperation;
   if (reponse?.statut === 200 && codeRecuperation) return { ok: true, codeRecuperation };
   return { ...echec(reponse), deconnecte: reponse?.statut === 401 };
+}
+
+// Choisit ou change la classe du compte « utilisateur » : { ok: true, utilisateur } ou un échec, avec
+// « deconnecte » quand la session n'existe plus, « autreCompte » si elle est passée à un autre.
+export async function changerClasse(utilisateur, classe, fetcher) {
+  const reponse = await appelerApi("classe.php", { methode: "POST", corps: { utilisateur, classe } }, fetcher);
+  if (reponse?.statut === 200 && reponse.donnees.utilisateur) {
+    return { ok: true, utilisateur: reponse.donnees.utilisateur };
+  }
+  return { ...echec(reponse), deconnecte: reponse?.statut === 401, autreCompte: reponse?.statut === 409 };
 }
 
 export async function seDeconnecter(fetcher) {

@@ -6,6 +6,7 @@ import { quiEstConnecte, seDeconnecter } from "./compte-api.js";
 import { definirCompteCourant, estChangementDeCompte } from "./espace-compte.js";
 import { creerSynchro } from "./synchro.js";
 import { signalerPremiereSynchro } from "./premiere-synchro.js";
+import { doitChoisirClasse } from "./classes.js";
 
 const ACCUEIL = "../index.html";
 const zone = document.getElementById("zone-compte");
@@ -70,6 +71,8 @@ if (utilisateur) {
   // La page a été chargée avec les données d'un autre compte : on la recharge avec les bonnes
   if (definirCompteCourant(utilisateur.id)) {
     location.reload();
+  } else if (doitChoisirClasse(utilisateur)) {
+    location.replace(accueilAvecRetour()); // la classe se choisit sur l'accueil
   } else {
     afficherCompte(utilisateur);
     demarrerSynchro(utilisateur);
