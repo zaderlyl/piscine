@@ -405,7 +405,10 @@ font-family: sans-serif;
   position: fixed;
   bottom: 20px;
   right: 20px;
-  max-width: 420px;
+  width: min(420px, calc(100vw - 40px));
+  max-height: calc(100vh - 40px);
+  overflow: auto;
+  box-sizing: border-box;
   background: #fff;
   border: 2px solid #1d76db;
   border-radius: 8px;
@@ -413,6 +416,30 @@ font-family: sans-serif;
   padding: 16px;
   z-index: 1000;
   font-family: sans-serif;
+}
+
+/* Pendant un échange : toute la page est couverte */
+#ptp-modal.bloquant {
+  inset: 0;
+  width: auto;
+  max-height: none;
+  display: flex;
+  background: rgba(20, 30, 45, 0.85);
+  border: 0;
+  border-radius: 0;
+}
+
+#ptp-modal.bloquant .ptp-boite {
+  margin: auto;
+  width: min(480px, 100%);
+  box-sizing: border-box;
+  background: #fff;
+  border-radius: 8px;
+  padding: 20px;
+}
+
+#ptp-modal.bloquant.large .ptp-boite {
+  width: min(900px, 100%);
 }
 
 #ptp-modal.cache {
@@ -431,6 +458,22 @@ font-family: sans-serif;
   line-height: 1.4;
 }
 
+.ptp-boite p:empty {
+  display: none;
+}
+
+.ptp-boite .ptp-retour {
+  color: #c62828;
+}
+
+.ptp-boite blockquote {
+  margin: 0 0 10px;
+  padding: 6px 10px;
+  border-left: 3px solid #1d76db;
+  background: #f0f4f8;
+  white-space: pre-wrap;
+}
+
 .ptp-boite .ptp-code {
   font-size: 1.8rem;
   font-weight: bold;
@@ -442,6 +485,43 @@ font-family: sans-serif;
   margin: 8px 0;
   color: #0b4a8b;
   font-family: monospace;
+}
+
+.ptp-dossier {
+  display: grid;
+  gap: 10px;
+}
+
+.ptp-enonce,
+.ptp-copie pre {
+  max-height: 220px;
+  overflow: auto;
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  margin: 0;
+}
+
+.ptp-copie h4 {
+  margin: 8px 0 4px;
+}
+
+.ptp-formulaire fieldset {
+  border: 0;
+  padding: 0;
+  margin: 12px 0 8px;
+}
+
+.ptp-formulaire label {
+  display: block;
+  margin: 4px 0;
+}
+
+.ptp-formulaire textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 8px;
 }
 
 .ptp-boite button {
@@ -458,8 +538,14 @@ font-family: sans-serif;
   border-color: #1d76db;
 }
 
+.ptp-boite button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .ptp-boite input[type="text"] {
   padding: 6px;
+  margin-right: 8px;
   font-size: 1.1rem;
   width: 14ch;
   letter-spacing: 0.15em;

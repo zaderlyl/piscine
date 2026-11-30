@@ -1,4 +1,5 @@
-import { cleLocale } from "./espace-compte.js";
+import { cleLocale, lireCompteCourant } from "./espace-compte.js";
+import { appelerPtp } from "./compte-api.js";
 import { chargerExo } from "./exo.js";
 import { creerMenuNavigation } from "./navigation.js";
 import { demarrerChrono } from "./chrono.js";
@@ -19,12 +20,8 @@ import {
   exoSuivant,
   exoParDefaut,
 } from "./progression.js";
-import {
-  initialiserPtp,
-  notifierValidationExo,
-  ptpBloqueSuivant,
-  afficherPtpUI,
-} from "./ptp.js";
+import { creerPtp } from "./ptp.js";
+import { creerPtpUi } from "./ptp-ui.js";
 
 const apercu = document.getElementById("apercu");
 const onglets = document.getElementById("onglets");
@@ -80,8 +77,21 @@ const menuNavigation = creerMenuNavigation({
   estAuteur: new URLSearchParams(location.search).has("auteur"),
 });
 
+// Échanges PTP (src/ptp.js) : seulement avec un compte. Sans serveur, rien ne s'affiche.
+const compte = lireCompteCourant();
+let ptpUi = null;
+const ptp = compte === null ? null : creerPtp({
+  exo: EXO,
+  envoyer: (corps) => appelerPtp({ utilisateur: Number(compte), ...corps }),
+  onValidation: () => ptpUi?.oublierMessageLu(),
+  onChangement: () => {
+    ptpUi?.afficher();
+    afficherSuivant();
+  },
+});
+
 function afficherSuivant() {
-  const bloquePtp = ptpBloqueSuivant();
+  const bloquePtp = ptp?.bloqueSuivant() ?? false;
   boutonSuivant.classList.toggle("cache", !(suivant && estReussi(EXO) && !bloquePtp));
 }
 
@@ -100,20 +110,14 @@ boutonSuivant.addEventListener("click", () => {
 const exo = await chargerExo(FICHIER_EXO);
 
 // validation + exo suivant + tirage PTP
-// Les tests repassent à chaque frappe : on ne prévient le PTP qu'à la première réussite de l'exo,
-// sinon chaque frappe compterait comme un nouvel exo validé (et relancerait le tirage).
-let ptpPrevenu = estReussi(EXO);
-async function validerExo() {
+// copie : le travail de l'élève ({ fichier: contenu }), montré au correcteur en cas d'échange
+function validerExo(copie) {
   // Une réussite reçue du serveur depuis l'ouverture de la page n'est pas une nouvelle réussite
   const dejaReussi = estReussi(EXO);
   marquerReussi(EXO);
-  if (!ptpPrevenu && !dejaReussi) {
-    ptpPrevenu = true;
-    await notifierValidationExo(EXO, exo.ptp !== "non");
-  }
+  ptp?.reussite({ copie, nouvelle: !dejaReussi });
   afficherSuivant();
   menuNavigation.mettreAJour();
-  afficherPtpUI(document.body, () => afficherSuivant());
 }
 
 // Barres pour agrandir ou réduire les colonnes
@@ -194,9 +198,11 @@ if (exo.type === "cours") {
   });
 }
 
-// Initialisation PTP
-initialiserPtp(() => {
-  afficherSuivant();
-  afficherPtpUI(document.body, () => afficherSuivant());
-});
-afficherPtpUI(document.body, () => afficherSuivant());
+// Premier signal au serveur PTP, puis un autre dès que l'onglet redevient visible
+if (ptp) {
+  ptpUi = creerPtpUi(ptp);
+  ptp.demarrer();
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) ptp.signaler();
+  });
+}

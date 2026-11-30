@@ -47,7 +47,7 @@ export function monterPanneauSqlExo({
     conteneur: conteneurSql,
     exo,
     lireRequete: () => editeurSql.state.doc.toString(),
-    onSucces,
+    onSucces: () => onSucces({ "requete.sql": editeurSql.state.doc.toString() }),
     verification: exo.verification,
   });
 

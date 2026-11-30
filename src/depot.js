@@ -178,6 +178,7 @@ export function attacherDepot(racine, {
   let ecartsPrecedents = null;
   let avancement = 0;
   let dejaReussi = false;
+  let historique = []; // les commandes tapées : la copie montrée au correcteur PTP
 
   function verifierEtapes() {
     while (depot && avancement < etapes.length && condition(depot, etapes[avancement].condition)) avancement++;
@@ -250,7 +251,7 @@ export function attacherDepot(racine, {
 
     if (reussi && !dejaReussi) {
       dejaReussi = true;
-      onSucces();
+      onSucces({ "commandes.txt": historique.join("\n") });
     }
   }
 
@@ -261,6 +262,7 @@ export function attacherDepot(racine, {
     ecartsPrecedents = null;
     avancement = 0;
     dejaReussi = false;
+    historique = [];
     afficher({ marquer: false });
   }
 
@@ -275,6 +277,7 @@ export function attacherDepot(racine, {
       e.preventDefault();
       const ligne = commande ? commande.value.trim() : "";
       if (!ligne) return;
+      historique.push(ligne);
       if (!depot) {
         if (ligne === "git init") {
           depot = nouveauDepot();

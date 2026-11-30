@@ -49,7 +49,7 @@ function construireTable(schema, selects) {
   return table;
 }
 
-// section : texte de la section « ## Schéma » de l'exo. onSucces() est appelée quand tout est juste.
+// section : texte de la section « ## Schéma » de l'exo. onSucces(copie) est appelée quand tout est juste.
 // Dessine les tables avec des cases à choisir dans une liste, et un bouton « Vérifier ».
 export function monterPanneauSchema({ conteneur, section, onSucces }) {
   conteneur.innerHTML = "";
@@ -102,7 +102,9 @@ export function monterPanneauSchema({ conteneur, section, onSucces }) {
       li.className = "schema-reussi";
       li.textContent = "Réussi : tout est juste.";
       messages.append(li);
-      if (typeof onSucces === "function") onSucces();
+      if (typeof onSucces === "function") {
+        onSucces({ "cases.txt": valeurs.map((valeur, i) => `Case ${i + 1} : ${valeur}`).join("\n") });
+      }
     }
   }
 

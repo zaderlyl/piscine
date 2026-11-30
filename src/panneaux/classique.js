@@ -189,7 +189,7 @@ export function monterPanneauClassique({
       : "✅ Tous les tests passent";
     if (!echecs.length && e.data.resultats.length) {
       if (testsExo && exo.emmetDebloque) debloquerEmmet(exo.emmetDebloque);
-      onSucces();
+      onSucces(lireContenus());
     }
   });
 
@@ -213,7 +213,7 @@ export function monterPanneauClassique({
           ? echecs.map((r) => "❌ " + r.message).join("\n")
           : "✅ Tous les tests passent");
       if (!echecs.length && resultats.length) {
-        onSucces();
+        onSucces(lireContenus());
       }
 
       clearTimeout(minuteurTests);

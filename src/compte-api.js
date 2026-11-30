@@ -119,6 +119,11 @@ export async function envoyerProgression(utilisateur, progression, fetcher) {
   );
 }
 
+// Les échanges PTP (voir api/ptp.php). La réponse brute est rendue à ptp.js, qui la traite.
+export function appelerPtp(corps, fetcher) {
+  return appelerApi("ptp.php", { methode: "POST", corps }, fetcher);
+}
+
 // Les erreurs de la double saisie du mot de passe, que le serveur ne peut pas voir.
 export function verifierConfirmation(motDePasse, confirmation) {
   return motDePasse === confirmation ? {} : { confirmation: "Les deux mots de passe sont différents." };
