@@ -113,11 +113,12 @@ export function tirerPondere(scores, topN, rng) {
 
 // ---------- Cycle d'un échange ----------
 
-function demanderEchange(s, e, now, rng, tentatives = []) {
+function demanderEchange(s, e, now, rng, tentatives = [], apresAnnulation = false) {
   const id = "E" + s.suite++;
   s.echanges[id] = {
     id, eleve: e.id, correcteur: null, etat: "recherche", tentatives, essais: 0,
     code: null, codeExpire: null, deadline: null, rechercheDeadline: now + s.config.rechercheMs, creeLe: now, avis: null,
+    apresAnnulation,
   };
   e.etat = "en_recherche";
   e.echangeId = id;
@@ -167,6 +168,7 @@ function reporter(s, ech, now, raison) {
   ech.correcteur = null;
   e.etat = "libre";
   e.echangeId = null;
+  if (ech.apresAnnulation) return garderEnAttente(s, e, now, `Échange reporté (${raison}).`);
   e.exoEnAttente = false;
   e.exoIdx++; // l'élève n'attend pas : il continue, le déclenchement reste en attente
   e.message = `Échange reporté (${raison}). Tu continues ; il aura lieu à un prochain exo.`;
@@ -181,12 +183,19 @@ function perdre(s, ech, now) {
   ech.correcteur = null;
   e.etat = "libre";
   e.echangeId = null;
+  if (ech.apresAnnulation) return garderEnAttente(s, e, now, "Aucun correcteur trouvé.");
   e.exoEnAttente = false;
   e.declenche = false;
   e.depuisPtp = 0;
   e.exoIdx++;
   e.message = "Aucun correcteur trouvé : tu passes à l'exo suivant.";
   log(s, now, `Échange perdu pour ${e.prenom} : aucun correcteur trouvé en ${Math.round(s.config.rechercheMs / 60000)} min`);
+}
+
+// Après une annulation, annuler puis relancer ne doit pas valider l'exo sans correction.
+function garderEnAttente(s, e, now, debut) {
+  e.message = `${debut} L'exo suivant reste bloqué : relance la recherche plus tard.`;
+  log(s, now, `${e.prenom} : toujours en attente après une annulation`);
 }
 
 function liberer(s, id) {
@@ -222,10 +231,12 @@ export function tick(s, now, rng) {
         chercher(s, ech, now, rng);
       }
     } else if (ech.etat === "confirme" || ech.etat === "en_cours") {
-      if (!present(s, e, now) || (c && !present(s, c, now))) {
+      // Une fois le code saisi, tout se passe chez l'élève corrigé : le correcteur peut disparaître
+      if (!present(s, e, now) || (ech.etat === "confirme" && c && !present(s, c, now))) {
         const parti = !present(s, e, now) ? e : c;
-        log(s, now, `${parti.prenom} s'est déconnecté en plein échange : échange expiré`);
-        ech.etat = "expire";
+        log(s, now, `${parti.prenom} s'est déconnecté en plein échange : échange arrêté`);
+        // L'élève corrigé qui part compte comme une annulation (voir garderEnAttente)
+        ech.etat = parti === e ? "annule" : "expire";
         const reste = parti === e ? c : e;
         liberer(s, reste.id);
         if (parti.id !== e.id) { e.message = `${parti.prenom} s'est déconnecté. Relance la recherche.`; e.exoEnAttente = true; }
@@ -281,7 +292,8 @@ export function relancer(s, id, now, rng) {
   if (!e || e.etat !== "libre" || !e.exoEnAttente) return { ok: false };
   // Après un correcteur qui n'est pas venu, la nouvelle recherche garde les correcteurs écartés
   const ancien = Object.values(s.echanges).filter((x) => x.eleve === e.id).at(-1);
-  demanderEchange(s, e, now, rng, pasVenu(ancien) ? [...ancien.tentatives] : []);
+  const apresAnnulation = ancien?.etat === "annule" || Boolean(ancien?.apresAnnulation);
+  demanderEchange(s, e, now, rng, pasVenu(ancien) ? [...ancien.tentatives] : [], apresAnnulation);
   return { ok: true };
 }
 

@@ -231,6 +231,25 @@ test("PHP : correcteur pas venu en 10 min : tout le monde est libéré, il est �
   assert.match(etat.eleves.B.message, /pas venu à temps/);
 });
 
+test("PHP : après une annulation, relancer sans correcteur ne valide pas l'exo", { skip: SANS_PHP }, () => {
+  const tard = T0 + 200000; // B n'est plus connecté
+  const { etat } = echangeJusquAuCode([
+    ["annuler", "A"], ["battement", "A", tard], ["relancer", "A", tard], ["relancer", "A", tard],
+  ]);
+  assert.equal(etat.eleves.A.exoEnAttente, true);
+  assert.equal(etat.eleves.A.exoPtp, "html/vanilla/05");
+  assert.match(etat.eleves.A.message, /reste bloqué/);
+});
+
+test("PHP : correcteur disparu après le code : l'élève peut conclure", { skip: SANS_PHP }, () => {
+  const tard = T0 + 200000;
+  const { etat, retours } = echangeJusquAuCode([
+    ["code", "A", "500000"], ["battement", "A", tard], ["tick", tard], ["avis", "B", "bon", "", tard],
+  ]);
+  assert.equal(retours.at(-1).ok, true);
+  assert.equal(Object.values(etat.echanges)[0].etat, "termine");
+});
+
 // Les séances reçoivent les réglages de JavaScript : ceux par défaut se comparent à part.
 test("PHP : mêmes réglages par défaut qu'en JavaScript", { skip: SANS_PHP }, () => {
   assert.deepEqual(enPhp({}, [], []).etat.config, P.CONFIG_DEFAUT);

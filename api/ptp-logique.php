@@ -174,14 +174,16 @@ function ptpLiberer(array &$s, $id): void
     }
 }
 
-function ptpDemanderEchange(array &$s, $id, int $now, callable $rng, ?string $copie, array $tentatives = []): void
+function ptpDemanderEchange(
+    array &$s, $id, int $now, callable $rng, ?string $copie, array $tentatives = [], bool $apresAnnulation = false
+): void
 {
     $echId = 'E' . $s['suite']++;
     $s['echanges'][$echId] = [
         'id' => $echId, 'eleve' => $s['eleves'][$id]['id'], 'correcteur' => null, 'etat' => 'recherche',
         'tentatives' => $tentatives, 'essais' => 0, 'code' => null, 'codeExpire' => null, 'deadline' => null,
         'rechercheDeadline' => $now + $s['config']['rechercheMs'], 'creeLe' => $now, 'avis' => null,
-        'exo' => $s['eleves'][$id]['exoPtp'], 'copie' => $copie,
+        'apresAnnulation' => $apresAnnulation, 'exo' => $s['eleves'][$id]['exoPtp'], 'copie' => $copie,
     ];
     $s['eleves'][$id]['etat'] = 'en_recherche';
     $s['eleves'][$id]['echangeId'] = $echId;
@@ -244,6 +246,12 @@ function ptpChercher(array &$s, string $echId, int $now, callable $rng): void
     $s['tirages'][] = ['echange' => $echId, 'correcteur' => $correcteur, 'scores' => $scores, 't' => $now];
 }
 
+// Après une annulation, annuler puis relancer ne doit pas valider l'exo sans correction.
+function ptpGarderEnAttente(array &$s, $id, string $debut): void
+{
+    $s['eleves'][$id]['message'] = "$debut L'exo suivant reste bloqué : relance la recherche plus tard.";
+}
+
 // Personne de connecté ou plafond atteint : l'élève continue, le déclenchement reste en attente.
 function ptpReporter(array &$s, string $echId, string $raison): void
 {
@@ -252,6 +260,10 @@ function ptpReporter(array &$s, string $echId, string $raison): void
     $s['echanges'][$echId]['correcteur'] = null;
     $id = $s['echanges'][$echId]['eleve'];
     ptpLiberer($s, $id);
+    if ($s['echanges'][$echId]['apresAnnulation']) {
+        ptpGarderEnAttente($s, $id, "Échange reporté ($raison).");
+        return;
+    }
     $s['eleves'][$id]['exoEnAttente'] = false;
     $s['eleves'][$id]['exoPtp'] = null;
     $s['eleves'][$id]['exoIdx']++;
@@ -266,6 +278,10 @@ function ptpPerdre(array &$s, string $echId): void
     $s['echanges'][$echId]['correcteur'] = null;
     $id = $s['echanges'][$echId]['eleve'];
     ptpLiberer($s, $id);
+    if ($s['echanges'][$echId]['apresAnnulation']) {
+        ptpGarderEnAttente($s, $id, 'Aucun correcteur trouvé.');
+        return;
+    }
     $s['eleves'][$id]['exoEnAttente'] = false;
     $s['eleves'][$id]['exoPtp'] = null;
     $s['eleves'][$id]['declenche'] = false;
@@ -309,8 +325,11 @@ function ptpTick(array &$s, int $now, callable $rng): void
             }
         } elseif ($ech['etat'] === 'confirme' || $ech['etat'] === 'en_cours') {
             $eleveParti = !ptpPresent($s, $e, $now);
-            if ($eleveParti || ($c !== null && !ptpPresent($s, $c, $now))) {
-                $s['echanges'][$echId]['etat'] = 'expire';
+            // Une fois le code saisi, tout se passe chez l'élève corrigé : le correcteur peut disparaître
+            $correcteurParti = $ech['etat'] === 'confirme' && $c !== null && !ptpPresent($s, $c, $now);
+            if ($eleveParti || $correcteurParti) {
+                // L'élève corrigé qui part compte comme une annulation (voir ptpGarderEnAttente)
+                $s['echanges'][$echId]['etat'] = $eleveParti ? 'annule' : 'expire';
                 $parti = $eleveParti ? $e : $c;
                 $reste = $eleveParti ? $c : $e;
                 if (!$eleveParti) {
@@ -385,8 +404,10 @@ function ptpRelancer(array &$s, $id, int $now, callable $rng): array
     // Après un correcteur qui n'est pas venu, la nouvelle recherche garde les correcteurs écartés
     $pasVenu = $dernier !== null && $dernier['etat'] === 'expire' && $dernier['correcteur'] !== null
         && in_array($dernier['correcteur'], $dernier['tentatives'] ?? [], true);
+    $apresAnnulation = $dernier !== null
+        && ($dernier['etat'] === 'annule' || ($dernier['apresAnnulation'] ?? false));
     ptpDemanderEchange(
-        $s, $id, $now, $rng, $dernier['copie'] ?? null, $pasVenu ? $dernier['tentatives'] : []
+        $s, $id, $now, $rng, $dernier['copie'] ?? null, $pasVenu ? $dernier['tentatives'] : [], $apresAnnulation
     );
     return ['ok' => true];
 }

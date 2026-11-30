@@ -7,6 +7,11 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/ptp-logique.php';
 
+// L'élève a-t-il déjà annulé un échange sur cet exo, avant celui de la ligne « p » ?
+// (déduit de l'historique : pas de colonne à ajouter)
+const PTP_APRES_ANNULATION = "EXISTS (SELECT 1 FROM ptp_echanges a WHERE a.eleve_id = p.eleve_id
+    AND a.exo = p.exo AND a.etat = 'annule' AND a.id < p.id) AS apres_annulation";
+
 function ptpEnListe(?string $json): array
 {
     $liste = $json === null ? null : json_decode($json, true);
@@ -82,8 +87,8 @@ function ptpCharger(PDO $pdo, int $moi, int $now, bool $toujours): array
 
     $actifs = "'" . implode("','", PTP_ETATS_ACTIFS) . "'";
     $colonnes = 'id, eleve_id, correcteur_id, exo, etat, code, code_expire, essais, tentatives,
-                 deadline, recherche_deadline, cree_le';
-    foreach ($pdo->query("SELECT $colonnes FROM ptp_echanges WHERE etat IN ($actifs) ORDER BY id") as $ligne) {
+                 deadline, recherche_deadline, cree_le, ' . PTP_APRES_ANNULATION;
+    foreach ($pdo->query("SELECT $colonnes FROM ptp_echanges p WHERE etat IN ($actifs) ORDER BY id") as $ligne) {
         $s['echanges']['D' . $ligne['id']] = [
             'id' => 'D' . $ligne['id'],
             'eleve' => ptpNombreOuNul($ligne['eleve_id']),
@@ -95,6 +100,7 @@ function ptpCharger(PDO $pdo, int $moi, int $now, bool $toujours): array
             'deadline' => ptpNombreOuNul($ligne['deadline']),
             'rechercheDeadline' => (int) $ligne['recherche_deadline'],
             'creeLe' => (int) $ligne['cree_le'], 'avis' => null, 'exo' => $ligne['exo'],
+            'apresAnnulation' => (bool) $ligne['apres_annulation'],
         ];
     }
     return $s;
@@ -134,7 +140,8 @@ function ptpChargerDerniereCopie(PDO $pdo, array &$s, int $moi): void
         return;
     }
     $requete = $pdo->prepare(
-        'SELECT id, etat, correcteur_id, tentatives, copie FROM ptp_echanges WHERE eleve_id = :moi AND exo = :exo ORDER BY id DESC LIMIT 1'
+        'SELECT id, etat, correcteur_id, tentatives, copie, ' . PTP_APRES_ANNULATION . '
+         FROM ptp_echanges p WHERE eleve_id = :moi AND exo = :exo ORDER BY id DESC LIMIT 1'
     );
     $requete->execute([':moi' => $moi, ':exo' => $exo]);
     if ($ligne = $requete->fetch()) {
@@ -145,6 +152,7 @@ function ptpChargerDerniereCopie(PDO $pdo, array &$s, int $moi): void
             'tentatives' => ptpEnListe($ligne['tentatives']),
         ]);
         $s['echanges'][$echId]['copie'] = $ligne['copie'];
+        $s['echanges'][$echId]['apresAnnulation'] = (bool) $ligne['apres_annulation'];
     }
 }
 
