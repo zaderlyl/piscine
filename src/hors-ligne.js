@@ -1,5 +1,6 @@
-// Affiche un message clair quand une bibliothèque (CodeMirror, marked, Emmet…)
-// ne peut pas être chargée depuis son CDN, par exemple sans internet.
+// Affiche un message clair quand un module ne peut pas être chargé : une bibliothèque
+// de son CDN (CodeMirror, marked, Emmet…), par exemple sans internet, ou un fichier
+// du site introuvable. La page ne sait pas distinguer les deux : le message couvre les deux.
 // Script classique, chargé AVANT les modules : si un module échoue, les modules
 // suivants ne s'exécutent pas et la page resterait blanche sans explication.
 
@@ -12,8 +13,8 @@ function afficherMessageReseau() {
 
   const texte = document.createElement("p");
   texte.textContent =
-    "La plateforme a besoin d'internet pour charger ses bibliothèques (éditeur, documentation, PHP). " +
-    "Vérifie ta connexion, puis recharge la page.";
+    "Une partie de la plateforme n'a pas pu être chargée. Vérifie ta connexion internet, " +
+    "puis recharge la page. Si ça continue, préviens la personne qui gère la plateforme.";
 
   const bouton = document.createElement("button");
   bouton.type = "button";
