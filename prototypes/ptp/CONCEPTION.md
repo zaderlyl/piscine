@@ -2,7 +2,7 @@
 
 Document de travail, version 4 : le déroulé de l'échange a été revu après le premier essai à deux ordinateurs sur le serveur (§10, décisions 10 à 14).
 
-**Le serveur est codé** : `api/ptp.php` (l'API), `api/ptp-logique.php` (la même logique qu'ici, comparée par `ptp-php.test.mjs`), `api/ptp-stockage.php` (les tables `ptp_*` de `base/schema.sql`, qui remplacent les noms de tables des §3 et §7.3). L'annexe du §7 est le plan d'origine ; pour les appels réels, voir l'en-tête de `api/ptp.php`. Le tableau de bord, les sessions et la salle ne sont pas encore codés.
+**Le serveur est codé** : `api/ptp.php` (l'API), `api/ptp-logique.php` (la même logique qu'ici, comparée par `ptp-php.test.mjs`), `api/ptp-stockage.php` (les tables `ptp_*` de `base/schema.sql`, qui remplacent les noms de tables des §3 et §7.3). L'annexe du §7 est le plan d'origine ; pour les appels réels, voir l'en-tête de `api/ptp.php`. Les sessions de cours avec code sont codées (`api/seance.php`) : seuls les élèves entrés dans la session sont tirés, et le plafond est compté par session. Le tableau de bord complet et la salle ne sont pas encore codés.
 
 **La demande** : pas un simulateur, mais **le programme lui-même**, avec une page HTML, qui choisit **automatiquement** qui corrige qui, qui permet de **voir qui est avancé**, et qui évite que ce soient **toujours les mêmes personnes**. Inspiration : l'évaluation par les pairs de l'école 42.
 

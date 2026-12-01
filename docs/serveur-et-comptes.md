@@ -18,7 +18,7 @@ Aujourd'hui, tout est dans le navigateur d'un seul poste : la progression et le 
 - **Développement en local** : PHP et MySQL sur chaque poste, une base créée par un script SQL versionné. Le serveur de l'IUT sert pour la mise en ligne, pas pour développer.
 - **Compte obligatoire** pour faire les exos (voir « Les écrans » plus bas).
 - **Filet local** : le `localStorage` reste en secours. Les réussites sont synchronisées avec la base, qui les garde d'un poste à l'autre (voir « La progression dans le navigateur »). Les brouillons restent dans le navigateur.
-- **Comptes profs** : le code d'inscription ne crée que des comptes `eleve`. Un compte `prof` est créé à la main en base (phpMyAdmin).
+- **Comptes profs et admin** : le code d'inscription ne crée que des comptes `eleve`. Les rôles `prof` et `admin` sont donnés à la main en base (phpMyAdmin).
 
 ## Serveur de l'IUT : ce qu'on sait
 
@@ -37,7 +37,7 @@ Aujourd'hui, tout est dans le navigateur d'un seul poste : la progression et le 
 ```
 users
   id, email (unique), prenom, nom, classe (« MMI2-B1 », vide pour un prof), mot_de_passe_hash, code_recuperation_hash,
-  role ('eleve' ou 'prof'), actif, cree_le, derniere_connexion
+  role ('eleve', 'prof' ou 'admin'), actif, cree_le, derniere_connexion
 
 progression
   user_id, exo (par exemple « html/vanilla/04 »), reussi, date_reussite
@@ -49,6 +49,15 @@ tentatives_connexion
 
 tentatives_recuperation
   mêmes colonnes ; codes de récupération refusés, comptés à part
+
+seances                    les sessions de cours
+  id, code, ouverte_par, ouverte_le, fermee_le (vide : ouverte)
+
+seance_participants        les comptes entrés avec le code
+  seance_id, user_id, rejointe_le
+
+tentatives_seance          codes de session refusés
+  id, user_id, date_tentative
 ```
 
 Le script complet est [base/schema.sql](../base/schema.sql). Une base **déjà créée** doit en plus importer les [migrations](../base/migrations/) qu'elle n'a pas encore, dans l'ordre :
@@ -58,6 +67,7 @@ Le script complet est [base/schema.sql](../base/schema.sql). Une base **déjà c
 - [003](../base/migrations/003-ptp.sql) ajoute les quatre tables des échanges PTP (sans danger si on la lance deux fois).
 - [004](../base/migrations/004-entrainement.sql) ajoute les réussites de la partie « Entraînement ». À passer **avant** de mettre en ligne les fichiers de l'API, sinon les échanges PTP ne marchent plus (sans danger si on la lance deux fois).
 - [005](../base/migrations/005-classe.sql) ajoute la classe des élèves. À passer **avant** de mettre en ligne les fichiers de l'API, sinon plus personne ne peut se connecter. Lancée une deuxième fois, elle s'arrête sur « Duplicate column name » : sans danger.
+- [006](../base/migrations/006-seances.sql) ajoute les sessions de cours et le rôle `admin`. À passer **avant** de mettre en ligne les fichiers de l'API, sinon plus personne n'accède aux exos (sans danger si on la lance deux fois).
 
 Les promos, les brouillons et le chrono viendront dans leurs propres tables, quand on les développera. La durée de vie des données (README §14 : suppression des comptes après 3 ans, prolongation d'un an, suppression anticipée) demandera aussi une date d'expiration et un lien avec la promo.
 
@@ -77,7 +87,8 @@ Ces règles sont des **choix faits sans l'avis de l'équipe : ils pourront être
 [index.html](../index.html), à la racine, est la porte d'entrée (code dans `src/compte.js` ; les appels à l'API sont dans `src/compte-api.js`).
 
 - **Personne de connecté** : deux onglets, « Se connecter » et « Créer un compte ». À la création, le mot de passe est saisi deux fois, puis le **code de récupération** s'affiche ; après « J'ai noté mon code », l'élève arrive sur les exos, déjà connecté. Sous la connexion, **« Mot de passe oublié ? »**. Les messages de l'API s'affichent sous les champs.
-- **Déjà connecté** : « Tu es connecté en tant que… », avec « Continuer », **« Ce n'est pas moi »**, qui déconnecte et réaffiche le formulaire (utile sur un poste partagé), et **« Nouveau code de récupération »**.
+- **Pas encore entré dans la session** : après la connexion, l'accueil demande le **code de la session** (voir « Sessions de cours et panneau admin »).
+- **Déjà connecté** et entré dans la session : « Tu es connecté en tant que… », avec « Continuer », **« Ce n'est pas moi »**, qui déconnecte et réaffiche le formulaire (utile sur un poste partagé), et **« Nouveau code de récupération »**.
 - **Travail fait sans compte** dans ce navigateur : après la connexion ou la création du compte, l'accueil demande « Est-ce ton travail ? » (voir plus bas). La question n'apparaît pas à un élève déjà connecté.
 - Après la connexion, l'élève arrive sur l'exo demandé (`index.html?exo=html/vanilla/04`). Seul un identifiant d'exo est accepté, jamais une adresse.
 
@@ -87,7 +98,7 @@ Ces règles sont des **choix faits sans l'avis de l'équipe : ils pourront être
 - La liste est écrite deux fois : [api/classes.php](../api/classes.php) (le serveur vérifie) et [src/classes.js](../src/classes.js) (l'affichage). Un test vérifie qu'elles sont identiques : **modifier les deux**.
 - Elle est demandée à l'inscription et modifiable depuis l'accueil (« Modifier ma classe »).
 - Un élève **sans classe** (compte créé avant cet ajout) doit la choisir sur l'accueil avant d'accéder aux exos. Un prof n'en a pas.
-- Le site ne s'en sert pas encore : ni feuille d'appel, ni choix du correcteur.
+- Le panneau admin l'affiche. Le site ne s'en sert pas encore pour le reste : ni feuille d'appel, ni choix du correcteur.
 
 ### La page Confidentialité
 
@@ -95,14 +106,52 @@ Ces règles sont des **choix faits sans l'avis de l'équipe : ils pourront être
 
 ### Le compte obligatoire
 
-La page des exos ([src/compte-exos.js](../src/compte-exos.js)) renvoie à l'accueil toute personne non connectée, puis la ramène sur son exo. Connectée, elle voit son prénom et « Se déconnecter » en bas de page.
+La page des exos ([src/compte-exos.js](../src/compte-exos.js)) renvoie à l'accueil toute personne non connectée ou pas entrée dans la session, puis la ramène sur son exo. Connectée, elle voit son prénom et « Se déconnecter » en bas de page.
 
 Le but est qu'un élève **ne perde pas son avancement** pour avoir travaillé sans compte.
 
-- **Si les comptes ne répondent pas** (panne, ou site servi sans PHP), les exos restent accessibles, avec l'avertissement « Comptes indisponibles : ta progression reste seulement dans ce navigateur ». Une panne ne bloque pas une séance.
+- **Si les comptes ne répondent pas** (panne, ou site servi sans PHP), les exos **ne sont pas accessibles** pendant le prototype. Seule exception : sur son propre ordinateur (`localhost`, `127.0.0.1`), pour développer, ils s'ouvrent avec l'avertissement « Comptes indisponibles : ta progression reste seulement dans ce navigateur ».
 - **Ce n'est pas une protection** : les exos sont des fichiers publics, et ce contrôle se fait dans le navigateur. Les données, elles, sont protégées par l'API.
 - « Ce n'est pas moi » et « Se déconnecter » **n'effacent pas** les données gardées dans le navigateur, mais le compte suivant ne les voit pas et ne les reçoit pas.
 - Un élève qui a oublié son mot de passe n'est pas bloqué : voir « Mot de passe oublié ».
+
+## Sessions de cours et panneau admin
+
+Ces règles sont des **choix faits sans l'avis de l'équipe : ils pourront être modifiés**. Dans le code, une session de cours s'appelle une **« séance »** : « session » y désigne déjà la connexion PHP.
+
+### La session et son code
+
+- L'admin ouvre une session depuis le panneau. Elle a un **code de 6 caractères**, sans O, 0, I ni 1. Une seule session est ouverte à la fois ; la base en accepte plusieurs, pour fusionner plus tard des groupes dans le PTP.
+- Les élèves **et les profs** saisissent le code après la connexion. Il n'est pas redemandé tant que la session reste ouverte. L'admin n'en a pas besoin.
+- Après **10 codes faux en 5 minutes**, un compte doit attendre.
+- À la fermeture, tout le monde revient à la fenêtre de code (en une dizaine de secondes depuis la page des exos). Les brouillons restent dans le navigateur.
+
+### Le PTP pendant une session
+
+- Seuls les élèves entrés avec le code peuvent être tirés comme correcteurs, et seuls eux peuvent demander un échange.
+- La limite de **3 corrections** par correcteur est comptée par session. Elle tombe si aucun autre correcteur n'est disponible.
+- La fermeture **annule les échanges en cours**. L'exo concerné n'est pas validé : l'élève relance la recherche à une session suivante. À la relance, les règles habituelles s'appliquent : sans autre élève connecté, l'échange est reporté et l'élève continue.
+
+### Le verrou : à supprimer après le prototype
+
+Pour le prototype, **rien n'est accessible sans le code**. Ce n'est **pas une protection** : les exos sont des fichiers publics, et le verrou se fait dans le navigateur. Il est dans `src/verrou.js` (et son test), la fenêtre de code de `index.html` et `src/compte.js`, le contrôle d'accès de `src/compte-exos.js`, et le masque de `src/index.html` et `src/style.css`. Attention : le PTP du serveur (`api/ptp.php`, `api/ptp-stockage.php`) exige lui aussi une session ouverte. Retirer seulement le verrou laisserait le PTP indisponible hors session.
+
+### Le panneau admin
+
+`src/admin.html`, réservé au rôle `admin`. Le serveur vérifie ce rôle à chaque demande : la page ne protège rien à elle seule.
+
+- Ouvrir et fermer la session, et voir son code.
+- Voir les comptes entrés (nom, classe, dernier exo réussi, « sur les exos » si la page des exos a communiqué avec le serveur depuis moins de 2 minutes).
+- Voir les échanges en cours et en **annuler** un : les deux élèves sont libérés, l'exo reste en attente.
+- Voir tous les comptes et en **supprimer** un (voir « Supprimer des données »).
+
+**Donner le rôle admin** : créer un compte normal, puis dans phpMyAdmin (zone SQL vidée), en remplaçant l'e-mail :
+
+```sql
+UPDATE users SET role = 'admin', classe = NULL WHERE email = 'toi@exemple.fr';
+```
+
+Le panneau n'a **pas d'éditeur SQL** : il reste à phpMyAdmin. Sur le serveur de l'IUT, tous les élèves partagent le même domaine : la page piégée d'un camarade, ouverte pendant que l'admin est connecté, pourrait agir sur le panneau avec sa connexion. C'est aussi pourquoi la suppression redemande le mot de passe. **Conseil** : utiliser le compte admin dans une fenêtre à part, sans y ouvrir d'autres pages du serveur de l'IUT, et se déconnecter ensuite.
 
 ## Mot de passe oublié
 
@@ -186,6 +235,10 @@ Toutes les réponses sont en JSON. En cas d'échec, `erreur` contient un message
 | `api/classe.php` | `POST` `{ utilisateur, classe }` | `200` `{ ok, utilisateur }` | `400` classe hors de la liste, `401` personne n'est connecté, `403` compte prof, `409` page ouverte pour un autre compte |
 | `api/progression.php` | `GET` | `200` `{ utilisateur, progression }` | `401` personne n'est connecté |
 | `api/progression.php` | `POST` `{ utilisateur?, progression }` | `200` `{ ok, ignorees, utilisateur, progression }` | `400` liste absente ou trop longue, `401` personne n'est connecté, `409` liste destinée à un autre compte |
+| `api/seance.php` | `POST` `{ utilisateur, action }` : `etat`, `rejoindre` (`code`), et pour l'admin `ouvrir`, `fermer`, `annuler_echange` (`echange`) | `200` `{ ok, acces, ouverte, seance }` | `400` code refusé, `401`, `403` réservé à l'admin, `409` autre compte, `429` trop d'essais |
+| `api/comptes.php` | `POST` `{ utilisateur, action }` : `liste`, `supprimer` (`compte`, `mot_de_passe`) | `200` `{ ok, comptes }` | `400`, `401`, `403` pas admin ou mot de passe incorrect, `404` compte déjà supprimé, `409` autre compte, `429` trop d'essais |
+
+Les échanges PTP passent par `api/ptp.php`, décrit en tête du fichier.
 
 Pour la connexion, la récupération, `classe.php` et `moi.php`, `utilisateur` contient `id`, `prenom`, `nom`, `classe` et `role` ; pour la progression, c'est seulement l'identifiant du compte (un nombre). Tous les scripts répondent aussi `405` (mauvaise méthode) et ceux qui peuvent échouer côté serveur `500`, sans détail technique : la cause est écrite dans le journal d'erreurs de PHP.
 
@@ -226,14 +279,14 @@ Ces règles sont des **choix faits sans l'avis de l'équipe : ils pourront être
 Les deux scripts du mot de passe oublié suivent la même règle (5 échecs en 15 minutes) :
 
 - **`recuperation.php`** compte les codes refusés **à part** (table `tentatives_recuperation`) : un élève bloqué à la connexion peut encore utiliser son code, et une récupération réussie lève les deux blocages. Pour débloquer à la main : `DELETE FROM tentatives_recuperation WHERE email = '…';`
-- **`nouveau-code.php`** partage le compteur de la **connexion**, puisqu'on y devine le même mot de passe.
+- **`nouveau-code.php`** et **`comptes.php`** (suppression) partagent le compteur de la **connexion**, puisqu'on y devine le même mot de passe.
 
 ### Session
 
 - Elle dure **24 h** à partir de la saisie du mot de passe, vérifiées aussi par le serveur.
 - Cookie `piscine_session` : `HttpOnly`, `SameSite=Lax`, `Secure` en HTTPS seulement (pour que le développement local en HTTP marche), et limité au dossier de l'application.
 - L'identifiant de session change à la connexion.
-- Un compte supprimé ou désactivé perd sa session à son prochain appel de `moi.php`, `progression.php`, `classe.php`, `nouveau-code.php` ou `ptp.php`. **Tout script réservé aux connectés doit faire la même vérification**, avec `compteConnecte($pdo)` de `api/session.php`.
+- Un compte supprimé ou désactivé perd sa session à son prochain appel de `moi.php`, `progression.php`, `classe.php`, `nouveau-code.php`, `ptp.php`, `seance.php` ou `comptes.php`. **Tout script réservé aux connectés doit faire la même vérification**, avec `compteConnecte($pdo)` de `api/session.php`.
 
 Limites sur le serveur partagé de l'IUT :
 
@@ -242,13 +295,31 @@ Limites sur le serveur partagé de l'IUT :
 
 ## Supprimer des données
 
-La page Confidentialité promet deux choses : la suppression **sur demande**, et la suppression de **toutes les données à la fin du prototype, au plus tard le 31/08/2027**. Il n'y a pas encore de panneau admin (#173) : tout se fait dans phpMyAdmin (choisir la base, onglet **SQL**, **vider la zone de texte**). Une suppression est **définitive**.
+La page Confidentialité promet deux choses : la suppression **sur demande**, et la suppression de **toutes les données à la fin du prototype, au plus tard le 31/08/2027**. Une suppression est **définitive**.
 
 ⚠️ **Supprimer seulement la ligne dans `users` ne suffit pas** : les échanges restent, avec la copie du code de l'élève, et les essais refusés gardent son e-mail et son adresse IP.
 
 ### Un élève qui le demande
 
-**Vérifier d'abord que la demande vient bien de lui.** Remplacer `eleve@exemple.fr` **partout**.
+**Vérifier d'abord que la demande vient bien de lui.**
+
+#### Avec le panneau admin (à préférer)
+
+Panneau admin → « Voir les comptes » → « Supprimer » à côté du compte, puis saisir **son propre mot de passe admin**. On ne peut pas supprimer le compte avec lequel on est connecté.
+
+Le panneau ([api/comptes.php](../api/comptes.php)) efface en une fois :
+
+- le compte, sa progression, son état PTP, ses exos validés et son entraînement ;
+- ses échanges comme élève corrigé, avec la copie de son code et le détail de leurs tirages ;
+- ses entrées dans les sessions de cours et ses codes de session refusés ;
+- ses essais de connexion et de récupération refusés ;
+- les messages gardés chez d'autres élèves qui commencent par son prénom.
+
+S'il était en plein échange, l'autre élève est libéré. Les échanges où il était **correcteur** restent, sans son identifiant : ils appartiennent à l'historique de l'autre élève. Le détail de ces tirages peut encore contenir son ancien numéro de compte, qui ne mène plus à personne.
+
+#### Avec phpMyAdmin (si le panneau ne marche pas)
+
+Choisir la base, onglet **SQL**, **vider la zone de texte**. Remplacer `eleve@exemple.fr` **partout**.
 
 1. Regarder de quel compte il s'agit. S'il n'y a aucune ligne, l'e-mail est faux :
 
@@ -256,33 +327,47 @@ La page Confidentialité promet deux choses : la suppression **sur demande**, et
 SELECT id, prenom, nom, classe FROM users WHERE email = 'eleve@exemple.fr';
 ```
 
-2. Exécuter les quatre suppressions **ensemble**, dans cet ordre (le compte en dernier) :
+2. Exécuter les cinq instructions **ensemble**, dans cet ordre (le compte en dernier). La première efface les messages des autres élèves qui commencent par son prénom :
 
 ```sql
+UPDATE ptp_eleves p JOIN users u ON u.email = 'eleve@exemple.fr'
+  SET p.message = '' WHERE LEFT(p.message, CHAR_LENGTH(u.prenom) + 1) = CONCAT(u.prenom, ' ');
 DELETE FROM ptp_echanges WHERE eleve_id = (SELECT id FROM users WHERE email = 'eleve@exemple.fr');
 DELETE FROM tentatives_connexion WHERE email = 'eleve@exemple.fr';
 DELETE FROM tentatives_recuperation WHERE email = 'eleve@exemple.fr';
 DELETE FROM users WHERE email = 'eleve@exemple.fr';
 ```
 
-La suppression du compte emporte sa progression, son état PTP, ses exos validés et son entraînement. Les échanges où il était **correcteur** restent, sans son identifiant : ils appartiennent à l'historique de l'autre élève. Le détail de ces tirages peut encore contenir son ancien numéro de compte, qui ne mène plus à personne.
+La suppression du compte emporte le reste, dont ses entrées dans les sessions et ses codes de session refusés. Un élève qui était en échange avec lui est libéré à son prochain passage sur la page des exos.
+
+#### Vérifier (après l'une ou l'autre méthode)
+
+Les trois nombres doivent être à `0`. Les autres données sont liées au compte : la base les supprime ou en retire son numéro.
+
+```sql
+SELECT
+ (SELECT COUNT(*) FROM users WHERE email = 'eleve@exemple.fr') AS comptes,
+ (SELECT COUNT(*) FROM tentatives_connexion WHERE email = 'eleve@exemple.fr') AS connexions,
+ (SELECT COUNT(*) FROM tentatives_recuperation WHERE email = 'eleve@exemple.fr') AS recuperations;
+```
 
 ### Toutes les données, à la fin du prototype
 
 1. **Fermer le site** : retirer le dossier `api/` du serveur avec FileZilla, pour que plus personne ne puisse s'inscrire ou envoyer de données.
-2. Vider la base, comptes des profs compris :
+2. Vider la base, comptes des profs et de l'admin compris :
 
 ```sql
 DELETE FROM ptp_echanges;
 DELETE FROM tentatives_connexion;
 DELETE FROM tentatives_recuperation;
+DELETE FROM seances;
 DELETE FROM users;
 ```
 
-3. Vérifier que les neuf tables sont vides (chaque ligne doit afficher `0`) :
+3. Vérifier que les douze tables sont vides (chaque ligne doit afficher `0`) :
 
 ```sql
-SELECT 'users' AS nom_table, COUNT(*) AS lignes FROM users
+SELECT 'users' AS nom_table, COUNT(*) AS nombre FROM users
 UNION ALL SELECT 'progression', COUNT(*) FROM progression
 UNION ALL SELECT 'tentatives_connexion', COUNT(*) FROM tentatives_connexion
 UNION ALL SELECT 'tentatives_recuperation', COUNT(*) FROM tentatives_recuperation
@@ -290,13 +375,16 @@ UNION ALL SELECT 'ptp_eleves', COUNT(*) FROM ptp_eleves
 UNION ALL SELECT 'ptp_validations', COUNT(*) FROM ptp_validations
 UNION ALL SELECT 'ptp_echanges', COUNT(*) FROM ptp_echanges
 UNION ALL SELECT 'ptp_tirages', COUNT(*) FROM ptp_tirages
-UNION ALL SELECT 'ptp_entrainement', COUNT(*) FROM ptp_entrainement;
+UNION ALL SELECT 'ptp_entrainement', COUNT(*) FROM ptp_entrainement
+UNION ALL SELECT 'seances', COUNT(*) FROM seances
+UNION ALL SELECT 'seance_participants', COUNT(*) FROM seance_participants
+UNION ALL SELECT 'tentatives_seance', COUNT(*) FROM tentatives_seance;
 ```
 
 4. Supprimer aussi les **copies faites ailleurs** : exports de phpMyAdmin, listes d'élèves ou captures d'écran sur un ordinateur.
 5. Demander à l'IUT s'il existe des **sauvegardes** de la base, et combien de temps elles sont gardées : Piscine ne les gère pas.
 
-Une nouvelle table contenant des données d'élèves doit être ajoutée à ces deux procédures.
+Une nouvelle table contenant des données d'élèves doit être ajoutée à ces deux procédures **et** à `api/comptes.php`.
 
 ## Sécurité, dès le départ
 

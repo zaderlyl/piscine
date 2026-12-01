@@ -13,7 +13,7 @@ Avec les comptes (PHP + MySQL démarré et `api/config.local.php`, voir docs/lan
 ```bash
 php -S localhost:8000
 ```
-URL : http://localhost:8000/
+URL : http://localhost:8000/ (panneau admin : http://localhost:8000/src/admin.html)
 
 ## Structure
 ​```

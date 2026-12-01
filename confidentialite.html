@@ -25,7 +25,8 @@
       <li>ton e-mail, ton prénom, ton nom et ta classe (promo et groupe de TP) ;</li>
       <li>ton mot de passe et ton code de récupération, sous une forme chiffrée à sens unique : personne
         ne peut les relire ;</li>
-      <li>le type de compte (élève ou prof), s'il est actif, sa date de création et ta dernière connexion.</li>
+      <li>le type de compte (élève, prof ou administrateur), s'il est actif, sa date de création et ta
+        dernière connexion.</li>
     </ul>
     <p>Ces données servent à te connecter et à savoir qui tu es. La classe sert à connaître les groupes qui
       participent au prototype ; elle servira plus tard à la feuille d'appel et aux échanges entre élèves.</p>
@@ -35,6 +36,12 @@
       <li>les exos réussis, avec leur date, pour retrouver ta progression sur un autre ordinateur ;</li>
       <li>les exos réussis dans la partie « Entraînement ».</li>
     </ul>
+
+    <h3>Les sessions de cours</h3>
+    <p>Pour accéder aux exos, tu entres le code de la session ouverte. Le site enregistre alors <strong>les
+      sessions où tu es entré et l'heure de ton entrée</strong>. Pour chaque session, il note son code,
+      qui l'a ouverte et ses heures d'ouverture et de fermeture. Ces données servent à réserver l'accès
+      et les échanges aux personnes présentes.</p>
 
     <h3>Les échanges entre élèves</h3>
     <p>Pour organiser les échanges, le site enregistre :</p>
@@ -54,12 +61,18 @@
       l'adresse IP</strong>, pour bloquer les essais à répétition. Ces lignes sont effacées après une
       réussite. Sinon, celles de plus d'un jour sont effacées au prochain essai de même type fait sur le
       site : certaines peuvent donc rester plus longtemps.</p>
+    <p>Un <strong>code de session refusé</strong> est noté avec ton compte et l'heure (sans adresse IP).
+      Ces lignes suivent la même règle : effacées après une réussite, sinon après un jour au prochain
+      essai de ce type fait sur le site.</p>
 
     <p>Le serveur de l'IUT peut aussi tenir ses propres journaux et sauvegardes, que Piscine ne gère pas.</p>
 
     <h2>Qui voit tes données</h2>
     <ul>
-      <li><strong>L'administrateur</strong> a accès à la base de données.</li>
+      <li><strong>L'administrateur</strong> a accès à la base de données. Son panneau lui montre la liste
+        des comptes (nom, e-mail, classe, type de compte). Pendant une session, il y voit aussi qui est
+        entré, qui est sur la page des exos, le dernier exo réussi de chacun et les échanges en cours (les
+        deux personnes, l'exo, où ils en sont). Il peut annuler un échange ou supprimer un compte.</li>
       <li><strong>Pendant un échange</strong>, ton camarade voit ton prénom, ton nom et l'exo concerné. Si
         tu es l'élève corrigé, il vient aussi voir ton code sur ton écran, et vous pouvez le modifier
         ensemble.</li>
@@ -91,10 +104,13 @@
     <p>Tu peux changer ta classe toi-même sur l'accueil. Pour voir tes données, les corriger ou demander
       leur suppression avant la fin du prototype, écris à l'administrateur :
       <a href="mailto:lcornet38@gmail.com">lcornet38@gmail.com</a>.</p>
+    <p>La suppression efface ton compte et tes données. Une exception : les échanges où tu corrigeais
+      restent dans l'historique de l'autre élève, sans lien avec ton compte (le détail technique d'un
+      tirage peut garder ton ancien numéro de compte, qui ne mène plus à personne).</p>
     <p>Si tu penses que tes droits ne sont pas respectés, tu peux aussi saisir la
       <a href="https://www.cnil.fr/">CNIL</a>.</p>
 
-    <p class="aide">Dernière mise à jour : 30 novembre 2026.</p>
+    <p class="aide">Dernière mise à jour : 1er décembre 2026.</p>
   </main>
 </body>
 </html>
