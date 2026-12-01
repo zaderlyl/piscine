@@ -14,13 +14,15 @@ declare(strict_types=1);
 //     entrainement { exo }                les tests d'un exo « non validé » passent en entraînement
 // Réponses : 200 { ok, raison, utilisateur, actif, maintenant, moi, echange, valides, non_valides, entraines }
 //            (heures en millisecondes, données par le serveur ; ok faux : action refusée),
-//            400 demande mal formée, 401 personne n'est connecté, 405 mauvaise méthode,
+//            400 demande mal formée, 401 personne n'est connecté,
+//            403 l'élève n'est pas entré dans la session ouverte, 405 mauvaise méthode,
 //            409 la page est à un autre compte, 500 erreur du serveur.
 // Le code à 6 chiffres n'est envoyé qu'au correcteur.
 
 require_once __DIR__ . '/outils.php';
 require_once __DIR__ . '/session.php';
 require_once __DIR__ . '/ptp-stockage.php';
+require_once __DIR__ . '/seances.php';
 
 const PTP_FORMAT_EXO = '#^[a-z0-9_-]+(/[a-z0-9_-]+)+$#iD';
 const PTP_COPIE_MAX = 200000;        // octets
@@ -153,12 +155,11 @@ try {
     $toujours = (chargerConfig()['ptp_toujours'] ?? false) === true;
     $rng = fn (): float => random_int(0, 999999999) / 1000000000;
 
-    // Une seule demande PTP à la fois : deux tirages ne peuvent pas réserver la même personne.
-    // Le nom contient celui de la base : le serveur MySQL de l'IUT est partagé.
-    $requete = $pdo->prepare('SELECT GET_LOCK(?, 5)');
-    $requete->execute(['ptp_' . sha1(chargerConfig()['base']['nom'])]);
-    if ((int) $requete->fetchColumn() !== 1) {
-        throw new RuntimeException("Verrou PTP indisponible.");
+    ptpVerrouiller($pdo);
+    // Vérifié sous le verrou : aucun échange ne peut naître après la fermeture de la session.
+    // Un refus, et non « actif : false » : sinon la page validerait l'exo elle-même.
+    if (seanceDeCompte($pdo, $moi) === null) {
+        repondreJson(403, ['erreur' => "La session est fermée."]);
     }
 
     $now = (int) floor(microtime(true) * 1000);

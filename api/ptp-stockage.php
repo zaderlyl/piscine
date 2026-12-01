@@ -23,16 +23,46 @@ function ptpNombreOuNul($valeur): ?int
     return $valeur === null ? null : (int) $valeur;
 }
 
-// Début de la journée à Paris, en millisecondes : le plafond de corrections est compté par jour.
-function ptpDebutDuJour(int $now): int
+// Une seule demande PTP à la fois : deux tirages ne peuvent pas réserver la même personne.
+// Le nom contient celui de la base : le serveur MySQL de l'IUT est partagé.
+// Verrou libéré à la fin du script.
+function ptpVerrouiller(PDO $pdo): void
 {
-    $jour = new DateTime('@' . intdiv($now, 1000));
-    $jour->setTimezone(new DateTimeZone('Europe/Paris'));
-    $jour->setTime(0, 0);
-    return $jour->getTimestamp() * 1000;
+    $requete = $pdo->prepare('SELECT GET_LOCK(?, 5)');
+    $requete->execute(['ptp_' . sha1(chargerConfig()['base']['nom'])]);
+    if ((int) $requete->fetchColumn() !== 1) {
+        throw new RuntimeException("Verrou PTP indisponible.");
+    }
 }
 
-// Charge les élèves présents ou en échange (et $moi), et les échanges en cours.
+// Ouverture de la session en cours, en millisecondes : le plafond de corrections est compté
+// par session. Sans session ouverte, rien n'est compté.
+function ptpDebutDeSession(PDO $pdo, int $now): int
+{
+    $debut = $pdo->query('SELECT UNIX_TIMESTAMP(MIN(ouverte_le)) FROM seances WHERE fermee_le IS NULL')
+        ->fetchColumn();
+    return $debut === null || $debut === false ? $now : (int) $debut * 1000;
+}
+
+// La session se ferme : les échanges en cours sont annulés et tout le monde est libéré.
+// « exo_en_attente » ne change pas : l'élève relancera la recherche à une prochaine session.
+// L'état est « expire » et non « annule » : l'élève n'a rien annulé lui-même.
+function ptpAnnulerTout(PDO $pdo, int $now): void
+{
+    $actifs = "'" . implode("','", PTP_ETATS_ACTIFS) . "'";
+    $pdo->prepare(
+        "UPDATE ptp_eleves p JOIN ptp_echanges e ON e.id = p.echange_id
+         SET p.message = IF(e.eleve_id = p.user_id, ?, ?) WHERE e.etat IN ($actifs)"
+    )->execute([
+        "La session est terminée : ton échange est annulé. Relance la recherche à la prochaine session.",
+        "La session est terminée : l'échange est annulé.",
+    ]);
+    $pdo->exec("UPDATE ptp_eleves SET etat = 'libre', echange_id = NULL WHERE echange_id IS NOT NULL OR etat <> 'libre'");
+    $pdo->prepare("UPDATE ptp_echanges SET etat = 'expire', termine_le = ? WHERE etat IN ($actifs)")->execute([$now]);
+}
+
+// Charge les élèves présents dans la session ouverte, ceux en échange (et $moi), et les
+// échanges en cours. Seuls les élèves entrés avec le code peuvent donc être tirés.
 function ptpCharger(PDO $pdo, int $moi, int $now, bool $toujours): array
 {
     $s = ptpNouvelEtat();
@@ -40,7 +70,9 @@ function ptpCharger(PDO $pdo, int $moi, int $now, bool $toujours): array
 
     $requete = $pdo->prepare(
         "SELECT p.*, u.prenom FROM ptp_eleves p JOIN users u ON u.id = p.user_id
-         WHERE (u.actif = 1 AND u.role = 'eleve' AND p.dernier_signal >= :limite)
+         WHERE (u.actif = 1 AND u.role = 'eleve' AND p.dernier_signal >= :limite
+                AND EXISTS (SELECT 1 FROM seance_participants i JOIN seances s ON s.id = i.seance_id
+                            WHERE i.user_id = p.user_id AND s.fermee_le IS NULL))
             OR p.echange_id IS NOT NULL OR p.user_id = :moi
          ORDER BY p.user_id"
     );
@@ -60,17 +92,17 @@ function ptpCharger(PDO $pdo, int $moi, int $now, bool $toujours): array
         ]);
     }
 
-    // Corrections du jour et dernière correction de chacun
+    // Corrections de la session et dernière correction de chacun
     $requete = $pdo->prepare(
-        "SELECT correcteur_id, MAX(termine_le) AS derniere, SUM(termine_le >= :jour) AS aujourdhui
+        "SELECT correcteur_id, MAX(termine_le) AS derniere, SUM(termine_le >= :debut) AS cette_session
          FROM ptp_echanges WHERE etat = 'termine' AND correcteur_id IS NOT NULL GROUP BY correcteur_id"
     );
-    $requete->execute([':jour' => ptpDebutDuJour($now)]);
+    $requete->execute([':debut' => ptpDebutDeSession($pdo, $now)]);
     foreach ($requete as $ligne) {
         $id = (int) $ligne['correcteur_id'];
         if (isset($s['eleves'][$id])) {
             $s['eleves'][$id]['derniereCorrection'] = (int) $ligne['derniere'];
-            $s['eleves'][$id]['corrections'] = (int) $ligne['aujourdhui'];
+            $s['eleves'][$id]['corrections'] = (int) $ligne['cette_session'];
         }
     }
 

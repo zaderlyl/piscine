@@ -8,7 +8,7 @@ declare(strict_types=1);
 //     etat                       où en est ce compte
 //     rejoindre { code }         entrer dans la session ouverte
 //     ouvrir                     admin : ouvre une session (ou redonne celle qui est ouverte)
-//     fermer                     admin : ferme la session ouverte
+//     fermer                     admin : ferme la session ouverte et annule les échanges PTP en cours
 // Réponses : 200 { ok, acces, ouverte, seance }. « acces » : ce compte peut utiliser la plateforme
 //            (toujours vrai pour l'admin). « seance » : null, sauf pour l'admin quand une session
 //            est ouverte : { code, ouverte_le (ms), participants }.
@@ -19,6 +19,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/outils.php';
 require_once __DIR__ . '/session.php';
 require_once __DIR__ . '/seances.php';
+require_once __DIR__ . '/ptp-stockage.php';
 
 const SEANCE_ACTIONS = ['etat', 'rejoindre', 'ouvrir', 'fermer'];
 
@@ -68,7 +69,11 @@ try {
             ->execute([seanceNouveauCode(), $moi]);
     }
     if ($action === 'fermer') {
+        ptpVerrouiller($pdo);    // aucune demande PTP ne passe pendant la fermeture
+        $pdo->beginTransaction();
         $pdo->exec('UPDATE seances SET fermee_le = NOW() WHERE fermee_le IS NULL');
+        ptpAnnulerTout($pdo, (int) floor(microtime(true) * 1000));
+        $pdo->commit();
     }
     if ($action === 'rejoindre') {
         $attente = seanceAttente($pdo, $moi);
@@ -100,6 +105,9 @@ try {
         'seance' => $admin ? $ouverte : null,
     ]);
 } catch (Throwable $e) {
+    if (isset($pdo) && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
     error_log('seance : ' . $e->getMessage());
     repondreJson(500, ['erreur' => "Erreur du serveur. Réessaie plus tard."]);
 }
