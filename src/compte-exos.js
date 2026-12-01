@@ -1,8 +1,10 @@
-// Compte sur la page des exos : le compte est obligatoire.
-// Personne de connecté : retour à l'accueil. Comptes en panne (ou site servi sans PHP) :
-// les exos restent accessibles, avec un avertissement, pour ne pas bloquer une séance.
+// Compte sur la page des exos : le compte et la session de cours sont obligatoires.
+// Personne de connecté, ou pas entré dans la session : retour à l'accueil. La page reste masquée
+// tant que ce n'est pas vérifié. Comptes en panne : la page reste masquée aussi, sauf sur son
+// propre ordinateur (voir verrou.js). Le verrou est à supprimer après le prototype.
 // Ce n'est pas une protection : les exos sont des fichiers publics.
-import { quiEstConnecte, seDeconnecter } from "./compte-api.js";
+import { quiEstConnecte, seDeconnecter, appelerSeance } from "./compte-api.js";
+import { estLocal } from "./verrou.js";
 import { definirCompteCourant, estChangementDeCompte } from "./espace-compte.js";
 import { creerSynchro } from "./synchro.js";
 import { signalerPremiereSynchro } from "./premiere-synchro.js";
@@ -10,6 +12,44 @@ import { doitChoisirClasse } from "./classes.js";
 
 const ACCUEIL = "../index.html";
 const zone = document.getElementById("zone-compte");
+const DELAI_SESSION = 10000; // la session se ferme : retour à l'accueil sans recharger
+
+function deverrouiller() {
+  document.body.classList.remove("verrouille");
+}
+
+// La page reste masquée, avec une explication et un bouton pour réessayer
+function resterVerrouille(texte) {
+  document.getElementById("verrou-texte").textContent = texte;
+  document.getElementById("verrou-actions").hidden = false;
+}
+
+// Revérifie l'accès tant que la page est ouverte. Sur une panne passagère, on ne coupe pas
+// un élève au travail : seule une réponse claire du serveur le renvoie à l'accueil.
+function surveillerSession(id) {
+  setTimeout(async () => {
+    const resultat = await appelerSeance(id, "etat");
+    if (resultat.deconnecte || (resultat.ok && !resultat.acces)) location.replace(accueilAvecRetour());
+    else if (resultat.autreCompte) location.reload();
+    else surveillerSession(id);
+  }, DELAI_SESSION);
+}
+
+async function ouvrirSiDansLaSession(utilisateur) {
+  const resultat = await appelerSeance(utilisateur.id, "etat");
+  if (resultat.ok && resultat.acces) {
+    deverrouiller();
+    afficherCompte(utilisateur);
+    demarrerSynchro(utilisateur);
+    surveillerSession(utilisateur.id);
+  } else if (resultat.ok || resultat.deconnecte) {
+    location.replace(accueilAvecRetour()); // le code se saisit sur l'accueil
+  } else if (resultat.autreCompte) {
+    location.reload();
+  } else {
+    resterVerrouille(`Impossible de vérifier la session. ${resultat.erreur}`);
+  }
+}
 
 // L'accueil, en gardant l'exo demandé pour y revenir après la connexion
 function accueilAvecRetour() {
@@ -74,15 +114,17 @@ if (utilisateur) {
   } else if (doitChoisirClasse(utilisateur)) {
     location.replace(accueilAvecRetour()); // la classe se choisit sur l'accueil
   } else {
-    afficherCompte(utilisateur);
-    demarrerSynchro(utilisateur);
+    ouvrirSiDansLaSession(utilisateur);
   }
 } else if (disponible) {
   definirCompteCourant(null);
   // replace : « Précédent » ne ramène pas sur une page qui renverrait aussitôt ici
   location.replace(accueilAvecRetour());
-} else {
+} else if (estLocal(location.hostname)) {
+  deverrouiller();
   signalerPremiereSynchro(); // pas de comptes : inutile de faire attendre
   ajouterTexte("⚠ Comptes indisponibles : ta progression reste seulement dans ce navigateur.").className =
     "alerte-compte";
+} else {
+  resterVerrouille("Les comptes ne répondent pas : les exos ne sont pas accessibles pour le moment.");
 }

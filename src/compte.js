@@ -9,14 +9,17 @@ import {
   verifierConfirmation,
   pageRetour,
   changerClasse,
+  appelerSeance,
 } from "./compte-api.js";
 import { definirCompteCourant } from "./espace-compte.js";
 import { repriseAProposer, reprendre, refuserReprise } from "./reprise.js";
 import { libelleClasse, doitChoisirClasse, remplirListeClasses } from "./classes.js";
+import { estLocal } from "./verrou.js";
 
 // L'exo demandé par l'élève, par exemple index.html?exo=html/vanilla/04
 const retour = pageRetour(new URLSearchParams(location.search).get("exo"));
 for (const lien of document.querySelectorAll("a[data-retour]")) lien.href = retour;
+document.getElementById("btn-reessayer").addEventListener("click", () => location.reload());
 
 const formConnexion = document.getElementById("form-connexion");
 const formInscription = document.getElementById("form-inscription");
@@ -36,9 +39,70 @@ function afficherMessage(texte = "") {
 // Affiche un seul des états (une section de index.html)
 function afficherEtat(etat) {
   document.getElementById("chargement").hidden = true;
-  for (const id of ["indisponible", "connecte", "formulaires", "code-recuperation", "reprise", "choix-classe"]) {
+  for (const id of ["indisponible", "connecte", "formulaires", "code-recuperation", "reprise", "choix-classe", "acces-session"]) {
     document.getElementById(id).hidden = id !== etat;
   }
+  if (etat !== "acces-session") arreterAttente();
+}
+
+// La fenêtre du code de session. À SUPPRIMER APRÈS LE PROTOTYPE.
+const DELAI_SESSION = 5000; // pour voir la session s'ouvrir sans recharger
+const formCode = document.getElementById("form-code");
+let attente = null; // { utilisateur, siDejaEntre, apresCode, affichee, panne, minuteur }
+
+function arreterAttente() {
+  if (attente) clearTimeout(attente.minuteur);
+  attente = null;
+}
+
+// siDejaEntre : le compte est déjà dans la session ; apresCode : il vient d'y entrer
+function demanderCode(utilisateur, { siDejaEntre, apresCode = siDejaEntre }) {
+  arreterAttente();
+  utilisateurAffiche = utilisateur;
+  formCode.reset();
+  afficherErreurs(formCode);
+  attente = { utilisateur, siDejaEntre, apresCode, affichee: false, panne: false, minuteur: null };
+  suivreSession(attente);
+}
+
+function entrerDansLaSession(demande) {
+  arreterAttente();
+  formCode.reset();
+  afficherMessage();
+  (demande.affichee ? demande.apresCode : demande.siDejaEntre)(demande.utilisateur);
+}
+
+// Traite les réponses qui font quitter la fenêtre. Renvoie true dans ce cas.
+function sortDeLaFenetre(demande, resultat) {
+  if (resultat.ok && resultat.acces) entrerDansLaSession(demande);
+  else if (resultat.deconnecte) revenirALaConnexion();
+  else if (resultat.autreCompte) location.reload();
+  else return false;
+  return true;
+}
+
+async function suivreSession(demande) {
+  clearTimeout(demande.minuteur);
+  const resultat = await appelerSeance(demande.utilisateur.id, "etat");
+  if (attente !== demande || sortDeLaFenetre(demande, resultat)) return;
+
+  document.getElementById("acces-texte").textContent = !resultat.ok
+    ? "Impossible de vérifier la session. Nouvel essai dans quelques secondes."
+    : resultat.ouverte
+      ? "Entre le code donné au début de la session pour accéder aux exos."
+      : "Aucune session n'est ouverte pour le moment. Les exos s'ouvriront avec le code donné au début de la session.";
+  formCode.hidden = !(resultat.ok && resultat.ouverte);
+  if (!resultat.ok) afficherMessage(resultat.erreur);
+  else if (demande.panne) afficherMessage();
+  demande.panne = !resultat.ok;
+
+  if (!demande.affichee) {
+    demande.affichee = true;
+    afficherMessage(resultat.ok ? "" : resultat.erreur);
+    afficherEtat("acces-session");
+  }
+  clearTimeout(demande.minuteur);
+  demande.minuteur = setTimeout(() => suivreSession(demande), DELAI_SESSION);
 }
 
 // Montre ou referme le formulaire d'un nouveau code, toujours vide
@@ -110,6 +174,10 @@ function entrer(utilisateur) {
     afficherChoixClasse(utilisateur, { obligatoire: true, suite: entrer });
     return;
   }
+  demanderCode(utilisateur, { siDejaEntre: allerAuxExos });
+}
+
+function allerAuxExos(utilisateur) {
   const compte = String(utilisateur.id);
   const reprise = repriseAProposer(compte);
   if (!reprise) {
@@ -308,18 +376,30 @@ async function deconnecter() {
   }
 }
 
-for (const id of ["btn-deconnexion", "btn-classe-deconnexion"]) {
+surEnvoi(formCode, async ({ code }) => {
+  const demande = attente;
+  if (!demande) return;
+  const resultat = await appelerSeance(demande.utilisateur.id, "rejoindre", { code });
+  if (attente !== demande || sortDeLaFenetre(demande, resultat)) return;
+  afficherErreurs(formCode, { code: resultat.erreur });
+});
+
+for (const id of ["btn-deconnexion", "btn-classe-deconnexion", "btn-acces-deconnexion"]) {
   document.getElementById(id).addEventListener("click", deconnecter);
 }
 
 const { disponible, utilisateur } = await quiEstConnecte();
 if (!disponible) {
+  const local = estLocal(location.hostname);
+  document.getElementById("indisponible-local").hidden = !local;
+  document.getElementById("indisponible-bloque").hidden = local;
   afficherEtat("indisponible");
 } else {
   // Le serveur a répondu : on sait qui est connecté, ou que personne ne l'est
   definirCompteCourant(utilisateur?.id ?? null);
   // Un élève déjà connecté mais sans classe la choisit, puis continue vers les exos
   if (doitChoisirClasse(utilisateur)) entrer(utilisateur);
-  else if (utilisateur) afficherConnecte(utilisateur);
+  else if (utilisateur?.role === "admin") afficherConnecte(utilisateur);
+  else if (utilisateur) demanderCode(utilisateur, { siDejaEntre: afficherConnecte, apresCode: allerAuxExos });
   else afficherEtat("formulaires");
 }

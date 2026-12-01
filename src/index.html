@@ -7,7 +7,15 @@
   <link rel="stylesheet" href="style.css">
   <title>Piscine</title>
 </head>
-<body>
+<body class="verrouille">
+  <!-- Masque la page tant que l'accès n'est pas vérifié (compte-exos.js) -->
+  <div id="verrou">
+    <p id="verrou-texte" role="status">Vérification de la session…</p>
+    <p id="verrou-actions" hidden>
+      <button type="button" onclick="location.reload()">Réessayer</button>
+      <a href="../index.html">Retour à l'accueil</a>
+    </p>
+  </div>
   <div id="editeur">
     <nav id="navigation-exos"></nav>
     <nav id="doc-onglet"></nav>
