@@ -148,6 +148,27 @@ export async function appelerSeance(utilisateur, action, extra = {}, fetcher = f
   };
 }
 
+// Les comptes du panneau admin (voir api/comptes.php). action : liste, ou supprimer
+// ({ compte, mot_de_passe }). { ok: true, comptes } ou un échec, avec « deconnecte »,
+// « autreCompte », « interdit » (pas admin) ou « disparu » (compte déjà supprimé).
+export async function appelerComptes(utilisateur, action, extra = {}, fetcher = fetch) {
+  const reponse = await appelerApi(
+    "comptes.php",
+    { methode: "POST", corps: { utilisateur, action, ...extra } },
+    fetcher,
+  );
+  const comptes = reponse?.donnees.comptes;
+  if (reponse?.statut === 200 && Array.isArray(comptes)) return { ok: true, comptes };
+  return {
+    ...echec(reponse),
+    deconnecte: reponse?.statut === 401,
+    autreCompte: reponse?.statut === 409,
+    // un mot de passe incorrect répond aussi 403, mais désigne son champ
+    interdit: reponse?.statut === 403 && !reponse.donnees.erreurs?.mot_de_passe,
+    disparu: reponse?.statut === 404 && Boolean(reponse.donnees.erreur),
+  };
+}
+
 // Les échanges PTP (voir api/ptp.php). La réponse brute est rendue à ptp.js, qui la traite.
 export function appelerPtp(corps, fetcher) {
   return appelerApi("ptp.php", { methode: "POST", corps }, fetcher);

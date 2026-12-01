@@ -969,7 +969,21 @@ body.page-compte {
 }
 
 /* Panneau admin : les listes */
-#session-ouverte h2 {
+#comptes {
+  margin-top: 24px;
+  border-top: 1px solid #ddd;
+}
+
+.page-compte #comptes-retour:empty {
+  display: none;
+}
+
+.liste-admin form button[type="submit"] {
+  background: #c62828;
+}
+
+#session-ouverte h2,
+#comptes h2 {
   margin: 24px 0 4px;
   font-size: 18px;
 }

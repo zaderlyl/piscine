@@ -1,9 +1,10 @@
 // Panneau admin (admin.html) : ouvrir et fermer la session de cours, afficher son code, voir qui
-// est entré et les échanges PTP en cours, et en annuler un.
+// est entré et les échanges PTP en cours, et en annuler un. Les comptes sont dans admin-comptes.js.
 // C'est le serveur qui réserve ces actions à l'admin (api/seance.php) : cette page ne protège rien.
 import { quiEstConnecte, seDeconnecter, appelerSeance } from "./compte-api.js";
 import { definirCompteCourant } from "./espace-compte.js";
 import { libelleClasse } from "./classes.js";
+import { brancherComptes } from "./admin-comptes.js";
 
 const DELAI = 5000; // la page se remet à jour : nombre d'entrés, session changée depuis un autre onglet
 const ACCUEIL = "../index.html";
@@ -36,15 +37,28 @@ function afficherEtat(etat) {
   document.getElementById("chargement").hidden = true;
   for (const id of ["refus", "sans-session", "session-ouverte"]) document.getElementById(id).hidden = id !== etat;
   document.getElementById("pied").hidden = etat === "refus";
+  document.getElementById("comptes").hidden = etat === "refus";
 }
 
 function refuser(texte) {
   clearTimeout(minuteur);
   compte = null;
+  comptes.vider(); // aucune donnée d'élève ne reste à l'écran
   afficherMessage();
   document.getElementById("refus-texte").textContent = texte;
   afficherEtat("refus");
 }
+
+// Les réponses qui font quitter le panneau. Renvoie true dans ces cas.
+function surRefus(resultat) {
+  if (resultat.deconnecte) refuser("Tu n'es plus connecté.");
+  else if (resultat.autreCompte) location.reload();
+  else if (resultat.interdit) refuser("Cette page est réservée à l'admin.");
+  else return false;
+  return true;
+}
+
+const comptes = brancherComptes({ moi: () => compte, surRefus });
 
 // Le bouton « Fermer la session » et sa confirmation prennent la place l'un de l'autre
 function demanderConfirmation(demandee) {
@@ -148,14 +162,7 @@ function envoyer(action, extra = {}) {
     if (resultat.ok) {
       afficherMessage();
       afficherSeance(resultat.seance);
-    } else if (resultat.deconnecte) {
-      refuser("Tu n'es plus connecté.");
-      return;
-    } else if (resultat.autreCompte) {
-      location.reload();
-      return;
-    } else if (resultat.interdit) {
-      refuser("Cette page est réservée à l'admin.");
+    } else if (surRefus(resultat)) {
       return;
     } else {
       // Panne : on garde l'écran, avec le message, et on réessaie
