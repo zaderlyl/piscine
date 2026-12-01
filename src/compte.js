@@ -60,6 +60,7 @@ function afficherConnecte(utilisateur) {
   ligne.textContent = utilisateur.classe ? `Classe : ${libelleClasse(utilisateur.classe)}` : "";
   ligne.hidden = !utilisateur.classe;
   document.getElementById("btn-modifier-classe").hidden = utilisateur.role !== "eleve";
+  document.getElementById("lien-admin").hidden = utilisateur.role !== "admin";
   afficherEtat("connecte");
 }
 
@@ -100,6 +101,11 @@ const pluriel = (nombre, un, plusieurs) => `${nombre} ${nombre > 1 ? plusieurs :
 // Après la connexion : on va aux exos, après avoir demandé quoi faire du travail sans compte.
 function entrer(utilisateur) {
   definirCompteCourant(utilisateur.id);
+  // L'admin arrive sur son panneau
+  if (utilisateur.role === "admin") {
+    location.assign("src/admin.html");
+    return;
+  }
   if (doitChoisirClasse(utilisateur)) {
     afficherChoixClasse(utilisateur, { obligatoire: true, suite: entrer });
     return;

@@ -8,6 +8,7 @@ import {
   recupererCompte,
   demanderNouveauCode,
   changerClasse,
+  appelerSeance,
   verifierConfirmation,
   pageRetour,
 } from "./compte-api.js";
@@ -183,4 +184,23 @@ test("changerClasse : envoie le compte et la classe, signale la session perdue o
     const r = await changerClasse(1, "x", fauxServeur([statut, { erreur: "Non." }]).fetcher);
     assert.deepEqual([r.ok, r.erreur, r.deconnecte, r.autreCompte], [false, "Non.", deconnecte, autreCompte]);
   }
+});
+
+test("appelerSeance : état reçu, et les refus sont distingués", async () => {
+  const etat = { ok: true, acces: true, ouverte: true, seance: null };
+  const serveur = fauxServeur([200, etat]);
+  assert.deepEqual(await appelerSeance(1, "rejoindre", { code: "ABC234" }, serveur.fetcher), etat);
+  assert.equal(serveur.appels[0].url, adresseApi("seance.php"));
+  assert.deepEqual(JSON.parse(serveur.appels[0].options.body), { utilisateur: 1, action: "rejoindre", code: "ABC234" });
+
+  for (const [statut, drapeau] of [[401, "deconnecte"], [403, "interdit"], [409, "autreCompte"]]) {
+    const refus = await appelerSeance(1, "ouvrir", {}, fauxServeur([statut, { erreur: "Non." }]).fetcher);
+    assert.equal(refus.ok, false);
+    assert.equal(refus.erreur, "Non.");
+    assert.deepEqual(
+      ["deconnecte", "interdit", "autreCompte"].filter((d) => refus[d]),
+      [drapeau],
+    );
+  }
+  assert.equal((await appelerSeance(1, "etat", {}, sansReseau)).ok, false);
 });

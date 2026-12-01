@@ -923,6 +923,18 @@ body.page-compte {
   user-select: all; /* un clic sélectionne tout le code */
 }
 
+.page-compte #seance-code {
+  padding: 16px 8px;
+  border: 1px dashed #888;
+  border-radius: 4px;
+  background: white;
+  font-family: monospace;
+  font-size: 48px;
+  letter-spacing: 6px;
+  text-align: center;
+  user-select: all;
+}
+
 .page-compte .lien {
   display: block;
   margin: 12px auto 0;

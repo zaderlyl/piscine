@@ -129,6 +129,25 @@ export async function envoyerProgression(utilisateur, progression, fetcher) {
   );
 }
 
+// La session de cours (voir api/seance.php). action : etat, rejoindre ({ code }), ouvrir ou fermer.
+// { ok: true, acces, ouverte, seance } ou un échec, avec « deconnecte », « autreCompte »
+// ou « interdit » (action réservée à l'admin).
+export async function appelerSeance(utilisateur, action, extra = {}, fetcher = fetch) {
+  const reponse = await appelerApi(
+    "seance.php",
+    { methode: "POST", corps: { utilisateur, action, ...extra } },
+    fetcher,
+  );
+  const { acces, ouverte, seance } = reponse?.donnees ?? {};
+  if (reponse?.statut === 200 && typeof acces === "boolean") return { ok: true, acces, ouverte, seance };
+  return {
+    ...echec(reponse),
+    deconnecte: reponse?.statut === 401,
+    autreCompte: reponse?.statut === 409,
+    interdit: reponse?.statut === 403,
+  };
+}
+
 // Les échanges PTP (voir api/ptp.php). La réponse brute est rendue à ptp.js, qui la traite.
 export function appelerPtp(corps, fetcher) {
   return appelerApi("ptp.php", { methode: "POST", corps }, fetcher);
