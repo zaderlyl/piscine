@@ -9,9 +9,10 @@ declare(strict_types=1);
 //     rejoindre { code }         entrer dans la session ouverte
 //     ouvrir                     admin : ouvre une session (ou redonne celle qui est ouverte)
 //     fermer                     admin : ferme la session ouverte et annule les échanges PTP en cours
+//     annuler_echange { echange }  admin : arrête un échange en cours ; l'exo reste en attente
 // Réponses : 200 { ok, acces, ouverte, seance }. « acces » : ce compte peut utiliser la plateforme
 //            (toujours vrai pour l'admin). « seance » : null, sauf pour l'admin quand une session
-//            est ouverte : { code, ouverte_le (ms), participants }.
+//            est ouverte : { code, ouverte_le (ms), participants, entres, echanges } (voir seances.php).
 //            400 demande mal formée ou code refusé, 401 personne n'est connecté,
 //            403 action réservée à l'admin, 405 mauvaise méthode, 409 la page est à un autre compte,
 //            429 trop de codes faux, 500 erreur du serveur.
@@ -21,7 +22,8 @@ require_once __DIR__ . '/session.php';
 require_once __DIR__ . '/seances.php';
 require_once __DIR__ . '/ptp-stockage.php';
 
-const SEANCE_ACTIONS = ['etat', 'rejoindre', 'ouvrir', 'fermer'];
+const SEANCE_ACTIONS = ['etat', 'rejoindre', 'ouvrir', 'fermer', 'annuler_echange'];
+const SEANCE_ACTIONS_ADMIN = ['ouvrir', 'fermer', 'annuler_echange'];
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     header('Allow: POST');
@@ -49,7 +51,7 @@ try {
         repondreJson(409, ['erreur' => "Cette page est ouverte pour un autre compte."]);
     }
     $admin = $compte['role'] === 'admin';
-    if (!$admin && ($action === 'ouvrir' || $action === 'fermer')) {
+    if (!$admin && in_array($action, SEANCE_ACTIONS_ADMIN, true)) {
         repondreJson(403, ['erreur' => "Réservé à l'admin."]);
     }
 
@@ -72,7 +74,28 @@ try {
         ptpVerrouiller($pdo);    // aucune demande PTP ne passe pendant la fermeture
         $pdo->beginTransaction();
         $pdo->exec('UPDATE seances SET fermee_le = NOW() WHERE fermee_le IS NULL');
-        ptpAnnulerTout($pdo, (int) floor(microtime(true) * 1000));
+        ptpInterrompre(
+            $pdo, (int) floor(microtime(true) * 1000),
+            "La session est terminée : ton échange est annulé. Relance la recherche à la prochaine session.",
+            "La session est terminée : l'échange est annulé."
+        );
+        // Par sécurité : personne ne reste occupé après la fermeture
+        $pdo->exec("UPDATE ptp_eleves SET etat = 'libre', echange_id = NULL WHERE echange_id IS NOT NULL OR etat <> 'libre'");
+        $pdo->commit();
+    }
+    if ($action === 'annuler_echange') {
+        $echange = $donnees['echange'] ?? null;
+        if (!is_int($echange) || $echange < 1) {
+            repondreJson(400, ['erreur' => "Échange inconnu."]);
+        }
+        ptpVerrouiller($pdo);
+        $pdo->beginTransaction();
+        ptpInterrompre(
+            $pdo, (int) floor(microtime(true) * 1000),
+            "La personne qui gère la session a annulé ton échange. Relance la recherche.",
+            "La personne qui gère la session a annulé l'échange.",
+            $echange
+        );
         $pdo->commit();
     }
     if ($action === 'rejoindre') {
@@ -98,11 +121,18 @@ try {
     }
 
     $ouverte = seanceOuverte($pdo);
+    $detail = null;
+    if ($admin && $ouverte !== null) {
+        $detail = $ouverte + [
+            'entres' => seanceEntres($pdo, (int) floor(microtime(true) * 1000), PTP_CONFIG['signalMs']),
+            'echanges' => seanceEchanges($pdo, PTP_ETATS_ACTIFS),
+        ];
+    }
     repondreJson(200, [
         'ok' => true,
         'acces' => $admin || seanceDeCompte($pdo, $moi) !== null,
         'ouverte' => $ouverte !== null,
-        'seance' => $admin ? $ouverte : null,
+        'seance' => $detail,
     ]);
 } catch (Throwable $e) {
     if (isset($pdo) && $pdo->inTransaction()) {

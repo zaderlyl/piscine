@@ -68,3 +68,42 @@ function seanceAttente(PDO $pdo, int $compte): ?int
     $essais = $requete->fetch();
     return (int) $essais['nombre'] >= SEANCE_ESSAIS_MAX ? max(1, (int) $essais['attente']) : null;
 }
+
+// Les comptes entrés dans la session ouverte, rangés par classe puis par nom.
+// « present » : la page des exos a donné signe de vie depuis moins de $delaiPresenceMs.
+// « dernier_exo » : le dernier exo réussi enregistré sur le serveur, ou null.
+function seanceEntres(PDO $pdo, int $now, int $delaiPresenceMs): array
+{
+    $requete = $pdo->prepare(
+        'SELECT u.prenom, u.nom, u.classe, u.role,
+                COALESCE(p.dernier_signal >= ?, 0) AS present,
+                (SELECT g.exo FROM progression g WHERE g.user_id = u.id AND g.reussi = 1
+                 ORDER BY g.date_reussite DESC, g.exo DESC LIMIT 1) AS dernier_exo
+         FROM users u LEFT JOIN ptp_eleves p ON p.user_id = u.id
+         WHERE EXISTS (SELECT 1 FROM seance_participants i JOIN seances s ON s.id = i.seance_id
+                       WHERE i.user_id = u.id AND s.fermee_le IS NULL)
+         ORDER BY u.classe, u.nom, u.prenom, u.id'
+    );
+    $requete->execute([$now - $delaiPresenceMs]);
+    return array_map(fn (array $l): array => [
+        'prenom' => $l['prenom'], 'nom' => $l['nom'], 'classe' => $l['classe'], 'role' => $l['role'],
+        'present' => (bool) $l['present'], 'dernier_exo' => $l['dernier_exo'],
+    ], $requete->fetchAll());
+}
+
+// Les échanges PTP en cours. Le code à 6 chiffres n'est pas lu : seul le correcteur le reçoit.
+function seanceEchanges(PDO $pdo, array $etatsActifs): array
+{
+    $actifs = "'" . implode("','", $etatsActifs) . "'";
+    $requete = $pdo->query(
+        "SELECT x.id, x.etat, x.exo, x.cree_le,
+                CONCAT(e.prenom, ' ', e.nom) AS eleve, CONCAT(c.prenom, ' ', c.nom) AS correcteur
+         FROM ptp_echanges x
+         LEFT JOIN users e ON e.id = x.eleve_id LEFT JOIN users c ON c.id = x.correcteur_id
+         WHERE x.etat IN ($actifs) ORDER BY x.id"
+    );
+    return array_map(fn (array $l): array => [
+        'id' => (int) $l['id'], 'etat' => $l['etat'], 'exo' => $l['exo'], 'depuis' => (int) $l['cree_le'],
+        'eleve' => $l['eleve'], 'correcteur' => $l['correcteur'],
+    ], $requete->fetchAll());
+}

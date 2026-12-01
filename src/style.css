@@ -968,6 +968,35 @@ body.page-compte {
   user-select: all;
 }
 
+/* Panneau admin : les listes */
+#session-ouverte h2 {
+  margin: 24px 0 4px;
+  font-size: 18px;
+}
+
+.liste-admin {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.liste-admin li {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background: white;
+  overflow-wrap: anywhere;
+}
+
+.liste-admin p {
+  margin: 4px 0 0;
+}
+
+#liste-entres + button {
+  margin-top: 24px;
+}
+
 .page-compte .lien {
   display: block;
   margin: 12px auto 0;

@@ -44,21 +44,22 @@ function ptpDebutDeSession(PDO $pdo, int $now): int
     return $debut === null || $debut === false ? $now : (int) $debut * 1000;
 }
 
-// La session se ferme : les échanges en cours sont annulés et tout le monde est libéré.
-// « exo_en_attente » ne change pas : l'élève relancera la recherche à une prochaine session.
+// Arrête les échanges en cours (tous, ou le seul « $echange ») et libère les deux élèves.
+// « exo_en_attente » ne change pas : l'élève corrigé devra relancer la recherche.
 // L'état est « expire » et non « annule » : l'élève n'a rien annulé lui-même.
-function ptpAnnulerTout(PDO $pdo, int $now): void
-{
+// Un échange déjà fini n'est pas modifié.
+function ptpInterrompre(
+    PDO $pdo, int $now, string $messageEleve, string $messageCorrecteur, ?int $echange = null
+): void {
     $actifs = "'" . implode("','", PTP_ETATS_ACTIFS) . "'";
+    $seul = $echange === null ? '' : ' AND e.id = ' . $echange;
     $pdo->prepare(
         "UPDATE ptp_eleves p JOIN ptp_echanges e ON e.id = p.echange_id
-         SET p.message = IF(e.eleve_id = p.user_id, ?, ?) WHERE e.etat IN ($actifs)"
-    )->execute([
-        "La session est terminée : ton échange est annulé. Relance la recherche à la prochaine session.",
-        "La session est terminée : l'échange est annulé.",
-    ]);
-    $pdo->exec("UPDATE ptp_eleves SET etat = 'libre', echange_id = NULL WHERE echange_id IS NOT NULL OR etat <> 'libre'");
-    $pdo->prepare("UPDATE ptp_echanges SET etat = 'expire', termine_le = ? WHERE etat IN ($actifs)")->execute([$now]);
+         SET p.message = IF(e.eleve_id = p.user_id, ?, ?), p.etat = 'libre', p.echange_id = NULL
+         WHERE e.etat IN ($actifs)$seul"
+    )->execute([$messageEleve, $messageCorrecteur]);
+    $pdo->prepare("UPDATE ptp_echanges e SET e.etat = 'expire', e.termine_le = ? WHERE e.etat IN ($actifs)$seul")
+        ->execute([$now]);
 }
 
 // Charge les élèves présents dans la session ouverte, ceux en échange (et $moi), et les
