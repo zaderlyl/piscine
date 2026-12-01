@@ -15,15 +15,37 @@
     <p id="message" role="alert" hidden></p>
 
     <section id="indisponible" hidden>
-      <p>Les comptes ne répondent pas. Tu peux quand même faire les exos, mais ta progression
-        restera <strong>seulement dans ce navigateur</strong>.</p>
-      <a class="bouton" href="src/index.html" data-retour>Continuer vers les exos</a>
+      <div id="indisponible-bloque" hidden>
+        <p>Les comptes ne répondent pas : les exos ne sont pas accessibles pour le moment.</p>
+        <button id="btn-reessayer" class="secondaire" type="button">Réessayer</button>
+      </div>
+      <!-- Seulement sur son propre ordinateur, pour développer -->
+      <div id="indisponible-local" hidden>
+        <p>Les comptes ne répondent pas. Tu peux quand même faire les exos, mais ta progression
+          restera <strong>seulement dans ce navigateur</strong>.</p>
+        <a class="bouton" href="src/index.html" data-retour>Continuer vers les exos</a>
+      </div>
+    </section>
+
+    <!-- Fenêtre du code de session : à supprimer après le prototype -->
+    <section id="acces-session" hidden>
+      <p id="acces-texte" role="status"></p>
+      <form id="form-code" method="post" novalidate hidden>
+        <label>Code de la session
+          <input type="text" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        </label>
+        <p class="erreur-champ" data-champ="code" hidden></p>
+
+        <button type="submit">Entrer</button>
+      </form>
+      <button id="btn-acces-deconnexion" class="secondaire" type="button">Ce n'est pas moi</button>
     </section>
 
     <section id="connecte" hidden>
       <p>Tu es connecté en tant que <strong id="nom-utilisateur"></strong>.</p>
       <p id="classe-actuelle" class="aide" hidden></p>
       <a class="bouton" href="src/index.html" data-retour>Continuer</a>
+      <a id="lien-admin" class="bouton" href="src/admin.html" hidden>Panneau admin</a>
       <button id="btn-deconnexion" class="secondaire" type="button">Ce n'est pas moi</button>
       <button id="btn-modifier-classe" class="lien" type="button" hidden>Modifier ma classe</button>
       <button id="btn-nouveau-code" class="lien" type="button" aria-expanded="false">Nouveau code de récupération</button>

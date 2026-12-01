@@ -232,7 +232,7 @@ Dans la suite, **A** est l'élève corrigé et **B** le correcteur.
 - **Rechargement de la page** : l'échange est gardé par le serveur, l'élève retrouve son écran.
 
 ### Prévu, pas encore codé
-Salle et année affichées, sessions ouvertes par les profs (tirage et plafond de corrections par session, par jour en attendant), préférence pour une autre année, grille générée à partir des consignes, tableau de bord des profs, gel de l'écran et chrono, signalement d'une correction, délai de grâce en fin de session.
+Dans le prototype, un admin ouvre une session avec un code ; le tirage et le plafond de corrections se font par session ([détail](docs/serveur-et-comptes.md#sessions-de-cours-et-panneau-admin)). Restent à faire : salle et année affichées, sessions ouvertes par les profs puis automatiquement selon le TD ou le TP, plusieurs sessions réunies dans le tirage, préférence pour une autre année, grille générée à partir des consignes, tableau de bord des profs, gel de l'écran et chrono, signalement d'une correction, délai de grâce en fin de session.
 
 ### Double vérification
 Tests automatiques en arrière-plan, second correcteur ou prof sur échantillon. En cas d'erreur de validation, **feedback explicite aux deux élèves** (erreur localisée, concept en cause, piste), jamais comme une sanction. Pas de score de fiabilité des correcteurs.

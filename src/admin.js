@@ -1,0 +1,211 @@
+// Panneau admin (admin.html) : ouvrir et fermer la session de cours, afficher son code, voir qui
+// est entré et les échanges PTP en cours, et en annuler un. Les comptes sont dans admin-comptes.js.
+// C'est le serveur qui réserve ces actions à l'admin (api/seance.php) : cette page ne protège rien.
+import { quiEstConnecte, seDeconnecter, appelerSeance } from "./compte-api.js";
+import { definirCompteCourant } from "./espace-compte.js";
+import { libelleClasse } from "./classes.js";
+import { brancherComptes } from "./admin-comptes.js";
+
+const DELAI = 5000; // la page se remet à jour : nombre d'entrés, session changée depuis un autre onglet
+const ACCUEIL = "../index.html";
+const message = document.getElementById("message");
+const confirmation = document.getElementById("confirmer-fermeture");
+const btnFermer = document.getElementById("btn-fermer");
+
+let compte = null;
+let minuteur = null;
+let file = Promise.resolve(); // les appels se suivent : une vieille réponse n'écrase pas la nouvelle
+let aConfirmer = null; // l'échange dont l'annulation attend une confirmation
+let echangesAffiches = []; // gardés pour redessiner la liste au clic
+const signatures = {}; // une liste n'est redessinée que si elle change : un clic n'est pas perdu
+
+const ETATS_ECHANGE = {
+  recherche: "recherche d'un correcteur",
+  verification: "attend la réponse du correcteur",
+  confirme: "le correcteur se déplace",
+  en_cours: "correction en cours",
+};
+
+const heureDe = (instant) => new Date(instant).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+
+function afficherMessage(texte = "") {
+  message.textContent = texte;
+  message.hidden = texte === "";
+}
+
+function afficherEtat(etat) {
+  document.getElementById("chargement").hidden = true;
+  for (const id of ["refus", "sans-session", "session-ouverte"]) document.getElementById(id).hidden = id !== etat;
+  document.getElementById("pied").hidden = etat === "refus";
+  document.getElementById("comptes").hidden = etat === "refus";
+}
+
+function refuser(texte) {
+  clearTimeout(minuteur);
+  compte = null;
+  comptes.vider(); // aucune donnée d'élève ne reste à l'écran
+  afficherMessage();
+  document.getElementById("refus-texte").textContent = texte;
+  afficherEtat("refus");
+}
+
+// Les réponses qui font quitter le panneau. Renvoie true dans ces cas.
+function surRefus(resultat) {
+  if (resultat.deconnecte) refuser("Tu n'es plus connecté.");
+  else if (resultat.autreCompte) location.reload();
+  else if (resultat.interdit) refuser("Cette page est réservée à l'admin.");
+  else return false;
+  return true;
+}
+
+const comptes = brancherComptes({ moi: () => compte, surRefus });
+
+// Le bouton « Fermer la session » et sa confirmation prennent la place l'un de l'autre
+function demanderConfirmation(demandee) {
+  confirmation.hidden = !demandee;
+  btnFermer.hidden = demandee;
+}
+
+// textContent : un nom ne peut jamais être interprété comme du HTML
+function el(balise, texte = "", classe = "") {
+  const element = document.createElement(balise);
+  element.textContent = texte;
+  if (classe) element.className = classe;
+  return element;
+}
+
+function bouton(texte, classe, action) {
+  const element = el("button", texte, classe);
+  element.type = "button";
+  element.addEventListener("click", () => action(element));
+  return element;
+}
+
+function dessinerListe(id, idVide, donnees, dessiner) {
+  const signature = JSON.stringify(donnees);
+  if (signatures[id] === signature) return;
+  signatures[id] = signature;
+  document.getElementById(idVide).hidden = donnees.elements.length > 0;
+  document.getElementById(id).replaceChildren(...donnees.elements.map(dessiner));
+}
+
+function ligneEchange(echange) {
+  const ligne = el("li");
+  ligne.append(
+    el("strong", echange.eleve ?? "Compte supprimé"),
+    el("span", echange.correcteur ? ` corrigé par ${echange.correcteur}` : ""),
+    el("p", `${echange.exo} · ${ETATS_ECHANGE[echange.etat] ?? echange.etat} · depuis ${heureDe(echange.depuis)}`, "aide"),
+  );
+  const redessiner = (id) => {
+    aConfirmer = id;
+    afficherEchanges(echangesAffiches);
+  };
+  if (aConfirmer !== echange.id) {
+    ligne.append(bouton("Annuler l'échange", "secondaire", () => redessiner(echange.id)));
+    return ligne;
+  }
+  ligne.append(
+    el("p", "Annuler cet échange ? L'exo ne sera pas validé : l'élève devra relancer la recherche."),
+    bouton("Oui, annuler l'échange", "bouton", async (clique) => {
+      clique.disabled = true;
+      await envoyer("annuler_echange", { echange: echange.id });
+      redessiner(null);
+    }),
+    bouton("Garder l'échange", "secondaire", () => redessiner(null)),
+  );
+  return ligne;
+}
+
+function afficherEchanges(echanges) {
+  echangesAffiches = echanges;
+  dessinerListe("liste-echanges", "aucun-echange", { elements: echanges, aConfirmer }, ligneEchange);
+}
+
+function ligneEntre(compteEntre) {
+  const eleve = compteEntre.role === "eleve";
+  const ligne = el("li");
+  ligne.append(el("strong", `${compteEntre.prenom} ${compteEntre.nom}`));
+  const details = [
+    compteEntre.classe ? libelleClasse(compteEntre.classe) : eleve ? "sans classe" : "prof",
+    // seuls les élèves donnent signe de vie, depuis la page des exos
+    eleve ? (compteEntre.present ? "sur les exos" : "pas sur les exos") : null,
+  ];
+  ligne.append(
+    el("p", details.filter(Boolean).join(" · "), "aide"),
+    el("p", compteEntre.dernier_exo ? `Dernier exo réussi : ${compteEntre.dernier_exo}` : "Aucun exo réussi", "aide"),
+  );
+  return ligne;
+}
+
+function afficherSeance(seance) {
+  if (!seance) {
+    demanderConfirmation(false);
+    afficherEtat("sans-session");
+    return;
+  }
+  document.getElementById("seance-code").textContent = seance.code;
+  document.getElementById("seance-infos").textContent =
+    `Ouverte à ${heureDe(seance.ouverte_le)} · Entrés avec le code : ${seance.participants}`;
+  // « ?? [] » : tant que api/seance.php n'est pas à jour sur le serveur
+  if (!(seance.echanges ?? []).some((e) => e.id === aConfirmer)) aConfirmer = null;
+  afficherEchanges(seance.echanges ?? []);
+  dessinerListe("liste-entres", "aucun-entre", { elements: seance.entres ?? [] }, ligneEntre);
+  afficherEtat("session-ouverte");
+}
+
+function envoyer(action, extra = {}) {
+  file = file.then(async () => {
+    if (!compte) return;
+    clearTimeout(minuteur);
+    const resultat = await appelerSeance(compte.id, action, extra);
+    if (!compte) return;
+    if (resultat.ok) {
+      afficherMessage();
+      afficherSeance(resultat.seance);
+    } else if (surRefus(resultat)) {
+      return;
+    } else {
+      // Panne : on garde l'écran, avec le message, et on réessaie
+      document.getElementById("chargement").hidden = true;
+      afficherMessage(resultat.erreur);
+    }
+    minuteur = setTimeout(() => envoyer("etat"), DELAI);
+  });
+  return file;
+}
+
+// Le bouton reste bloqué pendant l'envoi
+function surClic(id, action) {
+  const bouton = document.getElementById(id);
+  bouton.addEventListener("click", async () => {
+    bouton.disabled = true;
+    await envoyer(action);
+    demanderConfirmation(false);
+    bouton.disabled = false;
+  });
+}
+
+surClic("btn-ouvrir", "ouvrir");
+surClic("btn-confirmer-fermeture", "fermer");
+btnFermer.addEventListener("click", () => demanderConfirmation(true));
+document.getElementById("btn-annuler-fermeture").addEventListener("click", () => demanderConfirmation(false));
+
+document.getElementById("btn-deconnexion").addEventListener("click", async () => {
+  const resultat = await seDeconnecter();
+  if (resultat.ok) {
+    definirCompteCourant(null);
+    location.assign(ACCUEIL);
+  } else {
+    afficherMessage(resultat.erreur);
+  }
+});
+
+const { disponible, utilisateur } = await quiEstConnecte();
+if (!disponible) refuser("Les comptes ne répondent pas. Recharge la page dans un instant.");
+else if (!utilisateur) refuser("Connecte-toi d'abord sur l'accueil.");
+else if (utilisateur.role !== "admin") refuser("Cette page est réservée à l'admin.");
+else {
+  compte = utilisateur;
+  definirCompteCourant(utilisateur.id);
+  envoyer("etat");
+}

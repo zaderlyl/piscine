@@ -8,6 +8,8 @@ import {
   recupererCompte,
   demanderNouveauCode,
   changerClasse,
+  appelerSeance,
+  appelerComptes,
   verifierConfirmation,
   pageRetour,
 } from "./compte-api.js";
@@ -183,4 +185,40 @@ test("changerClasse : envoie le compte et la classe, signale la session perdue o
     const r = await changerClasse(1, "x", fauxServeur([statut, { erreur: "Non." }]).fetcher);
     assert.deepEqual([r.ok, r.erreur, r.deconnecte, r.autreCompte], [false, "Non.", deconnecte, autreCompte]);
   }
+});
+
+test("appelerSeance : état reçu, et les refus sont distingués", async () => {
+  const etat = { ok: true, acces: true, ouverte: true, seance: null };
+  const serveur = fauxServeur([200, etat]);
+  assert.deepEqual(await appelerSeance(1, "rejoindre", { code: "ABC234" }, serveur.fetcher), etat);
+  assert.equal(serveur.appels[0].url, adresseApi("seance.php"));
+  assert.deepEqual(JSON.parse(serveur.appels[0].options.body), { utilisateur: 1, action: "rejoindre", code: "ABC234" });
+
+  for (const [statut, drapeau] of [[401, "deconnecte"], [403, "interdit"], [409, "autreCompte"]]) {
+    const refus = await appelerSeance(1, "ouvrir", {}, fauxServeur([statut, { erreur: "Non." }]).fetcher);
+    assert.equal(refus.ok, false);
+    assert.equal(refus.erreur, "Non.");
+    assert.deepEqual(
+      ["deconnecte", "interdit", "autreCompte"].filter((d) => refus[d]),
+      [drapeau],
+    );
+  }
+  assert.equal((await appelerSeance(1, "etat", {}, sansReseau)).ok, false);
+});
+
+test("appelerComptes : la liste, et un mot de passe refusé n'est pas un accès interdit", async () => {
+  const comptes = [{ id: 2 }];
+  const serveur = fauxServeur([200, { ok: true, comptes }]);
+  const extra = { compte: 2, mot_de_passe: "m" };
+  assert.deepEqual(await appelerComptes(1, "supprimer", extra, serveur.fetcher), { ok: true, comptes });
+  assert.equal(serveur.appels[0].url, adresseApi("comptes.php"));
+  assert.deepEqual(JSON.parse(serveur.appels[0].options.body), { utilisateur: 1, action: "supprimer", ...extra });
+
+  const refus = (statut, corps) => appelerComptes(1, "liste", {}, fauxServeur([statut, corps]).fetcher);
+  assert.equal((await refus(403, { erreur: "Réservé." })).interdit, true);
+  const mauvais = await refus(403, { erreur: "Non.", erreurs: { mot_de_passe: "Non." } });
+  assert.equal(mauvais.interdit, false);
+  assert.equal(mauvais.erreur, "Non.");
+  assert.equal((await refus(401, { erreur: "x" })).deconnecte, true);
+  assert.equal((await refus(404, { erreur: "Ce compte n'existe plus." })).disparu, true);
 });

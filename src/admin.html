@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="stylesheet" href="style.css">
+  <title>Piscine · Admin</title>
+</head>
+<body class="page-compte">
+  <main>
+    <h1>Panneau admin</h1>
+
+    <p id="chargement">Chargement…</p>
+    <p id="message" role="alert" hidden></p>
+
+    <!-- Pas connecté, pas admin ou serveur en panne : le texte dit lequel -->
+    <section id="refus" hidden>
+      <p id="refus-texte"></p>
+      <a class="bouton" href="../index.html">Retour à l'accueil</a>
+    </section>
+
+    <section id="sans-session" hidden>
+      <p>Aucune session ouverte.</p>
+      <button id="btn-ouvrir" class="bouton" type="button">Ouvrir une session</button>
+    </section>
+
+    <section id="session-ouverte" hidden>
+      <p>Code de la session, à donner aux élèves :</p>
+      <p id="seance-code"></p>
+      <p id="seance-infos" class="aide"></p>
+
+      <h2>Échanges PTP en cours</h2>
+      <p id="aucun-echange" class="aide">Aucun échange en cours.</p>
+      <ul id="liste-echanges" class="liste-admin"></ul>
+
+      <h2>Entrés dans la session</h2>
+      <p id="aucun-entre" class="aide">Personne pour le moment.</p>
+      <ul id="liste-entres" class="liste-admin"></ul>
+
+      <button id="btn-fermer" class="secondaire" type="button">Fermer la session</button>
+      <div id="confirmer-fermeture" hidden>
+        <p>Fermer la session ? Ce code ne fonctionnera plus.</p>
+        <button id="btn-confirmer-fermeture" class="bouton" type="button">Oui, fermer la session</button>
+        <button id="btn-annuler-fermeture" class="secondaire" type="button">Annuler</button>
+      </div>
+    </section>
+
+    <section id="comptes" hidden>
+      <h2>Comptes</h2>
+      <button id="btn-comptes" class="secondaire" type="button" aria-expanded="false">Voir les comptes</button>
+      <p id="comptes-retour" role="status"></p>
+      <ul id="liste-comptes" class="liste-admin" hidden></ul>
+    </section>
+
+    <footer id="pied" hidden>
+      <a href="index.html">Voir les exos</a>
+      <button id="btn-deconnexion" class="lien" type="button">Se déconnecter</button>
+    </footer>
+  </main>
+  <script type="module" src="admin.js"></script>
+</body>
+</html>

@@ -19,7 +19,7 @@ python3 -m http.server 8000
 
 URL : http://localhost:8000/src/
 
-Sans PHP, les comptes ne répondent pas : les exos s'ouvrent avec l'avertissement « Comptes indisponibles ». Pour tester les comptes, voir [Serveur PHP et base de données](#serveur-php-et-base-de-données).
+Sans PHP, les comptes ne répondent pas : les exos s'ouvrent avec l'avertissement « Comptes indisponibles ». Cela ne marche **que sur ton ordinateur** (`localhost` ou `127.0.0.1`) : à une autre adresse, par exemple depuis un téléphone sur le même réseau, les exos restent masqués. Pour tester les comptes, voir [Serveur PHP et base de données](#serveur-php-et-base-de-données).
 
 ⚠️ Ce serveur Python **n'exécute pas le PHP : il envoie les fichiers tels quels**, y compris `api/config.local.php` et son mot de passe, s'il existe sur ton poste. Par défaut, il est aussi joignable par les autres machines du réseau. Dans ce cas, ajoute `--bind 127.0.0.1` à la commande.
 
@@ -104,7 +104,11 @@ php -S localhost:8000
 
 Sous Windows, avec XAMPP, utilise `C:\xampp\php\php.exe -S localhost:8000` si `php` n'est pas reconnu.
 
-URL de l'accueil (connexion) : http://localhost:8000/ ; les exos : http://localhost:8000/src/ ; l'API : http://localhost:8000/api/.
+URL de l'accueil (connexion) : http://localhost:8000/ ; les exos : http://localhost:8000/src/ ; le panneau admin : http://localhost:8000/src/admin.html ; l'API : http://localhost:8000/api/.
+
+**5. Ouvrir une session de cours**
+
+Avec les comptes, les exos demandent le code d'une session. Crée un compte, donne-lui le rôle admin (voir [serveur-et-comptes.md](serveur-et-comptes.md#le-panneau-admin)), puis ouvre une session depuis le panneau. Le compte admin accède aux exos sans code ; les autres le saisissent après la connexion.
 
 ### Sur le serveur de l'IUT
 
@@ -117,7 +121,7 @@ Le serveur de l'IUT fait tourner PHP et MySQL : c'est là que l'API est testée 
 - les fichiers `index.html` (l'accueil) et `confidentialite.html` de la racine ;
 - les dossiers `api/`, `base/`, `src/`, `exos/` et `assets/`.
 
-N'envoie jamais ton `api/config.local.php` local : celui du serveur est différent (étape 3). Après une mise à jour, recharge sans cache (Cmd+Shift+R). L'adresse du site est `https://<serveur>/~<identifiant>/piscine/`.
+Passe les nouvelles migrations **avant** d'envoyer les fichiers. N'envoie jamais ton `api/config.local.php` local : celui du serveur est différent (étape 3). Après une mise à jour, recharge sans cache (Cmd+Shift+R). L'adresse du site est `https://<serveur>/~<identifiant>/piscine/`.
 
 **3. Créer `api/config.local.php`** sur le serveur, à partir de `config.exemple.php` :
 
@@ -161,7 +165,7 @@ Une erreur `500` « Erreur du serveur » cache la vraie cause, écrite dans `err
 
 ## Tester un échange PTP
 
-Il faut le serveur PHP et la base (migrations 003 et 004 comprises), en local ou sur le serveur de l'IUT, et **deux comptes élèves**.
+Il faut le serveur PHP et la base (migrations 003, 004 et 006 comprises), en local ou sur le serveur de l'IUT, **deux comptes élèves** et un compte admin. L'admin ouvre une session, et les deux élèves y entrent avec son code.
 
 1. Dans `api/config.local.php` (celui de la machine testée), mets `'ptp_toujours' => true` : chaque exo éligible validé déclenche alors un échange. Une erreur de syntaxe dans ce fichier met toute l'API en erreur 500.
 2. Ouvre une **fenêtre normale et une fenêtre privée** (deux fenêtres normales partagent la même connexion), avec un compte dans chacune, sur un exo éligible.

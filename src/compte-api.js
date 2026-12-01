@@ -129,6 +129,46 @@ export async function envoyerProgression(utilisateur, progression, fetcher) {
   );
 }
 
+// La session de cours (voir api/seance.php). action : etat, rejoindre ({ code }), ouvrir ou fermer.
+// { ok: true, acces, ouverte, seance } ou un échec, avec « deconnecte », « autreCompte »
+// ou « interdit » (action réservée à l'admin).
+export async function appelerSeance(utilisateur, action, extra = {}, fetcher = fetch) {
+  const reponse = await appelerApi(
+    "seance.php",
+    { methode: "POST", corps: { utilisateur, action, ...extra } },
+    fetcher,
+  );
+  const { acces, ouverte, seance } = reponse?.donnees ?? {};
+  if (reponse?.statut === 200 && typeof acces === "boolean") return { ok: true, acces, ouverte, seance };
+  return {
+    ...echec(reponse),
+    deconnecte: reponse?.statut === 401,
+    autreCompte: reponse?.statut === 409,
+    interdit: reponse?.statut === 403,
+  };
+}
+
+// Les comptes du panneau admin (voir api/comptes.php). action : liste, ou supprimer
+// ({ compte, mot_de_passe }). { ok: true, comptes } ou un échec, avec « deconnecte »,
+// « autreCompte », « interdit » (pas admin) ou « disparu » (compte déjà supprimé).
+export async function appelerComptes(utilisateur, action, extra = {}, fetcher = fetch) {
+  const reponse = await appelerApi(
+    "comptes.php",
+    { methode: "POST", corps: { utilisateur, action, ...extra } },
+    fetcher,
+  );
+  const comptes = reponse?.donnees.comptes;
+  if (reponse?.statut === 200 && Array.isArray(comptes)) return { ok: true, comptes };
+  return {
+    ...echec(reponse),
+    deconnecte: reponse?.statut === 401,
+    autreCompte: reponse?.statut === 409,
+    // un mot de passe incorrect répond aussi 403, mais désigne son champ
+    interdit: reponse?.statut === 403 && !reponse.donnees.erreurs?.mot_de_passe,
+    disparu: reponse?.statut === 404 && Boolean(reponse.donnees.erreur),
+  };
+}
+
 // Les échanges PTP (voir api/ptp.php). La réponse brute est rendue à ptp.js, qui la traite.
 export function appelerPtp(corps, fetcher) {
   return appelerApi("ptp.php", { methode: "POST", corps }, fetcher);

@@ -757,6 +757,39 @@ font-family: sans-serif;
   cursor: pointer;
 }
 
+/* La page des exos reste masquée tant que l'accès n'est pas vérifié (src/compte-exos.js).
+   « visibility » garde les tailles : l'éditeur se construit normalement derrière. */
+body.verrouille > :not(#verrou, #message-reseau) {
+  visibility: hidden;
+}
+
+body:not(.verrouille) > #verrou {
+  display: none;
+}
+
+#verrou {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px;
+  text-align: center;
+  font-family: sans-serif;
+}
+
+#verrou-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+#verrou-actions[hidden] {
+  display: none;
+}
+
 /* Cours seul : le cours occupe toute la page, sans éditeur ni colonne de droite */
 body.cours-seul {
   grid-template-columns: 1fr;
@@ -921,6 +954,61 @@ body.page-compte {
   font-size: 22px;
   text-align: center;
   user-select: all; /* un clic sélectionne tout le code */
+}
+
+.page-compte #seance-code {
+  padding: 16px 8px;
+  border: 1px dashed #888;
+  border-radius: 4px;
+  background: white;
+  font-family: monospace;
+  font-size: 48px;
+  letter-spacing: 6px;
+  text-align: center;
+  user-select: all;
+}
+
+/* Panneau admin : les listes */
+#comptes {
+  margin-top: 24px;
+  border-top: 1px solid #ddd;
+}
+
+.page-compte #comptes-retour:empty {
+  display: none;
+}
+
+.liste-admin form button[type="submit"] {
+  background: #c62828;
+}
+
+#session-ouverte h2,
+#comptes h2 {
+  margin: 24px 0 4px;
+  font-size: 18px;
+}
+
+.liste-admin {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.liste-admin li {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background: white;
+  overflow-wrap: anywhere;
+}
+
+.liste-admin p {
+  margin: 4px 0 0;
+}
+
+#liste-entres + button {
+  margin-top: 24px;
 }
 
 .page-compte .lien {
