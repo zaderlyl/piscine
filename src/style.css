@@ -1,3 +1,32 @@
+/* ---- Thème Ambre (thème par défaut) ----
+   Mêmes noms et mêmes valeurs que la collection « Thème » de la maquette Figma (mode Ambre).
+   Pour l'instant, aucune règle ne les utilise : elles s'y brancheront écran par écran. */
+:root {
+  --fond-app: #0b0a09;
+  --fond-menu: #100f0d;
+  --fond-panneau: #161411;
+  --fond-releve: #201d18;
+  --fond-editeur: #110f0d;
+  --fond-barre-code: #2e2a22;
+  --bordure: #2b2721;
+  --texte: #f5f1ea;
+  --texte-secondaire: #b0a89a;
+  --texte-discret: #70695d;
+  --accent: #f5a524;
+  --sur-accent: #1a1203;
+  --accent-doux: #2a2110;
+  --succes: #4ade80;
+  --danger: #f87171;
+  --fond-apercu: #ffffff;
+
+  /* Polices du système, sans fichier à charger */
+  --police: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --police-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --rayon-champ: 10px;
+  --rayon-carte: 16px;
+}
+
 body {
   margin: 0;
   height: 100vh;
