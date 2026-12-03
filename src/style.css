@@ -32,10 +32,14 @@ body {
   height: 100vh;
   display: grid;
   grid-template-columns: var(--largeur-gauche, 1fr) 6px 1fr;
+  background: var(--fond-app);
+  color: var(--texte);
+  color-scheme: dark;
+  font-family: var(--police);
 }
 
 .barre {
-  background: #ccc;
+  background: var(--bordure);
   flex: none;
 }
 
@@ -49,7 +53,7 @@ body {
 }
 
 .barre:hover {
-  background: #999;
+  background: var(--accent);
 }
 
 #editeur {
@@ -61,24 +65,64 @@ body {
 #enonce {
   max-height: 160px;
   overflow: auto;
-  padding: 8px 12px;
-  background: #fffbe6;
-font-family: sans-serif;
+  padding: 12px 16px;
+  background: var(--fond-panneau);
+  color: var(--texte);
+  font-family: var(--police);
+  line-height: 1.5;
+}
+
+#enonce h1, #enonce h2, #enonce h3 {
+  color: var(--texte);
+}
+
+#enonce a {
+  color: var(--accent);
+}
+
+#enonce code {
+  font-family: var(--police-code);
+  background: var(--fond-releve);
+  color: var(--accent);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+#enonce pre {
+  background: var(--fond-editeur);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-champ);
+  padding: 10px 12px;
+  overflow: auto;
+}
+
+#enonce pre code {
+  background: none;
+  padding: 0;
+  color: var(--texte);
 }
 
 #onglets {
   display: flex;
-  background: #eee;
+  background: var(--fond-menu);
+  border-bottom: 1px solid var(--bordure);
 }
 
 #onglets button {
   border: 0;
+  border-bottom: 2px solid transparent;
   background: none;
+  color: var(--texte-secondaire);
+  font-family: var(--police);
   padding: 8px 14px;
   cursor: pointer;
 }
+#onglets button:hover {
+  color: var(--texte);
+}
 #onglets button.actif {
-  background: white;
+  color: var(--texte);
+  border-bottom-color: var(--accent);
   font-weight: bold;
 }
 
@@ -189,18 +233,27 @@ font-family: sans-serif;
 
 #doc-onglet {
   display: flex;
-  background: #eee;
+  background: var(--fond-menu);
+  border-bottom: 1px solid var(--bordure);
 }
 
 #doc-onglet button {
   border: 0;
+  border-bottom: 2px solid transparent;
   background: none;
+  color: var(--texte-secondaire);
+  font-family: var(--police);
   padding: 6px 12px;
   cursor: pointer;
 }
 
+#doc-onglet button:hover {
+  color: var(--texte);
+}
+
 #doc-onglet button.actif {
-  background: #fffbe6;
+  color: var(--texte);
+  border-bottom-color: var(--accent);
   font-weight: bold;
 }
 
@@ -591,11 +644,11 @@ font-family: sans-serif;
 #navigation-exos {
   display: flex;
   align-items: center;
-  background: #f7f7f7;
-  border-bottom: 1px solid #ddd;
+  background: var(--fond-menu);
+  border-bottom: 1px solid var(--bordure);
   padding: 6px 12px;
   position: relative;
-  font-family: sans-serif;
+  font-family: var(--police);
 }
 
 .groupe-menu-exos {
@@ -606,31 +659,31 @@ font-family: sans-serif;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: white;
-  border: 1px solid #ccc;
-  border-radius: 4px;
+  background: var(--fond-panneau);
+  border: 1px solid var(--bordure);
+  border-radius: 8px;
   padding: 5px 10px;
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  color: #333;
+  color: var(--texte);
+  font-family: var(--police);
 }
 
 .declencheur-menu-exos:hover {
-  background: #fdfdfd;
-  border-color: #aaa;
+  background: var(--fond-releve);
 }
 
 .declencheur-menu-exos.ouvert {
-  border-color: #1565c0;
+  border-color: var(--accent);
 }
 
 .chevron-menu {
   display: inline-block;
   width: 5px;
   height: 5px;
-  border-right: 2px solid #555;
-  border-bottom: 2px solid #555;
+  border-right: 2px solid var(--texte-secondaire);
+  border-bottom: 2px solid var(--texte-secondaire);
   transform: rotate(45deg);
   transition: transform 0.15s ease;
   margin-top: -2px;
@@ -646,10 +699,10 @@ font-family: sans-serif;
   top: calc(100% + 4px);
   left: 0;
   z-index: 1000;
-  background: white;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+  background: var(--fond-panneau);
+  border: 1px solid var(--bordure);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
   min-width: 250px;
   max-height: 380px;
   overflow-y: auto;
@@ -660,9 +713,9 @@ font-family: sans-serif;
   font-size: 11px;
   font-weight: bold;
   text-transform: uppercase;
-  color: #777;
-  background: #fafafa;
-  border-bottom: 1px solid #eee;
+  color: var(--texte-secondaire);
+  background: var(--fond-menu);
+  border-bottom: 1px solid var(--bordure);
 }
 
 .liste-menu-exos {
@@ -686,16 +739,16 @@ font-family: sans-serif;
   text-align: left;
   font-size: 13px;
   cursor: pointer;
-  font-family: sans-serif;
-  color: #222;
+  font-family: var(--police);
+  color: var(--texte);
 }
 
 .btn-choix-exo:hover:not(:disabled) {
-  background: #f0f4f8;
+  background: var(--fond-releve);
 }
 
 .btn-choix-exo.actif {
-  background: #e3f2fd;
+  background: var(--accent-doux);
   font-weight: bold;
 }
 
@@ -713,26 +766,26 @@ font-family: sans-serif;
 }
 
 .badge-etat-exo.etat-valide {
-  background: #e8f5e9;
-  color: #2e7d32;
-  border-color: #c8e6c9;
+  background: rgba(74, 222, 128, 0.12);
+  color: var(--succes);
+  border-color: rgba(74, 222, 128, 0.3);
 }
 
 .badge-etat-exo.etat-courant {
-  background: #e3f2fd;
-  color: #1565c0;
-  border-color: #bbdefb;
+  background: var(--accent-doux);
+  color: var(--accent);
+  border-color: var(--accent);
 }
 
 .badge-etat-exo.etat-accessible {
-  background: #fff8e1;
-  color: #f57f17;
-  border-color: #ffe082;
+  background: var(--fond-releve);
+  color: var(--texte);
+  border-color: var(--bordure);
 }
 
 .badge-etat-exo.etat-non-valide {
-  background: #fff3e0;
-  color: #e65100;
+  background: rgba(248, 113, 113, 0.12);
+  color: var(--danger);
 }
 
 /* Entraînement défile seul pour laisser le parcours visible */
@@ -747,9 +800,9 @@ font-family: sans-serif;
 }
 
 .badge-etat-exo.etat-verrouille {
-  background: #f5f5f5;
-  color: #888;
-  border-color: #e0e0e0;
+  background: var(--fond-panneau);
+  color: var(--texte-discret);
+  border-color: var(--bordure);
 }
 
 .sql-table-nom {
