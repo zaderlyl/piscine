@@ -373,27 +373,29 @@ body {
   align-items: center;
   gap: 8px;
   padding: 6px 12px;
-  background: #f8f8f8;
-  border-top: 1px solid #ddd;
-  font-family: sans-serif;
+  background: var(--fond-menu);
+  border-top: 1px solid var(--bordure);
+  color: var(--texte-secondaire);
+  font-family: var(--police);
   font-size: 12px;
   flex: none;
 }
 
 #barre-progression button {
-  border: 1px solid #ccc;
-  background: #fff;
-  border-radius: 4px;
+  border: 1px solid var(--bordure);
+  background: var(--fond-panneau);
+  border-radius: 8px;
   padding: 4px 10px;
   font-size: 12px;
-  color: #333;
+  font-family: var(--police);
+  color: var(--texte);
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s;
 }
 
 #barre-progression button:hover {
-  background: #eee;
-  border-color: #bbb;
+  background: var(--fond-releve);
+  border-color: var(--texte-discret);
 }
 
 /* Compte connecté (ou avertissement), à droite de la barre de progression */
@@ -405,7 +407,7 @@ body {
 }
 
 #zone-compte .alerte-compte {
-  color: #8a5300;
+  color: var(--accent);
 }
 
 #msg-progression {
@@ -414,11 +416,11 @@ body {
 }
 
 #msg-progression.succes {
-  color: #2e7d32;
+  color: var(--succes);
 }
 
 #msg-progression.erreur {
-  color: #c62828;
+  color: var(--danger);
 }
 
 /* Panneau de schéma de base de données (panneaux: [enonce, schema]) */
@@ -610,18 +612,24 @@ body {
 
 /* Bouton « Valider mon exo » des exos avec PTP */
 #onglets button.valider-exo {
-  background: #1d76db;
-  color: #fff;
+  background: var(--accent);
+  color: var(--sur-accent);
   font-weight: bold;
+  border-bottom-color: transparent;
+}
+
+#onglets button.valider-exo:hover:not(:disabled) {
+  color: var(--sur-accent);
+  filter: brightness(1.08);
 }
 
 #onglets button.valider-exo:disabled {
   background: none;
-  color: #2e7d32;
+  color: var(--succes);
 }
 
 #onglets button.valider-exo.non-valide:disabled {
-  color: #e65100;
+  color: var(--danger);
 }
 
 #onglets button.valider-exo.cache {
@@ -826,10 +834,10 @@ body {
   justify-content: center;
   gap: 16px;
   padding: 14px 20px;
-  background: #fff4e5;
-  border-bottom: 2px solid #f0a020;
-  color: #5c3a00;
-  font-family: sans-serif;
+  background: var(--accent-doux);
+  border-bottom: 2px solid var(--accent);
+  color: var(--texte);
+  font-family: var(--police);
   font-size: 15px;
 }
 
@@ -863,7 +871,22 @@ body:not(.verrouille) > #verrou {
   gap: 12px;
   padding: 16px;
   text-align: center;
-  font-family: sans-serif;
+  font-family: var(--police);
+  color: var(--texte);
+}
+
+#verrou a {
+  color: var(--accent);
+}
+
+#verrou button {
+  border: 1px solid var(--bordure);
+  background: var(--fond-panneau);
+  color: var(--texte);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-family: var(--police);
+  cursor: pointer;
 }
 
 #verrou-actions {
