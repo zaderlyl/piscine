@@ -497,13 +497,14 @@ body {
   max-height: calc(100vh - 40px);
   overflow: auto;
   box-sizing: border-box;
-  background: #fff;
-  border: 2px solid #1d76db;
-  border-radius: 8px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  background: var(--fond-panneau);
+  color: var(--texte);
+  border: 1px solid var(--accent);
+  border-radius: var(--rayon-carte);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
   padding: 16px;
   z-index: 1000;
-  font-family: sans-serif;
+  font-family: var(--police);
 }
 
 /* Pendant un échange : toute la page est couverte */
@@ -512,32 +513,39 @@ body {
   width: auto;
   max-height: none;
   display: flex;
-  background: rgba(20, 30, 45, 0.85);
+  background: rgba(11, 10, 9, 0.9);
   border: 0;
   border-radius: 0;
+  box-shadow: none;
 }
 
 #ptp-modal.bloquant .ptp-boite {
   margin: auto;
   width: min(480px, 100%);
   box-sizing: border-box;
-  background: #fff;
-  border-radius: 8px;
-  padding: 20px;
+  background: var(--fond-panneau);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-carte);
+  padding: 24px;
 }
 
 .ptp-explication {
   max-height: 50vh;
   overflow: auto;
   margin-bottom: 12px;
-  line-height: 1.4;
+  line-height: 1.5;
 }
 
 .ptp-explication pre {
   overflow: auto;
   padding: 8px 12px;
-  background: #f0f4f8;
-  border-radius: 4px;
+  background: var(--fond-editeur);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-champ);
+}
+
+.ptp-explication code {
+  font-family: var(--police-code);
 }
 
 #ptp-modal.cache {
@@ -546,14 +554,15 @@ body {
 
 .ptp-boite h3 {
   margin: 0 0 8px;
-  font-size: 1.05rem;
-  color: #1d76db;
+  font-size: 1.1rem;
+  color: var(--texte);
 }
 
 .ptp-boite p {
   margin: 6px 0 10px;
   font-size: 0.95rem;
-  line-height: 1.4;
+  line-height: 1.5;
+  color: var(--texte-secondaire);
 }
 
 .ptp-boite p:empty {
@@ -561,28 +570,36 @@ body {
 }
 
 .ptp-boite .ptp-retour {
-  color: #c62828;
+  color: var(--danger);
 }
 
+/* Le code à échanger : cadre orange, comme le code de récupération */
 .ptp-boite .ptp-code {
   font-size: 1.8rem;
   font-weight: bold;
   letter-spacing: 0.25em;
-  background: #f0f4f8;
-  padding: 8px 12px;
-  border-radius: 4px;
+  background: var(--accent-doux);
+  border: 1px solid var(--accent);
+  padding: 12px;
+  border-radius: var(--rayon-champ);
   text-align: center;
-  margin: 8px 0;
-  color: #0b4a8b;
-  font-family: monospace;
+  margin: 12px 0;
+  color: var(--accent);
+  font-family: var(--police-code);
 }
 
 .ptp-boite button {
-  padding: 6px 12px;
-  border: 1px solid #bbb;
-  background: #fafafa;
-  border-radius: 4px;
+  padding: 8px 14px;
+  border: 1px solid var(--bordure);
+  background: var(--fond-releve);
+  color: var(--texte);
+  font-family: var(--police);
+  border-radius: var(--rayon-champ);
   cursor: pointer;
+}
+
+.ptp-boite button:hover:not(:disabled) {
+  border-color: var(--texte-discret);
 }
 
 .ptp-boite button + button {
@@ -590,9 +607,10 @@ body {
 }
 
 .ptp-boite button.principal {
-  background: #1d76db;
-  color: #fff;
-  border-color: #1d76db;
+  background: var(--accent);
+  color: var(--sur-accent);
+  border-color: var(--accent);
+  font-weight: bold;
 }
 
 .ptp-boite button:disabled {
@@ -601,13 +619,21 @@ body {
 }
 
 .ptp-boite input[type="text"] {
-  padding: 6px;
+  padding: 8px;
   margin-right: 8px;
   font-size: 1.1rem;
   width: 14ch;
   letter-spacing: 0.15em;
-  border: 1px solid #ccc;
-  border-radius: 4px;
+  background: var(--fond-editeur);
+  color: var(--texte);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-champ);
+  font-family: var(--police-code);
+}
+
+.ptp-boite input[type="text"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 
 /* Bouton « Valider mon exo » des exos avec PTP */
