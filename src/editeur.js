@@ -9,6 +9,9 @@ import { lineNumbers } from "https://esm.sh/@codemirror/view@^6.0.0?target=es202
 // Même adresse que celle utilisée en interne par codemirror : esm.sh ne charge ainsi qu'une
 // seule copie de @codemirror/autocomplete (sinon acceptCompletion ne voit aucune suggestion).
 import { acceptCompletion } from "https://esm.sh/@codemirror/autocomplete@^6.0.0?target=es2022";
+// Même principe : une seule copie de @codemirror/language et de @lezer/highlight.
+import { HighlightStyle, syntaxHighlighting } from "https://esm.sh/@codemirror/language@^6.0.0?target=es2022";
+import { tags as t } from "https://esm.sh/@lezer/highlight@^1.0.0?target=es2022";
 import { emmetTab } from "./emmet.js";
 
 // Tab valide la suggestion ouverte, comme Entrée. Sans suggestion, Tab garde son comportement
@@ -30,11 +33,41 @@ const fichier = {
   "index.php": php,
 };
 
-const theme = EditorView.theme({
-  "&": {
-    height: "100%",
+// Thème Ambre : mêmes couleurs que les variables de style.css (CodeMirror ne lit pas var() dans
+// sa coloration, donc les valeurs sont recopiées ici).
+const themeAmbre = EditorView.theme(
+  {
+    "&": { height: "100%", backgroundColor: "#110f0d", color: "#f5f1ea" },
+    ".cm-content": { caretColor: "#f5a524", fontFamily: 'ui-monospace, "SF Mono", Menlo, Consolas, monospace' },
+    ".cm-cursor, .cm-dropCursor": { borderLeftColor: "#f5a524" },
+    "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection": {
+      backgroundColor: "#2a2110",
+    },
+    ".cm-activeLine": { backgroundColor: "#161411" },
+    ".cm-gutters": { backgroundColor: "#110f0d", color: "#70695d", border: "none", borderRight: "1px solid #2b2721" },
+    ".cm-activeLineGutter": { backgroundColor: "#161411", color: "#b0a89a" },
+    ".cm-tooltip": { backgroundColor: "#161411", border: "1px solid #2b2721", color: "#f5f1ea" },
+    ".cm-tooltip-autocomplete ul li[aria-selected]": { backgroundColor: "#2a2110", color: "#f5f1ea" },
+    "&.cm-focused .cm-matchingBracket": { backgroundColor: "#2a2110", outline: "1px solid #f5a524" },
   },
-});
+  { dark: true },
+);
+
+const coloration = HighlightStyle.define([
+  { tag: [t.keyword, t.operatorKeyword, t.controlKeyword, t.definitionKeyword], color: "#f5a524" },
+  { tag: [t.tagName, t.angleBracket], color: "#f5a524" },
+  { tag: [t.attributeName, t.propertyName], color: "#e8c27a" },
+  { tag: [t.string, t.attributeValue], color: "#4ade80" },
+  { tag: [t.number, t.bool, t.null, t.atom], color: "#f0925c" },
+  { tag: [t.comment, t.lineComment, t.blockComment], color: "#70695d", fontStyle: "italic" },
+  { tag: [t.function(t.variableName), t.function(t.propertyName), t.className, t.typeName], color: "#7cc4f0" },
+  { tag: [t.variableName, t.name], color: "#f5f1ea" },
+  { tag: [t.operator, t.punctuation, t.bracket, t.separator], color: "#b0a89a" },
+  { tag: [t.regexp, t.escape, t.special(t.string)], color: "#f87171" },
+  { tag: t.invalid, color: "#f87171" },
+]);
+
+const theme = [themeAmbre, syntaxHighlighting(coloration)];
 
 // Crée un éditeur et un onglet par fichier.
 // brouillon = { fichier: texte } ; surChangement(vue) est appelée à chaque modification.
