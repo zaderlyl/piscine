@@ -13,3 +13,4 @@ N'ajoute que ton propre nom, ou celui d'une personne qui a donné son accord.
 ## Liste
 
 - Mathyas AMOROS VAUCLAIRE
+- Lino VOLLE
