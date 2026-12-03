@@ -1161,6 +1161,28 @@ body.page-compte {
   line-height: 1.45;
 }
 
+/* Pastille d'état « Session fermée » */
+.pastille {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 6px 12px;
+  border: 1px solid var(--bordure);
+  border-radius: 999px;
+  background: var(--fond-releve);
+  color: var(--texte-secondaire);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pastille .point {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--texte-discret);
+}
+
 #form-code input {
   font-size: 20px;
   font-weight: 600;

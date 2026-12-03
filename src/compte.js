@@ -90,9 +90,10 @@ async function suivreSession(demande) {
     ? ["Vérification impossible", "Impossible de vérifier la session. Nouvel essai dans quelques secondes."]
     : resultat.ouverte
       ? ["Entre le code de la session", "Le code est donné au début de la session, pour accéder aux exos."]
-      : ["Aucune session ouverte pour le moment", "Les exos s'ouvriront avec le code donné au début de la session."];
+      : ["Aucune session ouverte pour le moment", "Les exos s'ouvriront avec le code donné au début de la session. Cette page se met à jour toute seule."];
   document.getElementById("acces-titre").textContent = titre;
   document.getElementById("acces-texte").textContent = texte;
+  document.getElementById("acces-etat").hidden = !(resultat.ok && !resultat.ouverte);
   formCode.hidden = !(resultat.ok && resultat.ouverte);
   if (!resultat.ok) afficherMessage(resultat.erreur);
   else if (demande.panne) afficherMessage();
