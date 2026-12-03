@@ -1104,6 +1104,55 @@ body.page-compte {
   user-select: all;
 }
 
+/* Titre d'une carte de l'accueil */
+.page-acces h2 {
+  margin: 0 0 12px;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+/* Code de récupération : cadre orange, puis la consigne dans un encadré */
+#code-recuperation > p {
+  margin: 0 0 16px;
+  color: var(--texte-secondaire);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.page-compte #code-valeur {
+  padding: 20px 8px;
+  border: 1.5px solid var(--accent);
+  border-radius: 12px;
+  color: var(--accent);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 2px;
+}
+
+#code-recuperation .consigne {
+  margin: 0 0 16px;
+  padding: 16px;
+  border-radius: var(--rayon-champ);
+  background: var(--accent-doux);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+#code-recuperation .consigne p {
+  margin: 0;
+}
+
+#code-recuperation .consigne p + p {
+  margin-top: 6px;
+  color: var(--texte-secondaire);
+}
+
+#code-recuperation .aide {
+  margin: 0;
+  font-size: 12px;
+}
+
 /* Panneau admin : les listes */
 #comptes {
   margin-top: 24px;
