@@ -122,7 +122,7 @@ let utilisateurAffiche = null;
 function afficherConnecte(utilisateur) {
   utilisateurAffiche = utilisateur;
   ouvrirNouveauCode(false);
-  document.getElementById("nom-utilisateur").textContent = `${utilisateur.prenom} ${utilisateur.nom}`;
+  document.getElementById("prenom-utilisateur").textContent = utilisateur.prenom;
   const ligne = document.getElementById("classe-actuelle");
   ligne.textContent = utilisateur.classe ? `Classe : ${libelleClasse(utilisateur.classe)}` : "";
   ligne.hidden = !utilisateur.classe;

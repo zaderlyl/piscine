@@ -1189,6 +1189,28 @@ body.page-compte {
   letter-spacing: 4px;
 }
 
+/* Accueil connecté : la classe sous le titre, puis les actions rares sous un filet */
+#connecte .aide {
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+
+a.secondaire {
+  box-sizing: border-box;
+  text-align: center;
+  text-decoration: none;
+}
+
+.actions-rares {
+  margin-top: 24px;
+  padding-top: 8px;
+  border-top: 1px solid var(--bordure);
+}
+
+.actions-rares .lien {
+  color: var(--texte-secondaire);
+}
+
 /* Panneau admin : les listes */
 #comptes {
   margin-top: 24px;
