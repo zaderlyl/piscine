@@ -151,14 +151,15 @@
         </label>
         <p class="erreur-champ" data-champ="email" hidden></p>
 
-        <label>Prénom
-          <input type="text" name="prenom" autocomplete="given-name">
-        </label>
+        <div class="ligne-champs">
+          <label>Prénom
+            <input type="text" name="prenom" autocomplete="given-name">
+          </label>
+          <label>Nom
+            <input type="text" name="nom" autocomplete="family-name">
+          </label>
+        </div>
         <p class="erreur-champ" data-champ="prenom" hidden></p>
-
-        <label>Nom
-          <input type="text" name="nom" autocomplete="family-name">
-        </label>
         <p class="erreur-champ" data-champ="nom" hidden></p>
 
         <label>Classe
@@ -166,8 +167,9 @@
         </label>
         <p class="erreur-champ" data-champ="classe" hidden></p>
 
-        <label>Mot de passe (8 caractères minimum)
+        <label>Mot de passe
           <input type="password" name="mot_de_passe" autocomplete="new-password">
+          <small class="indice">8 caractères minimum</small>
         </label>
         <p class="erreur-champ" data-champ="mot_de_passe" hidden></p>
 
