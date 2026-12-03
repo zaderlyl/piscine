@@ -86,11 +86,13 @@ async function suivreSession(demande) {
   const resultat = await appelerSeance(demande.utilisateur.id, "etat");
   if (attente !== demande || sortDeLaFenetre(demande, resultat)) return;
 
-  document.getElementById("acces-texte").textContent = !resultat.ok
-    ? "Impossible de vérifier la session. Nouvel essai dans quelques secondes."
+  const [titre, texte] = !resultat.ok
+    ? ["Vérification impossible", "Impossible de vérifier la session. Nouvel essai dans quelques secondes."]
     : resultat.ouverte
-      ? "Entre le code donné au début de la session pour accéder aux exos."
-      : "Aucune session n'est ouverte pour le moment. Les exos s'ouvriront avec le code donné au début de la session.";
+      ? ["Entre le code de la session", "Le code est donné au début de la session, pour accéder aux exos."]
+      : ["Aucune session ouverte pour le moment", "Les exos s'ouvriront avec le code donné au début de la session."];
+  document.getElementById("acces-titre").textContent = titre;
+  document.getElementById("acces-texte").textContent = texte;
   formCode.hidden = !(resultat.ok && resultat.ouverte);
   if (!resultat.ok) afficherMessage(resultat.erreur);
   else if (demande.panne) afficherMessage();

@@ -1153,6 +1153,20 @@ body.page-compte {
   font-size: 12px;
 }
 
+/* Code de la session : texte d'aide, puis champ du code en grand */
+#acces-session > p {
+  margin: 0 0 16px;
+  color: var(--texte-secondaire);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+#form-code input {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 4px;
+}
+
 /* Panneau admin : les listes */
 #comptes {
   margin-top: 24px;
