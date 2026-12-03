@@ -847,21 +847,30 @@ body.page-compte {
   display: block;
   height: auto;
   min-height: 100vh;
-  font-family: sans-serif;
-  background: #f8f8f8;
-  color: #222;
+  font-family: var(--police);
+  background: var(--fond-app);
+  color: var(--texte);
+  color-scheme: dark; /* champs, listes et barres de défilement natifs en sombre */
 }
 
 .page-compte main {
-  max-width: 360px;
+  max-width: 440px;
   margin: 0 auto;
-  padding: 24px 16px 48px;
+  padding: 48px 16px 48px;
+}
+
+.page-compte a {
+  color: var(--accent);
 }
 
 .page-compte footer {
-  margin-top: 32px;
+  margin-top: 28px;
   font-size: 13px;
   text-align: center;
+}
+
+.page-compte footer a {
+  color: var(--texte-secondaire);
 }
 
 /* Page de texte (confidentialité) : plus large que les formulaires */
@@ -885,24 +894,75 @@ body.page-compte {
   display: none !important;
 }
 
+/* Marque : logo « P », nom et sous-titre, au-dessus de la carte */
+.marque {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 28px;
+  text-align: center;
+}
+
+.marque h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.marque p {
+  margin: 0;
+  color: var(--texte-secondaire);
+  font-size: 14px;
+}
+
+.logo {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: var(--accent);
+  color: var(--sur-accent);
+  font-size: 28px;
+  font-weight: 600;
+}
+
+/* Carte : l'accueil seulement (le panneau admin garde sa mise en page) */
+.page-acces main > section {
+  padding: 32px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-carte);
+  background: var(--fond-panneau);
+}
+
+/* Choix « Se connecter » / « Créer un compte » */
 .choix-formulaire {
   display: flex;
-  margin-bottom: 16px;
-  border-bottom: 1px solid #ddd;
+  gap: 4px;
+  margin-bottom: 8px;
+  padding: 4px;
+  border: 1px solid var(--bordure);
+  border-radius: 12px;
+  background: var(--fond-editeur);
 }
 
 .choix-formulaire button {
   flex: 1;
   border: 0;
-  border-bottom: 3px solid transparent;
+  border-radius: 9px;
   background: none;
-  padding: 8px;
+  color: var(--texte-secondaire);
+  padding: 10px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .choix-formulaire button[aria-pressed="true"] {
-  border-bottom-color: #1565c0;
-  font-weight: bold;
+  background: var(--fond-releve);
+  color: var(--accent);
 }
 
 .page-compte form {
@@ -914,28 +974,46 @@ body.page-compte {
 .page-compte label {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin-top: 8px;
+  gap: 8px;
+  margin-top: 16px;
+  color: var(--texte-secondaire);
   font-size: 14px;
+  font-weight: 600;
 }
 
 .page-compte input,
 .page-compte select {
-  padding: 8px;
-  border: 1px solid #bbb;
-  border-radius: 4px;
-  font-size: 16px;
+  padding: 11px 14px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-champ);
+  background: var(--fond-editeur);
+  color: var(--texte);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.page-compte input::placeholder {
+  color: var(--texte-discret);
+}
+
+.page-compte input:focus-visible,
+.page-compte select:focus-visible,
+.page-compte button:focus-visible,
+.page-compte .bouton:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .page-compte input[aria-invalid="true"],
 .page-compte select[aria-invalid="true"] {
-  border-color: #c62828;
+  border-color: var(--danger);
 }
 
 .erreur-champ,
 #message {
   margin: 0;
-  color: #c62828;
+  color: var(--danger);
   font-size: 14px;
 }
 
@@ -945,19 +1023,21 @@ body.page-compte {
 
 .page-compte .aide {
   margin: 4px 0 0;
-  color: #555;
+  color: var(--texte-secondaire);
   font-size: 13px;
 }
 
 .page-compte form button[type="submit"],
 .page-compte .bouton {
-  margin-top: 16px;
-  padding: 10px;
+  margin-top: 20px;
+  padding: 13px;
   border: 0;
-  border-radius: 4px;
-  background: #1565c0;
-  color: white;
+  border-radius: var(--rayon-champ);
+  background: var(--accent);
+  color: var(--sur-accent);
+  font: inherit;
   font-size: 15px;
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -976,10 +1056,10 @@ body.page-compte {
 
 .page-compte #code-valeur {
   padding: 12px 8px;
-  border: 1px dashed #888;
+  border: 1px dashed var(--texte-discret);
   border-radius: 4px;
-  background: white;
-  font-family: monospace;
+  background: var(--fond-editeur);
+  font-family: var(--police-code);
   font-size: 22px;
   text-align: center;
   user-select: all; /* un clic sélectionne tout le code */
@@ -987,10 +1067,10 @@ body.page-compte {
 
 .page-compte #seance-code {
   padding: 16px 8px;
-  border: 1px dashed #888;
+  border: 1px dashed var(--texte-discret);
   border-radius: 4px;
-  background: white;
-  font-family: monospace;
+  background: var(--fond-editeur);
+  font-family: var(--police-code);
   font-size: 48px;
   letter-spacing: 6px;
   text-align: center;
@@ -1000,7 +1080,7 @@ body.page-compte {
 /* Panneau admin : les listes */
 #comptes {
   margin-top: 24px;
-  border-top: 1px solid #ddd;
+  border-top: 1px solid var(--bordure);
 }
 
 .page-compte #comptes-retour:empty {
@@ -1008,7 +1088,7 @@ body.page-compte {
 }
 
 .liste-admin form button[type="submit"] {
-  background: #c62828;
+  background: var(--danger);
 }
 
 #session-ouverte h2,
@@ -1026,9 +1106,9 @@ body.page-compte {
 .liste-admin li {
   margin-top: 8px;
   padding: 10px 12px;
-  border: 1px solid #ddd;
+  border: 1px solid var(--bordure);
   border-radius: 4px;
-  background: white;
+  background: var(--fond-releve);
   overflow-wrap: anywhere;
 }
 
@@ -1046,7 +1126,8 @@ body.page-compte {
   padding: 4px;
   border: 0;
   background: none;
-  color: #1565c0;
+  color: var(--accent);
+  font: inherit;
   font-size: 14px;
   text-decoration: underline;
   cursor: pointer;
@@ -1056,11 +1137,13 @@ body.page-compte {
   display: block;
   width: 100%;
   margin-top: 8px;
-  padding: 10px;
-  border: 1px solid #bbb;
-  border-radius: 4px;
-  background: white;
-  color: #222;
+  padding: 12px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-champ);
+  background: none;
+  color: var(--texte);
+  font: inherit;
   font-size: 15px;
+  font-weight: 600;
   cursor: pointer;
 }
