@@ -177,23 +177,25 @@ body {
   flex: none;
   overflow: auto;
   padding: 8px 12px;
-  border-top: 1px solid #ddd;
-  background: #fff;
-  font-family: monospace;
+  border-top: 1px solid var(--bordure);
+  background: var(--fond-panneau);
+  color: var(--texte);
+  font-family: var(--police-code);
+  font-size: 13px;
 }
 
 #variables .message {
   margin: 0;
-  color: #777;
+  color: var(--texte-secondaire);
 }
 
 .variable {
   padding: 4px 0;
-  border-bottom: 1px dotted #ddd;
+  border-bottom: 1px dotted var(--bordure);
 }
 
 .variable .valeur {
-  color: #1565c0;
+  color: var(--accent);
 }
 
 .variable .type {
@@ -201,10 +203,10 @@ body {
   margin-left: 6px;
   padding: 1px 5px;
   font-size: 0.8em;
-  border-radius: 3px;
-  background: #f0f0f0;
-  color: #555;
-  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  background: var(--fond-releve);
+  color: var(--texte-secondaire);
+  border: 1px solid var(--bordure);
 }
 
 .variable .type:empty {
@@ -213,7 +215,7 @@ body {
 
 .variable small {
   margin-left: 6px;
-  color: #777;
+  color: var(--texte-secondaire);
 }
 
 .variable.non-connectee {
@@ -227,8 +229,10 @@ body {
   margin: 0;
   padding: 0;
   overflow: auto;
-  background: #F5F5F5;
-  font-family: monospace;
+  background: var(--fond-editeur);
+  color: var(--texte);
+  font-family: var(--police-code);
+  font-size: 13px;
 }
 
 #doc-onglet {
