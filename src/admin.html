@@ -7,9 +7,13 @@
   <link rel="stylesheet" href="style.css">
   <title>Piscine · Admin</title>
 </head>
-<body class="page-compte">
+<body class="page-compte page-admin">
   <main>
-    <h1>Panneau admin</h1>
+    <header class="marque">
+      <div class="logo" aria-hidden="true">P</div>
+      <h1>Piscine</h1>
+      <p>Panneau admin</p>
+    </header>
 
     <p id="chargement">Chargement…</p>
     <p id="message" role="alert" hidden></p>
@@ -26,7 +30,8 @@
     </section>
 
     <section id="session-ouverte" hidden>
-      <p>Code de la session, à donner aux élèves :</p>
+      <p class="pastille ouverte"><span class="point"></span>Session ouverte</p>
+      <p class="consigne-code">Code de la session, à donner aux élèves :</p>
       <p id="seance-code"></p>
       <p id="seance-infos" class="aide"></p>
 
