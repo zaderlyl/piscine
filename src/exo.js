@@ -64,6 +64,18 @@ export function lireTitre(texte) {
   return ligne ? ligne[1].trim() : "";
 }
 
+// Année de l'exo dans l'en-tête : `annee: 1` (nombre, ou null s'il manque)
+export function lireAnnee(texte) {
+  const ligne = texte.match(/^annee:[ \t]*(\d+)/m);
+  return ligne ? Number(ligne[1]) : null;
+}
+
+// Notions de l'exo dans l'en-tête : `notions: [h1, h2, h3]` (liste vide s'il n'y en a pas)
+export function lireNotions(texte) {
+  const ligne = texte.match(/^notions:[ \t]*\[(.*)\]/m);
+  return ligne ? ligne[1].split(",").map((notion) => notion.trim()).filter(Boolean) : [];
+}
+
 export async function chargerExo(fichier) {
   const reponse = await fetch(fichier);
   const texte = (await reponse.text()).replace(/\r\n/g, "\n");
@@ -75,6 +87,8 @@ export async function chargerExo(fichier) {
   Object.defineProperty(exo, "verification", { value: lireVerification(texte) });
   Object.defineProperty(exo, "type", { value: lireType(texte) });
   Object.defineProperty(exo, "titre", { value: lireTitre(texte) });
+  Object.defineProperty(exo, "annee", { value: lireAnnee(texte) });
+  Object.defineProperty(exo, "notions", { value: lireNotions(texte) });
   // page HTML cachée d'un exo JS DOM (section « Page »), vide si l'exo n'en a pas
   Object.defineProperty(exo, "page", { value: lireCode(exo["Page"] ?? "") });
   // fichiers de départ facultatifs d'un exo projet (section « Squelette »), objet vide sans squelette

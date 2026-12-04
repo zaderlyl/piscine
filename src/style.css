@@ -1,30 +1,88 @@
-/* ---- Thème Obsidian (thème par défaut) ----
-   Mêmes noms et mêmes valeurs que la collection « Thème » de la maquette Figma (mode Obsidian).
-   Pour l'instant, aucune règle ne les utilise : elles s'y brancheront écran par écran. */
-:root {
-  --fond-app: #161616;
-  --fond-menu: #1b1b1b;
-  --fond-panneau: #202020;
-  --fond-releve: #2a2a2a;
-  --fond-editeur: #1e1e1e;
-  --fond-barre-code: #353535;
-  --bordure: #363636;
-  --texte: #dadada;
-  --texte-secondaire: #a3a3a3;
-  --texte-discret: #666666;
-  --accent: #a78bfa;
-  --sur-accent: #17102b;
-  --accent-doux: #2b2442;
-  --succes: #5cbf77;
-  --danger: #fb464c;
-  --fond-apercu: #ffffff;
+/* ---- Polices : fichiers dans assets/polices/ (licence SIL OFL, voir LICENCE.md) ---- */
+@font-face {
+  font-family: "DM Sans";
+  src: url("../assets/polices/dm-sans.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
 
-  /* Polices du système, sans fichier à charger */
-  --police: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --police-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+@font-face {
+  font-family: "Fraunces";
+  src: url("../assets/polices/fraunces.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../assets/polices/jetbrains-mono.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+/* ---- Thèmes sombre et clair ----
+   Mêmes noms et mêmes valeurs que la collection « Thème » de la maquette Figma. Sombre par défaut ;
+   le thème clair s'applique quand le système est en mode clair (prefers-color-scheme). */
+:root {
+  /* Sombre : « Thème Noir » de la maquette */
+  --fond-app: #0a0a0a;
+  --fond-menu: #0f0f10;
+  --fond-panneau: #151516;
+  --fond-releve: #1e1e20;
+  --fond-editeur: #101011;
+  --fond-barre-code: #2a2a2e;
+  --bordure: #262628;
+  --texte: #f2f2f3;
+  --texte-secondaire: #a1a1a6;
+  --texte-discret: #6b6b72;
+  --accent: #f2f2f3;
+  --sur-accent: #0a0a0a;
+  --accent-doux: #26262a;
+  --succes: #4ade80;
+  --danger: #f87171;
+  --fond-apercu: #ffffff;
+  --ombre: rgba(0, 0, 0, 0.55);
+  /* Couleurs du code (éditeur CodeMirror, voir editeur.js) */
+  --code-balise: #e3e3e8;
+  --code-chaine: #87f0ab;
+  --code-nombre: #f0925c;
+  --code-fonction: #7cc4f0;
+  --schema-couleurs: dark;
+
+  /* Polices de la maquette, avec repli sur celles du système */
+  --police: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --police-titre: "Fraunces", Georgia, "Times New Roman", serif;
+  --police-code: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   --rayon-champ: 10px;
   --rayon-carte: 16px;
+}
+
+/* Clair : « Page d'exo – Piscine (clair) » de la maquette, quand le système est en mode clair */
+@media (prefers-color-scheme: light) {
+  :root {
+    --fond-app: #e4edee;
+    --fond-menu: #e4edee;
+    --fond-panneau: #fbfaf6;
+    --fond-releve: #eef3f3;
+    --fond-editeur: #fbfaf6;
+    --fond-barre-code: #e4edee;
+    --bordure: #c3d5d8;
+    --texte: #10303a;
+    --texte-secondaire: #4f6e78;
+    --texte-discret: #86a0a6;
+    --accent: #0e7c9b;
+    --sur-accent: #ffffff;
+    --accent-doux: #cfe8ef;
+    --succes: #2e8b57;
+    --danger: #c2412d;
+    --ombre: rgba(16, 48, 58, 0.18);
+    --code-balise: #0e7c9b;
+    --code-chaine: #2e8b57;
+    --code-nombre: #b4541c;
+    --code-fonction: #1d6fa5;
+    --schema-couleurs: light;
+  }
 }
 
 body {
@@ -39,7 +97,7 @@ body {
   row-gap: 12px;
   background: var(--fond-app);
   color: var(--texte);
-  color-scheme: dark;
+  color-scheme: var(--schema-couleurs);
   font-family: var(--police);
 }
 
@@ -104,8 +162,33 @@ body {
   line-height: 1.5;
 }
 
+/* Titre de l'énoncé et étiquettes « Année 1 · Classique · notions » (voir doc.js) */
+#enonce .titre-enonce {
+  margin: 0 0 12px;
+  font-size: 22px;
+  line-height: 1.25;
+}
+
+.etiquettes-exo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+
+.etiquettes-exo span {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--fond-releve);
+  color: var(--texte-secondaire);
+  font-size: 12px;
+  font-weight: 500;
+}
+
 #enonce h1, #enonce h2, #enonce h3 {
   color: var(--texte);
+  font-family: var(--police-titre);
+  font-weight: 600;
 }
 
 #enonce a {
@@ -553,12 +636,12 @@ body {
 
 .schema-trou.juste {
   border: 2px solid var(--succes);
-  background: rgba(74, 222, 128, 0.12);
+  background: color-mix(in srgb, var(--succes) 12%, transparent);
 }
 
 .schema-trou.faux {
   border: 2px solid var(--danger);
-  background: rgba(248, 113, 113, 0.12);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
 }
 
 /* Boutons et listes des panneaux de la colonne de droite (SQL, schéma) */
@@ -625,7 +708,7 @@ body {
   color: var(--texte);
   border: 1px solid var(--accent);
   border-radius: var(--rayon-carte);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 8px 32px var(--ombre);
   padding: 16px;
   z-index: 1000;
   font-family: var(--police);
@@ -637,7 +720,7 @@ body {
   width: auto;
   max-height: none;
   display: flex;
-  background: rgba(11, 10, 9, 0.9);
+  background: color-mix(in srgb, var(--fond-app) 90%, transparent);
   border: 0;
   border-radius: 0;
   box-shadow: none;
@@ -904,14 +987,14 @@ body {
 #pastille-tests {
   padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(248, 113, 113, 0.12);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
   color: var(--danger);
   font-size: 12px;
   font-weight: 600;
 }
 
 #pastille-tests.reussi {
-  background: rgba(74, 222, 128, 0.12);
+  background: color-mix(in srgb, var(--succes) 12%, transparent);
   color: var(--succes);
 }
 
@@ -1396,7 +1479,7 @@ body.app-connectee main {
 .carte-reprise .barre-module {
   max-width: 420px;
   margin-top: 6px;
-  background: rgba(26, 18, 3, 0.2);
+  background: color-mix(in srgb, var(--sur-accent) 20%, transparent);
 }
 
 .carte-reprise .barre-module span {
@@ -1508,7 +1591,7 @@ body.app-connectee main {
 }
 
 .carte-module.etat-termine .etat-module {
-  background: rgba(74, 222, 128, 0.12);
+  background: color-mix(in srgb, var(--succes) 12%, transparent);
   color: var(--succes);
 }
 
@@ -1632,7 +1715,7 @@ body.app-connectee footer {
   background: var(--fond-panneau);
   border: 1px solid var(--bordure);
   border-radius: 10px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 8px 24px var(--ombre);
   min-width: 250px;
   max-height: 380px;
   overflow-y: auto;
@@ -1696,9 +1779,9 @@ body.app-connectee footer {
 }
 
 .badge-etat-exo.etat-valide {
-  background: rgba(74, 222, 128, 0.12);
+  background: color-mix(in srgb, var(--succes) 12%, transparent);
   color: var(--succes);
-  border-color: rgba(74, 222, 128, 0.3);
+  border-color: color-mix(in srgb, var(--succes) 30%, transparent);
 }
 
 .badge-etat-exo.etat-courant {
@@ -1714,7 +1797,7 @@ body.app-connectee footer {
 }
 
 .badge-etat-exo.etat-non-valide {
-  background: rgba(248, 113, 113, 0.12);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
   color: var(--danger);
 }
 
@@ -1850,7 +1933,7 @@ body.page-compte {
   font-family: var(--police);
   background: var(--fond-app);
   color: var(--texte);
-  color-scheme: dark; /* champs, listes et barres de défilement natifs en sombre */
+  color-scheme: var(--schema-couleurs); /* champs, listes et barres de défilement natifs, dans le mode du thème */
 }
 
 .page-compte main {

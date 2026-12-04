@@ -33,41 +33,42 @@ const fichier = {
   "index.php": php,
 };
 
-// Thème Obsidian : mêmes couleurs que les variables de style.css (CodeMirror ne lit pas var() dans
-// sa coloration, donc les valeurs sont recopiées ici).
-const themeObsidian = EditorView.theme(
+// Thème de l'éditeur : il lit les variables de style.css (sombre ou clair selon le mode du système),
+// donc les couleurs changent avec la page sans rien recopier ici.
+const themeEditeur = EditorView.theme(
   {
-    "&": { height: "100%", backgroundColor: "#1e1e1e", color: "#dadada" },
-    ".cm-content": { caretColor: "#a78bfa", fontFamily: 'ui-monospace, "SF Mono", Menlo, Consolas, monospace' },
-    ".cm-cursor, .cm-dropCursor": { borderLeftColor: "#a78bfa" },
+    "&": { height: "100%", backgroundColor: "var(--fond-editeur)", color: "var(--texte)" },
+    ".cm-content": { caretColor: "var(--accent)", fontFamily: "var(--police-code)" },
+    ".cm-cursor, .cm-dropCursor": { borderLeftColor: "var(--accent)" },
     "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection": {
-      backgroundColor: "#2b2442",
+      backgroundColor: "var(--accent-doux)",
     },
-    ".cm-activeLine": { backgroundColor: "#202020" },
-    ".cm-gutters": { backgroundColor: "#1e1e1e", color: "#666666", border: "none", borderRight: "1px solid #363636" },
-    ".cm-activeLineGutter": { backgroundColor: "#202020", color: "#a3a3a3" },
-    ".cm-tooltip": { backgroundColor: "#202020", border: "1px solid #363636", color: "#dadada" },
-    ".cm-tooltip-autocomplete ul li[aria-selected]": { backgroundColor: "#2b2442", color: "#dadada" },
-    "&.cm-focused .cm-matchingBracket": { backgroundColor: "#2b2442", outline: "1px solid #a78bfa" },
+    ".cm-activeLine": { backgroundColor: "var(--fond-releve)" },
+    ".cm-gutters": { backgroundColor: "var(--fond-editeur)", color: "var(--texte-discret)", border: "none", borderRight: "1px solid var(--bordure)" },
+    ".cm-activeLineGutter": { backgroundColor: "var(--fond-releve)", color: "var(--texte-secondaire)" },
+    ".cm-tooltip": { backgroundColor: "var(--fond-panneau)", border: "1px solid var(--bordure)", color: "var(--texte)" },
+    ".cm-tooltip-autocomplete ul li[aria-selected]": { backgroundColor: "var(--accent-doux)", color: "var(--texte)" },
+    "&.cm-focused .cm-matchingBracket": { backgroundColor: "var(--accent-doux)", outline: "1px solid var(--accent)" },
   },
-  { dark: true },
+  { dark: window.matchMedia("(prefers-color-scheme: dark)").matches },
 );
 
 const coloration = HighlightStyle.define([
-  { tag: [t.keyword, t.operatorKeyword, t.controlKeyword, t.definitionKeyword], color: "#a78bfa" },
-  { tag: [t.tagName, t.angleBracket], color: "#a78bfa" },
-  { tag: [t.attributeName, t.propertyName], color: "#e8c27a" },
-  { tag: [t.string, t.attributeValue], color: "#5cbf77" },
-  { tag: [t.number, t.bool, t.null, t.atom], color: "#f0925c" },
-  { tag: [t.comment, t.lineComment, t.blockComment], color: "#666666", fontStyle: "italic" },
-  { tag: [t.function(t.variableName), t.function(t.propertyName), t.className, t.typeName], color: "#7cc4f0" },
-  { tag: [t.variableName, t.name], color: "#dadada" },
-  { tag: [t.operator, t.punctuation, t.bracket, t.separator], color: "#a3a3a3" },
-  { tag: [t.regexp, t.escape, t.special(t.string)], color: "#fb464c" },
-  { tag: t.invalid, color: "#fb464c" },
+  { tag: [t.keyword, t.operatorKeyword, t.controlKeyword, t.definitionKeyword], color: "var(--code-balise)" },
+  { tag: t.tagName, color: "var(--code-balise)" },
+  { tag: t.angleBracket, color: "var(--texte-discret)" },
+  { tag: [t.attributeName, t.propertyName], color: "var(--texte-secondaire)" },
+  { tag: [t.string, t.attributeValue], color: "var(--code-chaine)" },
+  { tag: [t.number, t.bool, t.null, t.atom], color: "var(--code-nombre)" },
+  { tag: [t.comment, t.lineComment, t.blockComment], color: "var(--texte-discret)", fontStyle: "italic" },
+  { tag: [t.function(t.variableName), t.function(t.propertyName), t.className, t.typeName], color: "var(--code-fonction)" },
+  { tag: [t.variableName, t.name], color: "var(--texte)" },
+  { tag: [t.operator, t.punctuation, t.bracket, t.separator], color: "var(--texte-discret)" },
+  { tag: [t.regexp, t.escape, t.special(t.string)], color: "var(--danger)" },
+  { tag: t.invalid, color: "var(--danger)" },
 ]);
 
-const theme = [themeObsidian, syntaxHighlighting(coloration)];
+const theme = [themeEditeur, syntaxHighlighting(coloration)];
 
 // Crée un éditeur et un onglet par fichier.
 // brouillon = { fichier: texte } ; surChangement(vue) est appelée à chaque modification.
