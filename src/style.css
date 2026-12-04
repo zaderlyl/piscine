@@ -752,6 +752,46 @@ body {
 }
 
 /* Navigation et sélecteur d'exercices */
+/* Précédent / Suivant : en bas de la colonne de gauche, au-dessus de la barre de progression */
+#navigation-pas {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border-top: 1px solid var(--bordure);
+  background: var(--fond-panneau);
+  font-family: var(--police);
+}
+
+#navigation-pas button {
+  border: 0;
+  background: none;
+  padding: 8px;
+  border-radius: 8px;
+  color: var(--texte-secondaire);
+  font-family: var(--police);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+#navigation-pas button:hover:not(:disabled) {
+  background: var(--fond-releve);
+  color: var(--texte);
+}
+
+#navigation-pas button:disabled {
+  color: var(--texte-discret);
+  cursor: default;
+}
+
+/* Quand l'exo est fait, « Suivant » devient l'action à faire */
+#navigation-pas #btn-suivant:not(:disabled) {
+  color: var(--accent);
+  font-weight: 600;
+}
+
 /* En-têtes de la colonne de droite : « Résultat » au-dessus de l'aperçu, « Console · Tests » au-dessus des tests.
    Ils disparaissent avec le panneau qu'ils titrent (SQL, schéma, Git cachent l'aperçu et les tests). */
 .en-tete-panneau {
