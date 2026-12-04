@@ -752,6 +752,54 @@ body {
 }
 
 /* Navigation et sélecteur d'exercices */
+/* En-têtes de la colonne de droite : « Résultat » au-dessus de l'aperçu, « Console · Tests » au-dessus des tests.
+   Ils disparaissent avec le panneau qu'ils titrent (SQL, schéma, Git cachent l'aperçu et les tests). */
+.en-tete-panneau {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: 0 20px;
+  background: var(--fond-panneau);
+  border-bottom: 1px solid var(--bordure);
+  font-family: var(--police);
+}
+
+#en-tete-tests {
+  border-top: 1px solid var(--bordure);
+}
+
+.en-tete-panneau:has(+ .cache) {
+  display: none;
+}
+
+.en-tete-panneau h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--texte);
+}
+
+#pastille-tests {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(248, 113, 113, 0.12);
+  color: var(--danger);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+#pastille-tests.reussi {
+  background: rgba(74, 222, 128, 0.12);
+  color: var(--succes);
+}
+
+#pastille-tests[hidden] {
+  display: none;
+}
+
 /* Menu latéral : fixé à gauche, comme dans la maquette */
 #menu-lateral {
   position: fixed;

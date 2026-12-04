@@ -27,6 +27,18 @@ const apercu = document.getElementById("apercu");
 const onglets = document.getElementById("onglets");
 const zones = document.getElementById("zones");
 const panneauResultats = document.getElementById("resultat");
+
+// Pastille de l'en-tête « Console · Tests » : lit le texte des résultats (lignes « ❌ … » ou « ✅ … »)
+const pastilleTests = document.getElementById("pastille-tests");
+new MutationObserver(() => {
+  const texte = panneauResultats.textContent;
+  const echecs = texte.split("\n").filter((ligne) => ligne.startsWith("❌")).length;
+  pastilleTests.hidden = !echecs && !texte.includes("✅");
+  pastilleTests.classList.toggle("reussi", !echecs);
+  pastilleTests.textContent = echecs
+    ? `${echecs} test${echecs > 1 ? "s" : ""} à corriger`
+    : "Tous les tests passent";
+}).observe(panneauResultats, { childList: true, characterData: true, subtree: true });
 const panneauEnonce = document.getElementById("enonce");
 const docOnglet = document.getElementById("doc-onglet");
 
