@@ -1,6 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { formaterNomExo, determinerEtatExo } from "./navigation.js";
+import { formaterNomExo, formaterModuleExo, determinerEtatExo } from "./navigation.js";
+
+test("formaterModuleExo ne garde que le module", () => {
+  assert.equal(formaterModuleExo("html/vanilla/04"), "HTML");
+  assert.equal(formaterModuleExo("js/alpine/03"), "JS ALPINE");
+  assert.equal(formaterModuleExo("invalide"), "INVALIDE");
+});
 
 test("formaterNomExo masque vanilla et met en majuscules", () => {
   assert.equal(formaterNomExo("html/vanilla/00"), "HTML 00");

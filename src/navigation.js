@@ -14,6 +14,13 @@ export function formaterNomExo(identifiant) {
   return identifiant;
 }
 
+// Module seul, pour le fil d'Ariane : "html/vanilla/04" -> "HTML", "js/alpine/03" -> "JS ALPINE"
+export function formaterModuleExo(identifiant) {
+  if (!identifiant || typeof identifiant !== "string") return "";
+  const [module, ressource] = identifiant.split("/");
+  return module.toUpperCase() + (ressource && ressource !== "vanilla" ? " " + ressource.toUpperCase() : "");
+}
+
 // Détermine l'état d'un exercice dans le parcours :
 // - valide : l'exercice a été réussi
 // - courant : l'exercice actuellement affiché
@@ -82,7 +89,7 @@ export function creerMenuNavigation({
 
   const texteDeclencheur = document.createElement("span");
   texteDeclencheur.className = "texte-declencheur";
-  texteDeclencheur.textContent = formaterNomExo(exoCourant);
+  texteDeclencheur.textContent = formaterModuleExo(exoCourant);
 
   const chevron = document.createElement("span");
   chevron.className = "chevron-menu";
@@ -191,7 +198,7 @@ export function creerMenuNavigation({
   function mettreAJour() {
     const progression = lireProgressionFn();
     const { nonValides, entraines } = lireEchecsFn();
-    texteDeclencheur.textContent = formaterNomExo(exoCourant) + (entrainement ? " · Entraînement" : "");
+    texteDeclencheur.textContent = formaterModuleExo(exoCourant) + (entrainement ? " · Entraînement" : "");
     listeEl.innerHTML = "";
 
     for (const id of listeExos) {

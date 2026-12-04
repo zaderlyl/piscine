@@ -219,7 +219,11 @@ boutonPrecedent.addEventListener("click", () => {
 const exo = await chargerExo(FICHIER_EXO);
 avecBouton = exo.ptp !== "non" && exo.type !== "cours";
 afficherValider();
-document.getElementById("titre-exo").textContent = exo.titre;
+// Fil d'Ariane : « HTML / Exo 05 · Titres h1 à h6 » (le module est le menu des exos, voir navigation.js)
+const numeroExo = EXO.split("/").at(-1);
+document.getElementById("titre-exo").textContent = /^\d+$/.test(numeroExo)
+  ? `Exo ${numeroExo} · ${exo.titre}`
+  : exo.titre;
 
 // Coche l'exo sur cette page
 function validerExo() {

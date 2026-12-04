@@ -1586,27 +1586,26 @@ body.app-connectee footer {
   position: relative;
 }
 
+/* Le module du fil d'Ariane (« HTML ») ouvre le menu des exos : il a l'air d'un texte, pas d'un bouton */
 .declencheur-menu-exos {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: var(--fond-panneau);
-  border: 1px solid var(--bordure);
+  background: none;
+  border: 0;
   border-radius: 8px;
-  padding: 5px 10px;
-  font-size: 13px;
-  font-weight: 500;
+  padding: 5px 8px;
+  font-size: 14px;
+  font-weight: 400;
   cursor: pointer;
-  color: var(--texte);
+  color: var(--texte-secondaire);
   font-family: var(--police);
 }
 
-.declencheur-menu-exos:hover {
-  background: var(--fond-releve);
-}
-
+.declencheur-menu-exos:hover,
 .declencheur-menu-exos.ouvert {
-  border-color: var(--accent);
+  background: var(--fond-releve);
+  color: var(--texte);
 }
 
 .chevron-menu {
