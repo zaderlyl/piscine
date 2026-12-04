@@ -39,6 +39,13 @@ new MutationObserver(() => {
     ? `${echecs} test${echecs > 1 ? "s" : ""} à corriger`
     : "Tous les tests passent";
 }).observe(panneauResultats, { childList: true, characterData: true, subtree: true });
+// Boutons de la carte « Résultat » : recharger l'aperçu (même adresse, la page repart de zéro) et plein écran
+document.getElementById("btn-recharger").addEventListener("click", () => {
+  if (apercu.src) apercu.src = apercu.src;
+});
+document.getElementById("btn-plein-ecran").addEventListener("click", () => {
+  apercu.requestFullscreen?.();
+});
 const panneauEnonce = document.getElementById("enonce");
 const docOnglet = document.getElementById("doc-onglet");
 
