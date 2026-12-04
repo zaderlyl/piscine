@@ -1500,10 +1500,12 @@ body.page-compte {
 }
 
 .page-compte #seance-code {
+  margin: 8px 0 12px;
   padding: 16px 8px;
-  border: 1px dashed var(--texte-discret);
-  border-radius: 4px;
-  background: var(--fond-editeur);
+  border: 1px solid var(--accent);
+  border-radius: var(--rayon-champ);
+  background: var(--accent-doux);
+  color: var(--accent);
   font-family: var(--police-code);
   font-size: 48px;
   letter-spacing: 6px;
@@ -1643,6 +1645,11 @@ a.secondaire {
   font-size: 18px;
 }
 
+/* Le titre « Comptes » ouvre sa carte : pas d'espace au-dessus */
+#comptes h2 {
+  margin-top: 0;
+}
+
 .liste-admin {
   margin: 0;
   padding: 0;
@@ -1653,13 +1660,25 @@ a.secondaire {
   margin-top: 8px;
   padding: 10px 12px;
   border: 1px solid var(--bordure);
-  border-radius: 4px;
+  border-radius: var(--rayon-champ);
   background: var(--fond-releve);
   overflow-wrap: anywhere;
 }
 
 .liste-admin p {
   margin: 4px 0 0;
+  color: var(--texte-secondaire);
+  font-size: 14px;
+}
+
+/* Pastille « Session ouverte » : point vert */
+.pastille.ouverte .point {
+  background: var(--succes);
+}
+
+#session-ouverte .consigne-code {
+  margin: 0;
+  color: var(--texte-secondaire);
 }
 
 #liste-entres + button {
