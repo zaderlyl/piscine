@@ -1339,6 +1339,110 @@ body.app-connectee main {
   text-decoration: none;
 }
 
+/* « Les modules » : une grille de cartes, le module en cours en avant, les autres éteintes */
+.app-connectee #modules-accueil {
+  max-width: 1100px;
+  margin-top: 32px;
+}
+
+.entete-modules {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 16px;
+}
+
+.entete-modules h3 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.entete-modules span {
+  color: var(--texte-secondaire);
+  font-size: 13px;
+}
+
+#liste-modules {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.carte-module {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 20px;
+  background: var(--fond-panneau);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-carte);
+}
+
+.carte-module .numero-module {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.carte-module .etat-module {
+  position: absolute;
+  top: 22px;
+  right: 20px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--fond-releve);
+  color: var(--texte-secondaire);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.carte-module .nom-module-carte {
+  margin: 12px 0 0;
+  font-size: 20px;
+}
+
+.carte-module .ressources-module,
+.carte-module .compte-module-carte {
+  margin: 0;
+  color: var(--texte-secondaire);
+  font-size: 13px;
+}
+
+.carte-module .barre-module {
+  margin-top: 14px;
+}
+
+.carte-module .barre-module span {
+  background: var(--accent);
+}
+
+.carte-module.etat-en-cours {
+  border-color: var(--accent);
+}
+
+.carte-module.etat-en-cours .etat-module {
+  background: var(--accent-doux);
+  color: var(--accent);
+}
+
+.carte-module.etat-termine .etat-module {
+  background: rgba(74, 222, 128, 0.12);
+  color: var(--succes);
+}
+
+.carte-module.etat-a-venir {
+  border-style: dashed;
+  background: transparent;
+}
+
+.carte-module.etat-a-venir .numero-module,
+.carte-module.etat-a-venir .nom-module-carte {
+  color: var(--texte-secondaire);
+}
+
 body.app-connectee footer {
   padding: 0 32px 32px;
   text-align: left;

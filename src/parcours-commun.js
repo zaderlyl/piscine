@@ -11,7 +11,21 @@ export function nomGroupe(cle) {
   return module.toUpperCase() + (ressource === "vanilla" ? "" : " " + ressource.toUpperCase());
 }
 
-// Les exos « non validés » après un échange (copie gardée par la page d'un exo).
+// Les modules du programme, dans l'ordre conseillé (README, §Modules). « dossier » : le premier
+// dossier des exos de ce module dans exos/ ; sans lui, le module n'a pas encore d'exos.
+export const MODULES = [
+  { nom: "HTML", ressources: "vanilla", dossier: "html" },
+  { nom: "CSS", ressources: "vanilla · Bootstrap" },
+  { nom: "Algorithmique", ressources: "pseudo-code, puis JS" },
+  { nom: "JS", ressources: "vanilla · Alpine.js · Chart.js · Phaser", dossier: "js" },
+  { nom: "SVG", ressources: "vanilla · SMIL" },
+  { nom: "Git", ressources: "ligne de commande", dossier: "git" },
+  { nom: "Bash", ressources: "vanilla" },
+  { nom: "PHP", ressources: "vanilla", dossier: "php" },
+  { nom: "MySQL", ressources: "SQL · phpMyAdmin", dossier: "sql" },
+];
+
+// Les exos « non validés' après un échange (copie gardée par la page d'un exo).
 // compte : le compte dont on lit les données (sans lui, celui de la page).
 export function lireNonValides(compte) {
   try {
