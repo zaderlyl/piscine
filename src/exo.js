@@ -58,6 +58,12 @@ export function lireType(texte) {
   return ligne ? ligne[1] : "classique";
 }
 
+// Titre de l'exo dans l'en-tête : `titre: Titres h1 à h6`
+export function lireTitre(texte) {
+  const ligne = texte.match(/^titre:[ \t]*(.+)$/m);
+  return ligne ? ligne[1].trim() : "";
+}
+
 export async function chargerExo(fichier) {
   const reponse = await fetch(fichier);
   const texte = (await reponse.text()).replace(/\r\n/g, "\n");
@@ -68,6 +74,7 @@ export async function chargerExo(fichier) {
   Object.defineProperty(exo, "ptp", { value: lirePtp(texte) });
   Object.defineProperty(exo, "verification", { value: lireVerification(texte) });
   Object.defineProperty(exo, "type", { value: lireType(texte) });
+  Object.defineProperty(exo, "titre", { value: lireTitre(texte) });
   // page HTML cachée d'un exo JS DOM (section « Page »), vide si l'exo n'en a pas
   Object.defineProperty(exo, "page", { value: lireCode(exo["Page"] ?? "") });
   // fichiers de départ facultatifs d'un exo projet (section « Squelette »), objet vide sans squelette

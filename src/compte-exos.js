@@ -39,6 +39,7 @@ async function ouvrirSiDansLaSession(utilisateur) {
   const resultat = await appelerSeance(utilisateur.id, "etat");
   if (resultat.ok && resultat.acces) {
     deverrouiller();
+    document.getElementById("pastille-session").hidden = false;
     afficherCompte(utilisateur);
     demarrerSynchro(utilisateur);
     surveillerSession(utilisateur.id);
@@ -66,6 +67,9 @@ function ajouterTexte(texte) {
 }
 
 function afficherCompte(utilisateur) {
+  const profil = document.getElementById("menu-profil");
+  profil.textContent = utilisateur.prenom.charAt(0).toUpperCase();
+  profil.title = utilisateur.prenom;
   ajouterTexte(utilisateur.prenom);
   const bouton = document.createElement("button");
   bouton.type = "button";
