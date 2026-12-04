@@ -43,6 +43,8 @@ function afficherEtat(etat) {
     document.getElementById(id).hidden = id !== etat;
   }
   if (etat !== "acces-session") arreterAttente();
+  // Connecté : la page prend la mise en page de l'application (menu latéral, barre du haut)
+  document.body.classList.toggle("app-connectee", etat === "connecte");
 }
 
 // La fenêtre du code de session. À SUPPRIMER APRÈS LE PROTOTYPE.
@@ -123,6 +125,7 @@ function afficherConnecte(utilisateur) {
   utilisateurAffiche = utilisateur;
   ouvrirNouveauCode(false);
   document.getElementById("prenom-utilisateur").textContent = utilisateur.prenom;
+  document.getElementById("menu-profil").textContent = utilisateur.prenom.charAt(0).toUpperCase();
   const ligne = document.getElementById("classe-actuelle");
   ligne.textContent = utilisateur.classe ? `Classe : ${libelleClasse(utilisateur.classe)}` : "";
   ligne.hidden = !utilisateur.classe;
