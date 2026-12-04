@@ -1,22 +1,22 @@
-/* ---- Thème Ambre (thème par défaut) ----
-   Mêmes noms et mêmes valeurs que la collection « Thème » de la maquette Figma (mode Ambre).
+/* ---- Thème Obsidian (thème par défaut) ----
+   Mêmes noms et mêmes valeurs que la collection « Thème » de la maquette Figma (mode Obsidian).
    Pour l'instant, aucune règle ne les utilise : elles s'y brancheront écran par écran. */
 :root {
-  --fond-app: #0b0a09;
-  --fond-menu: #100f0d;
-  --fond-panneau: #161411;
-  --fond-releve: #201d18;
-  --fond-editeur: #110f0d;
-  --fond-barre-code: #2e2a22;
-  --bordure: #2b2721;
-  --texte: #f5f1ea;
-  --texte-secondaire: #b0a89a;
-  --texte-discret: #70695d;
-  --accent: #f5a524;
-  --sur-accent: #1a1203;
-  --accent-doux: #2a2110;
-  --succes: #4ade80;
-  --danger: #f87171;
+  --fond-app: #161616;
+  --fond-menu: #1b1b1b;
+  --fond-panneau: #202020;
+  --fond-releve: #2a2a2a;
+  --fond-editeur: #1e1e1e;
+  --fond-barre-code: #353535;
+  --bordure: #363636;
+  --texte: #dadada;
+  --texte-secondaire: #a3a3a3;
+  --texte-discret: #666666;
+  --accent: #a78bfa;
+  --sur-accent: #17102b;
+  --accent-doux: #2b2442;
+  --succes: #5cbf77;
+  --danger: #fb464c;
   --fond-apercu: #ffffff;
 
   /* Polices du système, sans fichier à charger */

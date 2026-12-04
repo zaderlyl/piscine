@@ -33,41 +33,41 @@ const fichier = {
   "index.php": php,
 };
 
-// Thème Ambre : mêmes couleurs que les variables de style.css (CodeMirror ne lit pas var() dans
+// Thème Obsidian : mêmes couleurs que les variables de style.css (CodeMirror ne lit pas var() dans
 // sa coloration, donc les valeurs sont recopiées ici).
-const themeAmbre = EditorView.theme(
+const themeObsidian = EditorView.theme(
   {
-    "&": { height: "100%", backgroundColor: "#110f0d", color: "#f5f1ea" },
-    ".cm-content": { caretColor: "#f5a524", fontFamily: 'ui-monospace, "SF Mono", Menlo, Consolas, monospace' },
-    ".cm-cursor, .cm-dropCursor": { borderLeftColor: "#f5a524" },
+    "&": { height: "100%", backgroundColor: "#1e1e1e", color: "#dadada" },
+    ".cm-content": { caretColor: "#a78bfa", fontFamily: 'ui-monospace, "SF Mono", Menlo, Consolas, monospace' },
+    ".cm-cursor, .cm-dropCursor": { borderLeftColor: "#a78bfa" },
     "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection": {
-      backgroundColor: "#2a2110",
+      backgroundColor: "#2b2442",
     },
-    ".cm-activeLine": { backgroundColor: "#161411" },
-    ".cm-gutters": { backgroundColor: "#110f0d", color: "#70695d", border: "none", borderRight: "1px solid #2b2721" },
-    ".cm-activeLineGutter": { backgroundColor: "#161411", color: "#b0a89a" },
-    ".cm-tooltip": { backgroundColor: "#161411", border: "1px solid #2b2721", color: "#f5f1ea" },
-    ".cm-tooltip-autocomplete ul li[aria-selected]": { backgroundColor: "#2a2110", color: "#f5f1ea" },
-    "&.cm-focused .cm-matchingBracket": { backgroundColor: "#2a2110", outline: "1px solid #f5a524" },
+    ".cm-activeLine": { backgroundColor: "#202020" },
+    ".cm-gutters": { backgroundColor: "#1e1e1e", color: "#666666", border: "none", borderRight: "1px solid #363636" },
+    ".cm-activeLineGutter": { backgroundColor: "#202020", color: "#a3a3a3" },
+    ".cm-tooltip": { backgroundColor: "#202020", border: "1px solid #363636", color: "#dadada" },
+    ".cm-tooltip-autocomplete ul li[aria-selected]": { backgroundColor: "#2b2442", color: "#dadada" },
+    "&.cm-focused .cm-matchingBracket": { backgroundColor: "#2b2442", outline: "1px solid #a78bfa" },
   },
   { dark: true },
 );
 
 const coloration = HighlightStyle.define([
-  { tag: [t.keyword, t.operatorKeyword, t.controlKeyword, t.definitionKeyword], color: "#f5a524" },
-  { tag: [t.tagName, t.angleBracket], color: "#f5a524" },
+  { tag: [t.keyword, t.operatorKeyword, t.controlKeyword, t.definitionKeyword], color: "#a78bfa" },
+  { tag: [t.tagName, t.angleBracket], color: "#a78bfa" },
   { tag: [t.attributeName, t.propertyName], color: "#e8c27a" },
-  { tag: [t.string, t.attributeValue], color: "#4ade80" },
+  { tag: [t.string, t.attributeValue], color: "#5cbf77" },
   { tag: [t.number, t.bool, t.null, t.atom], color: "#f0925c" },
-  { tag: [t.comment, t.lineComment, t.blockComment], color: "#70695d", fontStyle: "italic" },
+  { tag: [t.comment, t.lineComment, t.blockComment], color: "#666666", fontStyle: "italic" },
   { tag: [t.function(t.variableName), t.function(t.propertyName), t.className, t.typeName], color: "#7cc4f0" },
-  { tag: [t.variableName, t.name], color: "#f5f1ea" },
-  { tag: [t.operator, t.punctuation, t.bracket, t.separator], color: "#b0a89a" },
-  { tag: [t.regexp, t.escape, t.special(t.string)], color: "#f87171" },
-  { tag: t.invalid, color: "#f87171" },
+  { tag: [t.variableName, t.name], color: "#dadada" },
+  { tag: [t.operator, t.punctuation, t.bracket, t.separator], color: "#a3a3a3" },
+  { tag: [t.regexp, t.escape, t.special(t.string)], color: "#fb464c" },
+  { tag: t.invalid, color: "#fb464c" },
 ]);
 
-const theme = [themeAmbre, syntaxHighlighting(coloration)];
+const theme = [themeObsidian, syntaxHighlighting(coloration)];
 
 // Crée un éditeur et un onglet par fichier.
 // brouillon = { fichier: texte } ; surChangement(vue) est appelée à chaque modification.
