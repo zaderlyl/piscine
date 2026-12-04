@@ -162,6 +162,29 @@ body {
   line-height: 1.5;
 }
 
+/* Titre de l'énoncé et étiquettes « Année 1 · Classique · notions » (voir doc.js) */
+#enonce .titre-enonce {
+  margin: 0 0 12px;
+  font-size: 22px;
+  line-height: 1.25;
+}
+
+.etiquettes-exo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+
+.etiquettes-exo span {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--fond-releve);
+  color: var(--texte-secondaire);
+  font-size: 12px;
+  font-weight: 500;
+}
+
 #enonce h1, #enonce h2, #enonce h3 {
   color: var(--texte);
   font-family: var(--police-titre);
