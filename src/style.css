@@ -20,6 +20,11 @@
   --danger: #f87171;
   --fond-apercu: #ffffff;
   --ombre: rgba(0, 0, 0, 0.55);
+  /* Couleurs du code (éditeur CodeMirror, voir editeur.js) */
+  --code-balise: #e3e3e8;
+  --code-chaine: #87f0ab;
+  --code-nombre: #f0925c;
+  --code-fonction: #7cc4f0;
   --schema-couleurs: dark;
 
   /* Polices du système, sans fichier à charger */
@@ -49,6 +54,10 @@
     --succes: #2e8b57;
     --danger: #c2412d;
     --ombre: rgba(16, 48, 58, 0.18);
+    --code-balise: #0e7c9b;
+    --code-chaine: #2e8b57;
+    --code-nombre: #b4541c;
+    --code-fonction: #1d6fa5;
     --schema-couleurs: light;
   }
 }
