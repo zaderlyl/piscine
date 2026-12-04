@@ -30,8 +30,10 @@
 body {
   margin: 0;
   height: 100vh;
+  box-sizing: border-box;
+  padding: 16px;
   display: grid;
-  grid-template-columns: var(--largeur-gauche, 1fr) 6px 1fr;
+  grid-template-columns: var(--largeur-gauche, 1fr) 12px 1fr;
   background: var(--fond-app);
   color: var(--texte);
   color-scheme: dark;
@@ -45,6 +47,12 @@ body {
 
 .barre-v {
   cursor: col-resize;
+  background: transparent;
+}
+
+/* Entre deux cartes : un filet orange au survol, au milieu de l'espace */
+.barre-v:hover {
+  background: linear-gradient(to right, transparent 5px, var(--accent) 5px, var(--accent) 7px, transparent 7px);
 }
 
 .barre-h {
@@ -54,6 +62,15 @@ body {
 
 .barre:hover {
   background: var(--accent);
+}
+
+/* Les deux colonnes sont des cartes arrondies, comme dans la maquette */
+#editeur,
+#droite {
+  background: var(--fond-panneau);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-carte);
+  overflow: hidden;
 }
 
 #editeur {
