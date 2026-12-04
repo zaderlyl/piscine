@@ -388,6 +388,18 @@ body {
   font-size: 12px;
 }
 
+/* Exo avec échange PTP : pas de console, l'aperçu prend la hauteur libre (voir script.js) */
+body.sans-console #en-tete-tests,
+body.sans-console #resultat,
+body.sans-console #separateur-a {
+  display: none;
+}
+
+body.sans-console #apercu {
+  flex: 1;
+  height: auto;
+}
+
 #doc-onglet {
   display: flex;
   background: var(--fond-menu);
