@@ -218,6 +218,9 @@ boutonPrecedent.addEventListener("click", () => {
 
 const exo = await chargerExo(FICHIER_EXO);
 avecBouton = exo.ptp !== "non" && exo.type !== "cours";
+// Exo avec échange PTP : c'est le correcteur qui valide, la console des tests disparaît (sauf en entraînement,
+// où les tests restent le seul retour de l'élève)
+document.body.classList.toggle("sans-console", avecBouton && !ENTRAINEMENT);
 afficherValider();
 // Fil d'Ariane : « HTML / Exo 05 · Titres h1 à h6 » (le module est le menu des exos, voir navigation.js)
 const numeroExo = EXO.split("/").at(-1);
