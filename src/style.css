@@ -934,6 +934,66 @@ body {
   font-weight: 700;
 }
 
+/* Page Exos (parcours) : le menu latéral à gauche, une barre de titre, puis la frise de cartes */
+body.page-parcours {
+  display: block;
+  height: auto;
+  min-height: 100vh;
+  padding: 0 0 0 96px;
+}
+
+#barre-parcours {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 64px;
+  padding: 0 32px;
+  background: var(--fond-menu);
+  border-bottom: 1px solid var(--bordure);
+  font-family: var(--police);
+}
+
+#barre-parcours h1 {
+  margin: 0;
+  font-size: 20px;
+}
+
+#barre-parcours #pastille-session {
+  margin-left: 0;
+}
+
+#recherche-exo {
+  margin-left: auto;
+  width: 280px;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  background: var(--fond-panneau);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-champ);
+  color: var(--texte);
+  font-family: var(--police);
+  font-size: 14px;
+}
+
+#recherche-exo::placeholder {
+  color: var(--texte-discret);
+}
+
+#recherche-exo:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+#parcours {
+  padding: 32px;
+  font-family: var(--police);
+}
+
+#parcours h2 {
+  margin: 0 0 8px;
+  font-size: 28px;
+}
+
 /* Barre du haut : le menu des exos, le titre de l'exo (fil d'Ariane) et la pastille de session */
 #barre-haut {
   grid-column: 1 / -1;
