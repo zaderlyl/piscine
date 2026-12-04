@@ -1334,8 +1334,9 @@ body.page-compte {
   font-weight: 600;
 }
 
-/* Carte : l'accueil seulement (le panneau admin garde sa mise en page) */
-.page-acces main > section {
+/* Carte : l'accueil, et chaque section du panneau admin */
+.page-acces main > section,
+.page-admin main > section {
   padding: 32px;
   border: 1px solid var(--bordure);
   border-radius: var(--rayon-carte);
@@ -1617,11 +1618,16 @@ a.secondaire {
   color: var(--texte-secondaire);
 }
 
-/* Panneau admin : les listes */
-#comptes {
-  margin-top: 24px;
-  border-top: 1px solid var(--bordure);
+/* Panneau admin : plus large que l'accueil (des listes), une carte par section */
+.page-admin main {
+  max-width: 720px;
 }
+
+.page-admin main > section {
+  margin-top: 16px;
+}
+
+/* Panneau admin : les listes */
 
 .page-compte #comptes-retour:empty {
   display: none;
