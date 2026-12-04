@@ -38,7 +38,7 @@ const fichier = {
 const themeEditeur = EditorView.theme(
   {
     "&": { height: "100%", backgroundColor: "var(--fond-editeur)", color: "var(--texte)" },
-    ".cm-content": { caretColor: "var(--accent)", fontFamily: 'ui-monospace, "SF Mono", Menlo, Consolas, monospace' },
+    ".cm-content": { caretColor: "var(--accent)", fontFamily: "var(--police-code)" },
     ".cm-cursor, .cm-dropCursor": { borderLeftColor: "var(--accent)" },
     "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection": {
       backgroundColor: "var(--accent-doux)",
