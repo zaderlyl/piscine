@@ -996,8 +996,129 @@ body.page-parcours {
 
 /* Frise de cartes du parcours */
 #frise {
-  margin-top: 32px;
+  min-width: 0;
+  flex: 1;
   font-family: var(--police);
+}
+
+#zone-frise {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-top: 24px;
+}
+
+.fleche-frise {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  transform: translateY(-50%);
+  border: 1px solid var(--bordure);
+  border-radius: 50%;
+  background: var(--fond-releve);
+  color: var(--texte);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.fleche-frise:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.fleche-frise[data-sens="precedent"] {
+  left: 8px;
+}
+
+.fleche-frise[data-sens="suivant"] {
+  right: 8px;
+}
+
+/* Pastille du module en cours, sous « Ton parcours » */
+#resume-module {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 8px;
+  max-width: 320px;
+  font-family: var(--police);
+}
+
+#resume-module .nom-module {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--fond-releve);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+#resume-module .compte-module {
+  color: var(--texte-secondaire);
+  font-size: 13px;
+}
+
+.barre-module {
+  grid-column: 1 / -1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--fond-releve);
+  overflow: hidden;
+}
+
+.barre-module span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+#aucun-resultat,
+.astuce-frise {
+  margin: 16px 0 0;
+  color: var(--texte-secondaire);
+  font-size: 13px;
+  text-align: center;
+}
+
+#aucun-resultat[hidden] {
+  display: none;
+}
+
+/* Entre deux modules : un trait vertical et son étiquette */
+.separateur-module {
+  position: relative;
+  flex: none;
+  align-self: stretch;
+  width: 2px;
+  margin: 0 8px;
+  background: var(--bordure);
+}
+
+.separateur-module span {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--texte);
+  color: var(--fond-app);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Pendant une recherche, plus de trait entre des cartes qui ne se suivent pas */
+.en-recherche .carte-exo::after {
+  display: none;
+}
+
+.carte-exo[hidden],
+.separateur-module[hidden] {
+  display: none;
 }
 
 .ligne-exos {

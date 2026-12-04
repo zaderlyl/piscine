@@ -39,11 +39,22 @@
   <header id="barre-parcours">
     <h1>Exos</h1>
     <span id="pastille-session" hidden><span class="point"></span>Session ouverte</span>
-    <input id="recherche-exo" type="search" placeholder="Rechercher un exo…" aria-label="Rechercher un exo" disabled>
+    <input id="recherche-exo" type="search" placeholder="Rechercher un exo…" aria-label="Rechercher un exo">
   </header>
   <main id="parcours">
     <h2>Ton parcours</h2>
-    <div id="frise"></div>
+    <div id="resume-module" hidden>
+      <span class="nom-module"></span>
+      <span class="compte-module"></span>
+      <div class="barre-module" aria-hidden="true"><span></span></div>
+    </div>
+    <div id="zone-frise">
+      <button class="fleche-frise" data-sens="precedent" type="button" aria-label="Exos précédents">‹</button>
+      <div id="frise"></div>
+      <button class="fleche-frise" data-sens="suivant" type="button" aria-label="Exos suivants">›</button>
+    </div>
+    <p id="aucun-resultat" hidden>Aucun exo ne correspond à ta recherche.</p>
+    <p class="astuce-frise">Fais défiler pour voir la suite</p>
   </main>
   <!-- compte-exos.js y écrit le compte connecté ; la page ne l'affiche pas -->
   <div id="zone-compte" class="cache"></div>
