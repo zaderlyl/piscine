@@ -1,44 +1,13 @@
 // Page Exos : la frise de cartes du parcours. Une carte par exo du module en cours, avec son numéro,
 // son titre et son état. Les titres viennent de l'en-tête de chaque exo.
-import { cleLocale } from "./espace-compte.js";
-import { lireTitre } from "./exo.js";
 import { determinerEtatExo } from "./navigation.js";
+import { chargerTitre, groupe, lireNonValides, nomGroupe } from "./parcours-commun.js";
 import { chargerListeExos, exoParDefaut, lireProgression } from "./progression.js";
 
 const frise = document.getElementById("frise");
 const recherche = document.getElementById("recherche-exo");
 const resumeModule = document.getElementById("resume-module");
 const messageVide = document.getElementById("aucun-resultat");
-
-// Les exos « non validés » après un échange (copie gardée par la page d'un exo)
-function lireNonValides() {
-  try {
-    const { nonValides } = JSON.parse(localStorage.getItem(cleLocale("piscine-ptp-echecs")));
-    if (Array.isArray(nonValides)) return nonValides;
-  } catch {
-    // rien d'enregistré ou stockage bloqué
-  }
-  return [];
-}
-
-// Le titre d'un exo, ou une chaîne vide si son fichier ne répond pas
-async function chargerTitre(id) {
-  try {
-    const reponse = await fetch(`../exos/${id}.md`);
-    return reponse.ok ? lireTitre(await reponse.text()) : "";
-  } catch {
-    return "";
-  }
-}
-
-// Module et ressource d'un exo : « html/vanilla/05 » -> « html/vanilla »
-const groupe = (id) => id.split("/").slice(0, 2).join("/");
-
-// Nom affiché d'un groupe : « html/vanilla » -> « HTML », « js/dom » -> « JS DOM »
-function nomGroupe(cle) {
-  const [module, ressource] = cle.split("/");
-  return module.toUpperCase() + (ressource === "vanilla" ? "" : " " + ressource.toUpperCase());
-}
 
 // Sans accents ni majuscules, pour que « formulaires » trouve « Formulaires »
 const simplifier = (texte) => texte.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -132,7 +101,7 @@ async function afficher() {
   const courant = exoParDefaut(liste, progression, nonValides);
   afficherResume(groupe(courant), liste.filter((id) => groupe(id) === groupe(courant)), progression);
 
-  titres ??= await Promise.all(liste.map(chargerTitre));
+  titres ??= await Promise.all(liste.map((id) => chargerTitre(id)));
 
   const ligne = document.createElement("ol");
   ligne.className = "ligne-exos";
