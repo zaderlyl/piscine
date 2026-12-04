@@ -39,6 +39,7 @@ async function ouvrirSiDansLaSession(utilisateur) {
   const resultat = await appelerSeance(utilisateur.id, "etat");
   if (resultat.ok && resultat.acces) {
     deverrouiller();
+    document.getElementById("pastille-session").hidden = false;
     afficherCompte(utilisateur);
     demarrerSynchro(utilisateur);
     surveillerSession(utilisateur.id);

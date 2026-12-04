@@ -192,6 +192,7 @@ boutonSuivant.addEventListener("click", () => {
 const exo = await chargerExo(FICHIER_EXO);
 avecBouton = exo.ptp !== "non" && exo.type !== "cours";
 afficherValider();
+document.getElementById("titre-exo").textContent = exo.titre;
 
 // Coche l'exo sur cette page
 function validerExo() {
