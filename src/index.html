@@ -41,15 +41,17 @@
     <span id="titre-exo"></span>
     <span id="pastille-session" hidden><span class="point"></span>Session ouverte</span>
   </header>
-  <div id="editeur">
+  <div id="colonne-enonce">
     <nav id="doc-onglet"></nav>
     <div id="enonce"></div>
-    <nav id="onglets"></nav>
-    <div id="zones"></div>
     <nav id="navigation-pas" aria-label="Exo précédent et suivant">
       <button id="btn-precedent" type="button" disabled>← Précédent</button>
       <button id="btn-suivant" type="button" disabled>Suivant →</button>
     </nav>
+  </div>
+  <div id="editeur">
+    <nav id="onglets"></nav>
+    <div id="zones"></div>
     <footer id="barre-progression">
       <button id="btn-exporter" type="button" title="Télécharger ma progression locale">Exporter ma progression</button>
       <button id="btn-importer" type="button" title="Importer une progression existante">Importer</button>
@@ -60,7 +62,17 @@
   </div>
   <div id="separateur-v" class="barre barre-v" title="Glisser pour changer la largeur"></div>
   <div id="droite">
-  <div id="en-tete-apercu" class="en-tete-panneau"><h2>Résultat</h2></div>
+  <div id="en-tete-apercu" class="en-tete-panneau">
+    <h2>Résultat</h2>
+    <span class="actions-panneau">
+      <button id="btn-recharger" type="button" class="bouton-icone" title="Recharger l'aperçu" aria-label="Recharger l'aperçu">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10a6 6 0 1 1-1.8-4.2M16 3.5v3h-3"/></svg>
+      </button>
+      <button id="btn-plein-ecran" type="button" class="bouton-icone" title="Aperçu en plein écran" aria-label="Aperçu en plein écran">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11.5 3H17v5.5M8.5 17H3v-5.5M17 3l-5.5 5.5M3 17l5.5-5.5"/></svg>
+      </button>
+    </span>
+  </div>
   <iframe id="apercu" sandbox="allow-scripts"></iframe>
   <div id="separateur-a" class="barre barre-h" title="Glisser pour changer la hauteur de l'aperçu"></div>
   <section id="variables"></section>

@@ -28,17 +28,23 @@ const onglets = document.getElementById("onglets");
 const zones = document.getElementById("zones");
 const panneauResultats = document.getElementById("resultat");
 
-// Pastille de l'en-tête « Console · Tests » : lit le texte des résultats (lignes « ❌ … » ou « ✅ … »)
+// Pastille de l'en-tête « Console · Tests » : compte les lignes d'échec et de réussite (voir resultats.js)
 const pastilleTests = document.getElementById("pastille-tests");
 new MutationObserver(() => {
-  const texte = panneauResultats.textContent;
-  const echecs = texte.split("\n").filter((ligne) => ligne.startsWith("❌")).length;
-  pastilleTests.hidden = !echecs && !texte.includes("✅");
+  const echecs = panneauResultats.querySelectorAll(".test-echec").length;
+  pastilleTests.hidden = !echecs && !panneauResultats.querySelector(".test-ok");
   pastilleTests.classList.toggle("reussi", !echecs);
   pastilleTests.textContent = echecs
     ? `${echecs} test${echecs > 1 ? "s" : ""} à corriger`
     : "Tous les tests passent";
 }).observe(panneauResultats, { childList: true, characterData: true, subtree: true });
+// Boutons de la carte « Résultat » : recharger l'aperçu (même adresse, la page repart de zéro) et plein écran
+document.getElementById("btn-recharger").addEventListener("click", () => {
+  if (apercu.src) apercu.src = apercu.src;
+});
+document.getElementById("btn-plein-ecran").addEventListener("click", () => {
+  apercu.requestFullscreen?.();
+});
 const panneauEnonce = document.getElementById("enonce");
 const docOnglet = document.getElementById("doc-onglet");
 
@@ -213,7 +219,11 @@ boutonPrecedent.addEventListener("click", () => {
 const exo = await chargerExo(FICHIER_EXO);
 avecBouton = exo.ptp !== "non" && exo.type !== "cours";
 afficherValider();
-document.getElementById("titre-exo").textContent = exo.titre;
+// Fil d'Ariane : « HTML / Exo 05 · Titres h1 à h6 » (le module est le menu des exos, voir navigation.js)
+const numeroExo = EXO.split("/").at(-1);
+document.getElementById("titre-exo").textContent = /^\d+$/.test(numeroExo)
+  ? `Exo ${numeroExo} · ${exo.titre}`
+  : exo.titre;
 
 // Coche l'exo sur cette page
 function validerExo() {
