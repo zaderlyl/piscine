@@ -15,6 +15,7 @@ import { definirCompteCourant } from "./espace-compte.js";
 import { repriseAProposer, reprendre, refuserReprise } from "./reprise.js";
 import { libelleClasse, doitChoisirClasse, remplirListeClasses } from "./classes.js";
 import { estLocal } from "./verrou.js";
+import { afficherReprise } from "./accueil-parcours.js";
 
 // L'exo demandé par l'élève, par exemple index.html?exo=html/vanilla/04
 const retour = pageRetour(new URLSearchParams(location.search).get("exo"));
@@ -126,6 +127,7 @@ function afficherConnecte(utilisateur) {
   ouvrirNouveauCode(false);
   document.getElementById("prenom-utilisateur").textContent = utilisateur.prenom;
   document.getElementById("menu-profil").textContent = utilisateur.prenom.charAt(0).toUpperCase();
+  afficherReprise(utilisateur);
   const ligne = document.getElementById("classe-actuelle");
   ligne.textContent = utilisateur.classe ? `Classe : ${libelleClasse(utilisateur.classe)}` : "";
   ligne.hidden = !utilisateur.classe;

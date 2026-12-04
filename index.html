@@ -74,7 +74,15 @@
     <section id="connecte" hidden>
       <h2>Bonjour <span id="prenom-utilisateur"></span></h2>
       <p id="classe-actuelle" class="aide" hidden></p>
-      <a class="bouton" href="src/index.html" data-retour>Continuer vers les exos</a>
+      <!-- La carte est remplie par accueil-parcours.js ; sans elle, ce bouton reste le chemin vers les exos -->
+      <a id="continuer-simple" class="bouton" href="src/index.html" data-retour>Continuer vers les exos</a>
+      <section id="reprise-exo" class="carte-reprise" hidden>
+        <p class="reprise-etiquette">Reprendre où tu en étais</p>
+        <h3 class="reprise-titre"></h3>
+        <div class="barre-module" aria-hidden="true"><span></span></div>
+        <p class="reprise-compte"></p>
+        <a class="reprise-continuer" href="src/exos.html">Continuer →</a>
+      </section>
       <a id="lien-admin" class="secondaire" href="src/admin.html" hidden>Panneau admin</a>
 
       <div class="actions-rares">
