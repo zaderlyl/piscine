@@ -2,6 +2,7 @@
 import { lireCode } from "../exo.js";
 import { contenuEcrit } from "../projet.js";
 import { assemblerPage, afficherDansApercu } from "../apercu.js";
+import { afficherResultats } from "../resultats.js";
 import { injecterStockage, lireStockageApercu, ecrireStockageApercu } from "../stockage-apercu.js";
 import { executerPhp } from "../php.js?v=2";
 import { lireBrouillon, sauvegarderBrouillon } from "../brouillon.js";
@@ -146,8 +147,10 @@ export function monterPanneauClassique({
 
   if (localStorage.getItem(CLE_SUSPENDU)) {
     localStorage.removeItem(CLE_SUSPENDU);
-    panneauResultats.textContent =
-      "Aperçu suspendu : ton code semble tourner à l'infini. Corrige-le pour relancer.";
+    afficherResultats(
+      panneauResultats,
+      "Aperçu suspendu : ton code semble tourner à l'infini. Corrige-le pour relancer.",
+    );
   } else {
     afficherApercu();
   }
@@ -180,13 +183,15 @@ export function monterPanneauClassique({
     if (e.source !== apercu.contentWindow || e.data.type !== "tests") return;
     clearTimeout(minuteurTests);
     if (exo.type === "projet") {
-      panneauResultats.textContent = "Projet libre : pas de tests automatiques.";
+      afficherResultats(panneauResultats, "Projet libre : pas de tests automatiques.");
       return;
     }
     const echecs = e.data.resultats.filter((r) => !r.ok);
-    panneauResultats.textContent = echecs.length
-      ? echecs.map((r) => "❌ " + r.message).join("\n")
-      : "✅ Tous les tests passent";
+    afficherResultats(
+      panneauResultats,
+      echecs.length ? echecs.map((r) => "❌ " + r.message).join("\n") : "✅ Tous les tests passent",
+      { rappel: true },
+    );
     if (!echecs.length && e.data.resultats.length) {
       if (testsExo && exo.emmetDebloque) debloquerEmmet(exo.emmetDebloque);
       onSucces(lireContenus());
@@ -199,19 +204,21 @@ export function monterPanneauClassique({
     executionPhpEnCours = true;
     boutonPhp.disabled = true;
     try {
-      panneauResultats.textContent = "Exécution en cours...";
+      afficherResultats(panneauResultats, "Exécution en cours...");
       const { sortie, resultats } = await executerPhp(
         editeurs["index.php"].state.doc.toString(),
         testsExo,
       );
 
       const echecs = resultats.filter((r) => !r.ok);
-      panneauResultats.textContent =
+      afficherResultats(
+        panneauResultats,
         sortie +
-        "\n\n" +
-        (echecs.length
-          ? echecs.map((r) => "❌ " + r.message).join("\n")
-          : "✅ Tous les tests passent");
+          "\n\n" +
+          (echecs.length
+            ? echecs.map((r) => "❌ " + r.message).join("\n")
+            : "✅ Tous les tests passent"),
+      );
       if (!echecs.length && resultats.length) {
         onSucces(lireContenus());
       }

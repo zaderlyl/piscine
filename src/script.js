@@ -28,12 +28,11 @@ const onglets = document.getElementById("onglets");
 const zones = document.getElementById("zones");
 const panneauResultats = document.getElementById("resultat");
 
-// Pastille de l'en-tête « Console · Tests » : lit le texte des résultats (lignes « ❌ … » ou « ✅ … »)
+// Pastille de l'en-tête « Console · Tests » : compte les lignes d'échec et de réussite (voir resultats.js)
 const pastilleTests = document.getElementById("pastille-tests");
 new MutationObserver(() => {
-  const texte = panneauResultats.textContent;
-  const echecs = texte.split("\n").filter((ligne) => ligne.startsWith("❌")).length;
-  pastilleTests.hidden = !echecs && !texte.includes("✅");
+  const echecs = panneauResultats.querySelectorAll(".test-echec").length;
+  pastilleTests.hidden = !echecs && !panneauResultats.querySelector(".test-ok");
   pastilleTests.classList.toggle("reussi", !echecs);
   pastilleTests.textContent = echecs
     ? `${echecs} test${echecs > 1 ? "s" : ""} à corriger`

@@ -272,6 +272,39 @@ body {
   font-size: 13px;
 }
 
+/* Lignes de la console : une croix rouge fine devant chaque test à corriger */
+.ligne-resultat {
+  padding: 4px 20px;
+  font-family: var(--police);
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+#resultat {
+  padding: 8px 0;
+}
+
+.marque-test {
+  display: inline-block;
+  width: 20px;
+  font-weight: 700;
+}
+
+.test-echec .marque-test {
+  color: var(--danger);
+}
+
+.test-ok .marque-test {
+  color: var(--succes);
+}
+
+.rappel-tests {
+  padding-top: 12px;
+  color: var(--texte-discret);
+  font-size: 12px;
+}
+
 #doc-onglet {
   display: flex;
   background: var(--fond-menu);
