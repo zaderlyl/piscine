@@ -269,7 +269,8 @@ body {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  font-family: sans-serif;
+  font-family: var(--police);
+  color: var(--texte);
 }
 
 #depot-droite {
@@ -279,7 +280,8 @@ body {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  font-family: sans-serif;
+  font-family: var(--police);
+  color: var(--texte);
 }
 
 .depot-graphes {
@@ -289,9 +291,27 @@ body {
 }
 
 .carte {
-  border: 1px solid #ddd;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-champ);
   padding: 12px 14px;
-  background: #fff;
+  background: var(--fond-panneau);
+}
+
+/* Le graphe est dessiné en noir et blanc par depot.js : on le recolore ici */
+.carte svg [stroke="#000"] {
+  stroke: var(--texte-secondaire);
+}
+
+.carte svg [fill="#000"] {
+  fill: var(--texte);
+}
+
+.carte svg circle[fill="#000"] {
+  fill: var(--accent);
+}
+
+.carte svg [fill="#fff"] {
+  fill: var(--fond-panneau);
 }
 
 .carte h2 {
@@ -301,7 +321,7 @@ body {
 }
 
 #depot-enonce {
-  background: #fffbe6;
+  background: var(--fond-panneau);
   padding: 8px 12px;
   margin-bottom: 8px;
 }
@@ -313,7 +333,7 @@ body {
 #depot-gauche summary {
   cursor: pointer;
   font-weight: bold;
-  color: #333;
+  color: var(--texte);
 }
 
 #depot-formulaire {
@@ -326,26 +346,33 @@ body {
 #depot-commande {
   flex: 1;
   min-width: 140px;
-  font-family: monospace;
+  font-family: var(--police-code);
   padding: 6px 8px;
-  border: 1px solid #ddd;
+  background: var(--fond-editeur);
+  color: var(--texte);
+  border: 1px solid var(--bordure);
+  border-radius: 8px;
 }
 
 #depot-formulaire button {
-  border: 0;
-  background: #eee;
+  border: 1px solid var(--bordure);
+  border-radius: 8px;
+  background: var(--fond-releve);
+  color: var(--texte);
   padding: 6px 12px;
   cursor: pointer;
   font: inherit;
 }
 
 #depot-formulaire button:hover {
-  background: #ddd;
+  border-color: var(--texte-discret);
 }
 
 #depot-sortie {
-  background: #F5F5F5;
-  font-family: monospace;
+  background: var(--fond-editeur);
+  color: var(--texte);
+  border-radius: 8px;
+  font-family: var(--police-code);
   padding: 8px 10px;
   min-height: 40px;
   margin: 8px 0;
@@ -354,17 +381,17 @@ body {
 }
 
 #depot-statut {
-  font-family: monospace;
+  font-family: var(--police-code);
   font-size: 0.95rem;
   margin: 0;
 }
 
 .bon {
-  color: #2a7a2a;
+  color: var(--succes);
 }
 
 .mauvais {
-  color: #b00020;
+  color: var(--danger);
 }
 
 
@@ -428,9 +455,9 @@ body {
   flex: 1;
   overflow: auto;
   padding: 16px;
-  font-family: sans-serif;
-  background: white;
-  color: #222;
+  font-family: var(--police);
+  background: var(--fond-panneau);
+  color: var(--texte);
 }
 
 .schema-table {
@@ -446,22 +473,49 @@ body {
 
 .schema-table th,
 .schema-table td {
-  border: 1px solid #ccc;
+  border: 1px solid var(--bordure);
   padding: 6px 10px;
 }
 
 .schema-table th {
-  background: #f5f5f5;
+  background: var(--fond-releve);
 }
 
 .schema-trou.juste {
-  border: 2px solid #2e7d32;
-  background: #e8f5e9;
+  border: 2px solid var(--succes);
+  background: rgba(74, 222, 128, 0.12);
 }
 
 .schema-trou.faux {
-  border: 2px solid #c62828;
-  background: #ffebee;
+  border: 2px solid var(--danger);
+  background: rgba(248, 113, 113, 0.12);
+}
+
+/* Boutons et listes des panneaux de la colonne de droite (SQL, schéma) */
+#droite button,
+.schema button {
+  border: 1px solid var(--bordure);
+  border-radius: 8px;
+  background: var(--fond-releve);
+  color: var(--texte);
+  padding: 6px 12px;
+  font-family: var(--police);
+  cursor: pointer;
+}
+
+#droite button:hover,
+.schema button:hover {
+  border-color: var(--texte-discret);
+}
+
+#droite select,
+.schema select {
+  background: var(--fond-editeur);
+  color: var(--texte);
+  border: 1px solid var(--bordure);
+  border-radius: 6px;
+  padding: 3px 6px;
+  font-family: var(--police);
 }
 
 .schema-verifier {
@@ -475,17 +529,17 @@ body {
 }
 
 .schema-messages li {
-  color: #c62828;
+  color: var(--danger);
   margin: 4px 0;
 }
 
 .schema-messages li.schema-reussi {
-  color: #2e7d32;
+  color: var(--succes);
   font-weight: bold;
 }
 
 .schema-erreur {
-  color: #c62828;
+  color: var(--danger);
 }
 
 /* Modale et panneau Échange entre pairs (PTP) */
@@ -670,12 +724,12 @@ body {
 
 .sql-table th,
 .sql-table td {
-  border: 1px solid #ccc;
+  border: 1px solid var(--bordure);
   padding: 4px 10px;
 }
 
 .sql-table th {
-  background: #f5f5f5;
+  background: var(--fond-releve);
 }
 
 /* Navigation et sélecteur d'exercices */
