@@ -31,7 +31,7 @@ body {
   margin: 0;
   height: 100vh;
   box-sizing: border-box;
-  padding: 16px;
+  padding: 16px 16px 16px 112px; /* 96 px de menu latéral à gauche */
   display: grid;
   grid-template-columns: var(--largeur-gauche, 1fr) 12px 1fr;
   grid-template-rows: auto minmax(0, 1fr);
@@ -752,6 +752,100 @@ body {
 }
 
 /* Navigation et sélecteur d'exercices */
+/* Menu latéral : fixé à gauche, comme dans la maquette */
+#menu-lateral {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 96px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 0;
+  background: var(--fond-menu);
+  border-right: 1px solid var(--bordure);
+  font-family: var(--police);
+}
+
+#menu-lateral .logo {
+  width: 48px;
+  height: 48px;
+  margin-bottom: 8px;
+  font-size: 24px;
+  text-decoration: none;
+}
+
+#menu-lateral .entree {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: var(--texte-secondaire);
+  font-size: 11px;
+  text-decoration: none;
+}
+
+#menu-lateral .icone {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+}
+
+#menu-lateral svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#menu-lateral a.entree:hover .icone {
+  background: var(--fond-releve);
+  color: var(--texte);
+}
+
+#menu-lateral .entree.actif {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+#menu-lateral .entree.actif .icone {
+  background: var(--accent-doux);
+}
+
+#menu-lateral .entree.inactif {
+  color: var(--texte-discret);
+  cursor: default;
+}
+
+#menu-lateral a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 14px;
+}
+
+#menu-lateral .profil {
+  margin-top: auto;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--fond-releve);
+  border: 1px solid var(--bordure);
+  color: var(--texte);
+  font-weight: 700;
+}
+
 /* Barre du haut : le menu des exos, le titre de l'exo (fil d'Ariane) et la pastille de session */
 #barre-haut {
   grid-column: 1 / -1;

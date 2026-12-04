@@ -67,6 +67,9 @@ function ajouterTexte(texte) {
 }
 
 function afficherCompte(utilisateur) {
+  const profil = document.getElementById("menu-profil");
+  profil.textContent = utilisateur.prenom.charAt(0).toUpperCase();
+  profil.title = utilisateur.prenom;
   ajouterTexte(utilisateur.prenom);
   const bouton = document.createElement("button");
   bouton.type = "button";
