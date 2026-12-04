@@ -1230,8 +1230,8 @@ a.contenu-carte:focus-visible {
 
 /* Accueil connecté : même mise en page que le reste de l'application (menu latéral, barre du haut).
    Avant la connexion, le menu et la barre sont cachés et la page garde sa carte centrée. */
-body:not(.app-connectee) #menu-lateral,
-body:not(.app-connectee) #barre-parcours {
+body.page-acces:not(.app-connectee) #menu-lateral,
+body.page-acces:not(.app-connectee) #barre-parcours {
   display: none;
 }
 
