@@ -90,13 +90,13 @@ let panneau = null; // ce que renvoie le panneau monté : { lireCopie, enregistr
 // Export et import de la progression (src/progression-ui.js)
 monterProgressionUi({ avantExport: () => panneau?.enregistrerBrouillon?.() });
 
-// bouton "suivant"
-const boutonSuivant = document.createElement("button");
-boutonSuivant.textContent = "Exo suivant →";
-boutonSuivant.classList.add("cache");
-onglets.append(boutonSuivant);
+// boutons « Précédent » et « Suivant » (en bas de la colonne de gauche)
+const boutonSuivant = document.getElementById("btn-suivant");
+const boutonPrecedent = document.getElementById("btn-precedent");
 
 const suivant = exoSuivant(EXO, listeExos);
+const positionExo = listeExos.indexOf(EXO);
+const precedent = positionExo > 0 ? listeExos[positionExo - 1] : null;
 
 // menu de navigation entre les exos
 const menuNavigation = creerMenuNavigation({
@@ -150,7 +150,9 @@ function afficherSuivant() {
   const bloquePtp = ptp?.bloqueSuivant() ?? false;
   // Après « Pas bon », l'élève peut aussi passer à la suite
   const fait = estReussi(EXO) || nonValide();
-  boutonSuivant.classList.toggle("cache", !(suivant && fait && !bloquePtp && !ENTRAINEMENT));
+  boutonSuivant.disabled = !(suivant && fait && !bloquePtp && !ENTRAINEMENT);
+  // Le précédent est toujours déjà passé (réussi ou « non validé »), sauf en entraînement
+  boutonPrecedent.disabled = !(precedent && !ENTRAINEMENT);
 }
 
 // Exo avec PTP : c'est l'élève qui valide, avec ce bouton ; les tests ne décident plus.
@@ -197,6 +199,13 @@ window.addEventListener("piscine:progression-recue", () => {
 boutonSuivant.addEventListener("click", () => {
   const params = new URLSearchParams(location.search);
   params.set("exo", suivant);
+  params.delete("entrainement");
+  location.search = params.toString();
+});
+
+boutonPrecedent.addEventListener("click", () => {
+  const params = new URLSearchParams(location.search);
+  params.set("exo", precedent);
   params.delete("entrainement");
   location.search = params.toString();
 });
