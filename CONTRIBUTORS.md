@@ -14,3 +14,4 @@ N'ajoute que ton propre nom, ou celui d'une personne qui a donné son accord.
 
 - Mathyas AMOROS VAUCLAIRE
 - Lino VOLLE
+- Joachim DA COSTA
