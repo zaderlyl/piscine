@@ -1,5 +1,9 @@
 import { estReussi } from "./progression.js";
 
+// Nom affiché d'une ressource : en majuscules, sauf ces noms qui prennent leurs accents (« ecriture » -> « Écriture »)
+const NOMS_RESSOURCES = { ecriture: "Écriture", schema: "Schéma", requetes: "Requêtes" };
+export const nomRessource = (ressource) => NOMS_RESSOURCES[ressource] ?? ressource.toUpperCase();
+
 // Formate l'identifiant pour l'affichage (README §2 : la ressource vanilla est masquée)
 // Exemple : "html/vanilla/04" -> "HTML 04", "php/vanilla/00" -> "PHP 00", "js/alpine/03" -> "JS ALPINE 03"
 export function formaterNomExo(identifiant) {
@@ -7,7 +11,7 @@ export function formaterNomExo(identifiant) {
   const parties = identifiant.split("/");
   if (parties.length >= 3) {
     const module = parties[0].toUpperCase();
-    const ressource = parties[1] === "vanilla" ? "" : " " + parties[1].toUpperCase();
+    const ressource = parties[1] === "vanilla" ? "" : " " + nomRessource(parties[1]);
     const numero = parties[2];
     return `${module}${ressource} ${numero}`;
   }
@@ -18,7 +22,7 @@ export function formaterNomExo(identifiant) {
 export function formaterModuleExo(identifiant) {
   if (!identifiant || typeof identifiant !== "string") return "";
   const [module, ressource] = identifiant.split("/");
-  return module.toUpperCase() + (ressource && ressource !== "vanilla" ? " " + ressource.toUpperCase() : "");
+  return module.toUpperCase() + (ressource && ressource !== "vanilla" ? " " + nomRessource(ressource) : "");
 }
 
 // Détermine l'état d'un exercice dans le parcours :
