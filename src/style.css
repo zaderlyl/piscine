@@ -1623,6 +1623,13 @@ body.app-connectee main {
   list-style: none;
 }
 
+/* Petit écran : une carte de module par ligne */
+@media (max-width: 600px) {
+  #liste-modules {
+    grid-template-columns: 1fr;
+  }
+}
+
 .carte-module {
   position: relative;
   display: flex;
