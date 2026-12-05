@@ -25,6 +25,7 @@ function creerCarte(id, titre, etat, accessible) {
   const element = document.createElement("li");
   element.className = `carte-exo etat-${etat}`;
   element.dataset.recherche = simplifier(`${id} ${titre}`);
+  element.dataset.groupe = groupe(id);
 
   const contenu = document.createElement(accessible ? "a" : "div");
   contenu.className = "contenu-carte";
@@ -63,7 +64,7 @@ function creerSeparateur(cle) {
   return element;
 }
 
-// Pastille du module en cours, avec son nombre d'exos terminés et sa barre de progression
+// Pastille d'un module, avec son nombre d'exos terminés et sa barre de progression
 function afficherResume(cle, exos, progression) {
   const faits = exos.filter((id) => progression[id]?.reussi).length;
   resumeModule.querySelector(".nom-module").textContent = nomGroupe(cle);
@@ -71,6 +72,25 @@ function afficherResume(cle, exos, progression) {
     `${faits} exo${faits > 1 ? "s" : ""} terminé${faits > 1 ? "s" : ""} sur ${exos.length}`;
   resumeModule.querySelector(".barre-module span").style.width = `${exos.length ? (faits / exos.length) * 100 : 0}%`;
   resumeModule.hidden = false;
+}
+
+// Ce que la frise affichée utilise pour recalculer la pastille (liste des exos et progression)
+let contexte = null;
+
+// La pastille suit le module au centre de la frise ; elle disparaît pendant une recherche
+function majResume() {
+  const ligne = frise.querySelector(".ligne-exos");
+  if (!contexte || !ligne || recherche.value.trim()) {
+    resumeModule.hidden = true;
+    return;
+  }
+  const rect = ligne.getBoundingClientRect();
+  const centre = rect.left + rect.width / 2;
+  const cartes = [...ligne.querySelectorAll(".carte-exo")];
+  const carte = cartes.find((c) => c.getBoundingClientRect().right >= centre) ?? cartes.at(-1);
+  if (!carte) return;
+  const cle = carte.dataset.groupe;
+  afficherResume(cle, contexte.liste.filter((id) => groupe(id) === cle), contexte.progression);
 }
 
 // Filtre les cartes selon le champ de recherche (les séparateurs disparaissent pendant une recherche)
@@ -85,6 +105,7 @@ function filtrer() {
   for (const separateur of frise.querySelectorAll(".separateur-module")) separateur.hidden = Boolean(requete);
   messageVide.hidden = trouves > 0;
   frise.classList.toggle("en-recherche", Boolean(requete));
+  majResume();
 }
 recherche.addEventListener("input", filtrer);
 
@@ -111,6 +132,16 @@ async function afficher() {
     ligne.append(creerCarte(id, titres[i], etat, accessible));
   });
   frise.replaceChildren(ligne);
+  contexte = { liste, progression };
+  let attente = false;
+  ligne.addEventListener("scroll", () => {
+    if (attente) return;
+    attente = true;
+    requestAnimationFrame(() => {
+      attente = false;
+      majResume();
+    });
+  });
   filtrer();
   // « instant » : le défilement fluide des flèches ne doit pas jouer à l'ouverture
   ligne.querySelector(".etat-courant")?.scrollIntoView({ inline: "center", block: "nearest", behavior: "instant" });
