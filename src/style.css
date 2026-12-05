@@ -2041,15 +2041,18 @@ body:not(.verrouille) > #verrou {
 }
 
 /* Exo inexistant : seul le message reste, au centre de la page (le menu latéral aussi) */
-#exo-introuvable {
+#exo-introuvable,
+#exo-verrouille {
   display: none;
 }
 
-body.exo-introuvable > :not(#exo-introuvable, #menu-lateral, #verrou) {
+body.exo-introuvable > :not(#exo-introuvable, #menu-lateral, #verrou),
+body.exo-verrouille > :not(#exo-verrouille, #menu-lateral, #verrou) {
   display: none;
 }
 
-body.exo-introuvable #exo-introuvable {
+body.exo-introuvable #exo-introuvable,
+body.exo-verrouille #exo-verrouille {
   grid-column: 1 / -1;
   grid-row: 1 / -1;
   display: flex;
@@ -2060,17 +2063,20 @@ body.exo-introuvable #exo-introuvable {
   text-align: center;
 }
 
-#exo-introuvable h1 {
+#exo-introuvable h1,
+#exo-verrouille h1 {
   margin: 0;
   font-size: 28px;
 }
 
-#exo-introuvable p {
+#exo-introuvable p,
+#exo-verrouille p {
   margin: 0;
   color: var(--texte-secondaire);
 }
 
-#exo-introuvable a {
+#exo-introuvable a,
+#exo-verrouille a {
   color: var(--accent);
 }
 

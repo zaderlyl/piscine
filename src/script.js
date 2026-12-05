@@ -1,7 +1,8 @@
 import { cleLocale, lireCompteCourant } from "./espace-compte.js";
 import { appelerPtp } from "./compte-api.js";
 import { chargerExo } from "./exo.js";
-import { creerMenuNavigation } from "./navigation.js";
+import { creerMenuNavigation, determinerEtatExo } from "./navigation.js";
+import { chargerTitre } from "./parcours-commun.js";
 import { demarrerChrono } from "./chrono.js";
 import { attendrePremiereSynchro } from "./premiere-synchro.js";
 import { monterProgressionUi } from "./progression-ui.js";
@@ -113,6 +114,7 @@ const menuNavigation = creerMenuNavigation({
   lireEchecsFn: () => echecs,
   entrainement: ENTRAINEMENT,
   estAuteur: new URLSearchParams(location.search).has("auteur"),
+  chargerTitreFn: (id) => chargerTitre(id),
 });
 
 // Échanges PTP (src/ptp.js) : seulement avec un compte. Sans serveur, rien ne s'affiche.
@@ -227,6 +229,24 @@ if (!exo) {
   // Exo inexistant : la page n'affiche que le message (voir style.css) et le reste du script n'a rien à monter
   document.body.classList.add("exo-introuvable");
   await new Promise(() => {});
+}
+
+// Exo pas encore débloqué (adresse tapée à la main) : seul le mode auteur l'ouvre. L'état se calcule sans
+// « exo courant », sinon l'exo ouvert serait toujours « en cours ». La progression du serveur peut débloquer
+// l'exo sur un nouveau poste : on la laisse arriver avant de refuser.
+const EST_AUTEUR = new URLSearchParams(location.search).has("auteur");
+const estVerrouille = () =>
+  listeExos.includes(EXO) &&
+  !EST_AUTEUR &&
+  determinerEtatExo({ id: EXO, exoCourant: null, listeExos, progression: lireProgression(), nonValides: echecs.nonValides }).etat === "verrouille";
+if (estVerrouille()) {
+  await attendrePremiereSynchro();
+  if (estVerrouille()) {
+    const enCours = exoParDefaut(listeExos, lireProgression(), echecs.nonValides);
+    document.getElementById("lien-exo-en-cours").href = `?${new URLSearchParams({ exo: enCours })}`;
+    document.body.classList.add("exo-verrouille");
+    await new Promise(() => {});
+  }
 }
 avecBouton = exo.ptp !== "non" && exo.type !== "cours";
 // Exo avec échange PTP : c'est le correcteur qui valide, la console des tests disparaît (sauf en entraînement,
