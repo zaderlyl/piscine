@@ -2481,3 +2481,165 @@ a.secondaire {
   font-weight: 600;
   cursor: pointer;
 }
+
+/* ---- Petit écran (téléphone) : un panneau à la fois, onglets en haut ---- */
+#onglets-mobile {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  body {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    padding: 8px;
+    row-gap: 8px;
+  }
+
+  #barre-haut {
+    flex-wrap: wrap;
+    min-height: 0;
+    padding: 0 4px;
+  }
+
+  #onglets-mobile {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--bordure);
+    border-radius: var(--rayon-carte);
+    background: var(--fond-panneau);
+  }
+
+  #onglets-mobile button {
+    flex: 1;
+    padding: 8px 0;
+    border: 0;
+    border-radius: var(--rayon-champ);
+    background: transparent;
+    color: var(--texte-secondaire);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  #onglets-mobile button[aria-pressed="true"] {
+    background: var(--accent-doux);
+    color: var(--accent);
+  }
+
+  /* Un seul panneau affiché, plein écran */
+  #colonne-enonce,
+  #editeur,
+  #droite {
+    display: none;
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    align-self: stretch;
+  }
+
+  body[data-panneau="enonce"] #colonne-enonce,
+  body[data-panneau="code"] #editeur,
+  body[data-panneau="resultat"] #droite {
+    display: flex;
+  }
+
+  #separateur-v,
+  #separateur-a,
+  #separateur-b {
+    display: none;
+  }
+
+  /* Cours seul (pas d'éditeur) : le cours reste affiché, sans onglets */
+  body.cours-seul #onglets-mobile,
+  body.cours-seul #editeur,
+  body.cours-seul #droite {
+    display: none;
+  }
+
+  body.cours-seul #colonne-enonce {
+    display: flex;
+  }
+}
+
+/* ---- Petit écran : le menu passe en barre d'icônes en bas ---- */
+@media (max-width: 600px) {
+  #menu-lateral {
+    top: auto;
+    right: 0;
+    width: auto;
+    height: 64px;
+    flex-direction: row;
+    justify-content: space-around;
+    align-items: center;
+    gap: 0;
+    padding: 0 8px;
+    border-right: 0;
+    border-top: 1px solid var(--bordure);
+    z-index: 20;
+  }
+
+  #menu-lateral .logo,
+  #menu-lateral .profil {
+    display: none;
+  }
+
+  #menu-lateral .entree {
+    flex: 1;
+    gap: 2px;
+  }
+
+  #menu-lateral .icone {
+    width: 48px;
+    height: 32px;
+    border-radius: 12px;
+  }
+
+  /* La place du menu est maintenant en bas, plus à gauche */
+  body {
+    padding-bottom: 72px;
+  }
+
+  body.page-parcours,
+  body.app-connectee {
+    padding: 0 0 72px;
+  }
+}
+
+/* ---- Petit écran : détails de l'éditeur et des exos Git ---- */
+@media (max-width: 600px) {
+  /* Exo Git (énoncé dans le panneau du milieu) : la colonne de navigation prend toute la largeur */
+  #colonne-enonce:has(> #enonce.cache) {
+    align-self: stretch;
+  }
+
+  /* Onglets des fichiers (et « Valider mon exo ») : une seule ligne, qui défile */
+  #onglets {
+    flex: none;
+    overflow-x: auto;
+  }
+
+  #onglets button {
+    flex: none;
+    padding: 8px 12px;
+    white-space: nowrap;
+  }
+
+  /* Pied de l'éditeur : boutons sur une ligne, message du compte dessous */
+  #barre-progression {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 6px 8px;
+  }
+
+  #barre-progression button {
+    white-space: nowrap;
+  }
+
+  #zone-compte {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+}

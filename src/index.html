@@ -41,6 +41,12 @@
     <span id="titre-exo"></span>
     <span id="pastille-session" hidden><span class="point"></span>Session ouverte</span>
   </header>
+  <!-- Petit écran seulement : un seul panneau visible à la fois (voir onglets-mobile.js) -->
+  <nav id="onglets-mobile" aria-label="Panneaux de l'exo">
+    <button type="button" data-panneau="enonce" aria-pressed="true">Énoncé</button>
+    <button type="button" data-panneau="code" aria-pressed="false">Code</button>
+    <button type="button" data-panneau="resultat" aria-pressed="false">Résultat</button>
+  </nav>
   <div id="colonne-enonce">
     <nav id="doc-onglet"></nav>
     <div id="enonce"></div>
@@ -84,6 +90,7 @@
   <pre id="resultat"></pre>
   </div>
   <script src="hors-ligne.js"></script>
+  <script type="module" src="onglets-mobile.js"></script>
   <script type="module" src="script.js?v=9"></script>
   <script type="module" src="compte-exos.js"></script>
 </body>
