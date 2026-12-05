@@ -217,6 +217,11 @@ boutonPrecedent.addEventListener("click", () => {
 });
 
 const exo = await chargerExo(FICHIER_EXO);
+if (!exo) {
+  // Exo inexistant : la page n'affiche que le message (voir style.css) et le reste du script n'a rien à monter
+  document.body.classList.add("exo-introuvable");
+  await new Promise(() => {});
+}
 avecBouton = exo.ptp !== "non" && exo.type !== "cours";
 // Exo avec échange PTP : c'est le correcteur qui valide, la console des tests disparaît (sauf en entraînement,
 // où les tests restent le seul retour de l'élève)
