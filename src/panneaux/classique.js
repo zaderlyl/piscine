@@ -4,7 +4,6 @@ import { contenuEcrit } from "../projet.js";
 import { assemblerPage, afficherDansApercu } from "../apercu.js";
 import { afficherResultats } from "../resultats.js";
 import { injecterStockage, lireStockageApercu, ecrireStockageApercu } from "../stockage-apercu.js";
-import { executerPhp } from "../php.js?v=2";
 import { lireBrouillon, sauvegarderBrouillon } from "../brouillon.js";
 import { creerEditeurs } from "../editeur.js";
 import { afficherPanneauDoc } from "../doc.js";
@@ -205,6 +204,8 @@ export function monterPanneauClassique({
     boutonPhp.disabled = true;
     try {
       afficherResultats(panneauResultats, "Exécution en cours...");
+      // php-wasm (une quinzaine de fichiers) n'est chargé que quand un exo PHP s'exécute
+      const { executerPhp } = await import("../php.js?v=2");
       const { sortie, resultats } = await executerPhp(
         editeurs["index.php"].state.doc.toString(),
         testsExo,

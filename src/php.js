@@ -19,6 +19,15 @@ async function testerPhp(tests, sortie, code) {
   return resultats;
 }
 
+// Télécharge PHP et sqlite à l'avance, pour que la première exécution n'attende pas (le navigateur les garde)
+export async function prechargerPhp() {
+  try {
+    await new PhpWeb({ version: "8.4", sharedLibs: [sqlite] }).binary;
+  } catch {
+    // sans réseau, l'exécution réessaiera et affichera son erreur
+  }
+}
+
 // Exécute du code PHP puis les tests ; renvoie { sortie, resultats }
 export async function executerPhp(code, tests) {
   let sortie = "";

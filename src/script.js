@@ -102,6 +102,13 @@ const boutonSuivant = document.getElementById("btn-suivant");
 const boutonPrecedent = document.getElementById("btn-precedent");
 
 const suivant = exoSuivant(EXO, listeExos);
+
+// Sur un exo PHP, et sur l'exo juste avant le module PHP, on télécharge PHP en tâche de fond :
+// la première exécution de l'élève n'attend plus. Les autres exos ne chargent rien de PHP.
+if (EXO.startsWith("php/") || suivant?.startsWith("php/")) {
+  const precharger = () => import("./php.js?v=2").then((php) => php.prechargerPhp());
+  (window.requestIdleCallback ?? setTimeout)(precharger);
+}
 const positionExo = listeExos.indexOf(EXO);
 const precedent = positionExo > 0 ? listeExos[positionExo - 1] : null;
 
