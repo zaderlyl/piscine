@@ -1,4 +1,7 @@
 import { EditorView } from "https://esm.sh/codemirror@6.0.1";
+// Même adresse que dans editeur.js : une seule copie de chaque paquet
+import { Prec } from "https://esm.sh/@codemirror/state@^6.0.0?target=es2022";
+import { completionStatus } from "https://esm.sh/@codemirror/autocomplete@^6.0.0?target=es2022";
 import expand from "https://esm.sh/emmet@2.4.11";
 
 import { cleLocale } from "./espace-compte.js";
@@ -23,9 +26,13 @@ export function debloquerEmmet(raccourcis) {
   localStorage.setItem(CLE_EMMET, JSON.stringify(emmetDebloque));
 }
 
-export const emmetTab = EditorView.domEventHandlers({
+// Entrée développe un raccourci Emmet débloqué écrit juste avant le curseur. S'il y a une suggestion
+// ouverte, Entrée la valide (comportement normal) ; sans raccourci, c'est un retour à la ligne.
+const emmetSurEntree = EditorView.domEventHandlers({
   keydown(event, view){
-    if (event.key !== "Tab" || event.shiftKey) return false;
+    if (event.key !== "Enter" || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return false;
+    // « active » : la liste de suggestions est affichée ; « pending » (recherche en cours) ne compte pas
+    if (completionStatus(view.state) === "active") return false;
     const { from, to } = view.state.selection.main;
     if ( from !== to) return false;
 
@@ -55,3 +62,6 @@ export const emmetTab = EditorView.domEventHandlers({
     return true;
   },
 });
+
+// Prec.high : sans lui, le retour à la ligne de l'éditeur passe avant et Emmet ne voit jamais Entrée
+export const emmetEntree = Prec.high(emmetSurEntree);
