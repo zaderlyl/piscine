@@ -2014,6 +2014,40 @@ body:not(.verrouille) > #verrou {
   display: none;
 }
 
+/* Exo inexistant : seul le message reste, au centre de la page (le menu latéral aussi) */
+#exo-introuvable {
+  display: none;
+}
+
+body.exo-introuvable > :not(#exo-introuvable, #menu-lateral, #verrou) {
+  display: none;
+}
+
+body.exo-introuvable #exo-introuvable {
+  grid-column: 1 / -1;
+  grid-row: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+}
+
+#exo-introuvable h1 {
+  margin: 0;
+  font-size: 28px;
+}
+
+#exo-introuvable p {
+  margin: 0;
+  color: var(--texte-secondaire);
+}
+
+#exo-introuvable a {
+  color: var(--accent);
+}
+
 /* Cours seul : le cours occupe toute la page, sans éditeur ni colonne de droite */
 body.cours-seul {
   grid-template-columns: 1fr;

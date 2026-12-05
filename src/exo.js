@@ -78,6 +78,7 @@ export function lireNotions(texte) {
 
 export async function chargerExo(fichier) {
   const reponse = await fetch(fichier);
+  if (reponse.status === 404) return null; // l'exo n'existe pas
   const texte = (await reponse.text()).replace(/\r\n/g, "\n");
   const exo = lireExo(texte);
   // propriétés non énumérables : ce ne sont pas des sections de l'exo
