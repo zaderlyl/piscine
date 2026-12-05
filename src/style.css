@@ -2607,3 +2607,39 @@ a.secondaire {
     padding: 0 0 72px;
   }
 }
+
+/* ---- Petit écran : détails de l'éditeur et des exos Git ---- */
+@media (max-width: 600px) {
+  /* Exo Git (énoncé dans le panneau du milieu) : la colonne de navigation prend toute la largeur */
+  #colonne-enonce:has(> #enonce.cache) {
+    align-self: stretch;
+  }
+
+  /* Onglets des fichiers (et « Valider mon exo ») : une seule ligne, qui défile */
+  #onglets {
+    flex: none;
+    overflow-x: auto;
+  }
+
+  #onglets button {
+    flex: none;
+    padding: 8px 12px;
+    white-space: nowrap;
+  }
+
+  /* Pied de l'éditeur : boutons sur une ligne, message du compte dessous */
+  #barre-progression {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 6px 8px;
+  }
+
+  #barre-progression button {
+    white-space: nowrap;
+  }
+
+  #zone-compte {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+}
