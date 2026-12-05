@@ -304,6 +304,12 @@ body {
   font-size: 13px;
 }
 
+/* Sans variable à montrer (exos HTML, CSS…), la zone et sa barre à glisser disparaissent : la console gagne la place */
+#variables:empty,
+#variables:empty + #separateur-b {
+  display: none;
+}
+
 #variables .message {
   margin: 0;
   color: var(--texte-secondaire);
