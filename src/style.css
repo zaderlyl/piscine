@@ -125,6 +125,12 @@ body {
   background: var(--accent);
 }
 
+/* Au clavier, la barre à glisser se voit quand elle a le focus */
+.barre:focus-visible {
+  background: var(--accent);
+  outline: none;
+}
+
 /* Les trois colonnes sont des cartes arrondies, comme dans la maquette */
 #colonne-enonce,
 #editeur,
