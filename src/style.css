@@ -2481,3 +2481,85 @@ a.secondaire {
   font-weight: 600;
   cursor: pointer;
 }
+
+/* ---- Petit écran (téléphone) : un panneau à la fois, onglets en haut ---- */
+#onglets-mobile {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  body {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    padding: 8px;
+    row-gap: 8px;
+  }
+
+  #barre-haut {
+    flex-wrap: wrap;
+    min-height: 0;
+    padding: 0 4px;
+  }
+
+  #onglets-mobile {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--bordure);
+    border-radius: var(--rayon-carte);
+    background: var(--fond-panneau);
+  }
+
+  #onglets-mobile button {
+    flex: 1;
+    padding: 8px 0;
+    border: 0;
+    border-radius: var(--rayon-champ);
+    background: transparent;
+    color: var(--texte-secondaire);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  #onglets-mobile button[aria-pressed="true"] {
+    background: var(--accent-doux);
+    color: var(--accent);
+  }
+
+  /* Un seul panneau affiché, plein écran */
+  #colonne-enonce,
+  #editeur,
+  #droite {
+    display: none;
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    align-self: stretch;
+  }
+
+  body[data-panneau="enonce"] #colonne-enonce,
+  body[data-panneau="code"] #editeur,
+  body[data-panneau="resultat"] #droite {
+    display: flex;
+  }
+
+  #separateur-v,
+  #separateur-a,
+  #separateur-b {
+    display: none;
+  }
+
+  /* Cours seul (pas d'éditeur) : le cours reste affiché, sans onglets */
+  body.cours-seul #onglets-mobile,
+  body.cours-seul #editeur,
+  body.cours-seul #droite {
+    display: none;
+  }
+
+  body.cours-seul #colonne-enonce {
+    display: flex;
+  }
+}
