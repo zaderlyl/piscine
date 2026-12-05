@@ -3,6 +3,7 @@
 import { quiEstConnecte, changerClasse, demanderNouveauCode, seDeconnecter } from "./compte-api.js";
 import { definirCompteCourant } from "./espace-compte.js";
 import { libelleClasse, remplirListeClasses } from "./classes.js";
+import { monterProgressionUi } from "./progression-ui.js";
 
 const ACCUEIL = "../index.html";
 const message = document.getElementById("message");
@@ -116,6 +117,9 @@ document.getElementById("btn-code-note").addEventListener("click", () => {
   codeAffiche.hidden = true;
   formNouveauCode.hidden = false;
 });
+
+// Export et import de la progression (src/progression-ui.js)
+monterProgressionUi();
 
 const boutonDeconnexion = document.getElementById("btn-deconnexion");
 boutonDeconnexion.addEventListener("click", async () => {

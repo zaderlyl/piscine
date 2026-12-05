@@ -64,6 +64,17 @@
       </form>
     </section>
 
+    <section id="section-progression" class="carte-compte">
+      <h2>Ma progression</h2>
+      <p class="aide">Ta progression et tes brouillons sont gardés dans ce navigateur. Exporte-les pour en faire une copie, ou importe une copie faite ailleurs (un autre poste, par exemple).</p>
+      <div class="actions-carte">
+        <button id="btn-exporter" type="button" title="Télécharger ma progression locale">Exporter ma progression</button>
+        <button id="btn-importer" type="button" title="Importer une progression existante">Importer une progression</button>
+      </div>
+      <input type="file" id="input-importer" accept=".json,application/json" class="cache">
+      <p id="msg-progression" class="cache" role="status"></p>
+    </section>
+
     <section id="section-code" class="carte-compte">
       <h2>Code de récupération</h2>
       <p class="aide">Il sert à choisir un nouveau mot de passe si tu oublies le tien. Si tu l'as perdu, demandes-en un nouveau : l'ancien ne fonctionnera plus.</p>

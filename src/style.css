@@ -2881,3 +2881,18 @@ a.secondaire {
   text-align: center;
   word-break: break-all;
 }
+
+.carte-compte .actions-carte {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.carte-compte .actions-carte button {
+  margin-top: 0;
+}
+
+#mon-compte #msg-progression {
+  margin: 12px 0 0;
+  font-size: 14px;
+}
