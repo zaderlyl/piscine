@@ -53,7 +53,13 @@ export function monterProgressionUi({ avantExport } = {}) {
 
       try {
         const texte = await fichier.text();
-        const donnees = JSON.parse(texte);
+        let donnees;
+        try {
+          donnees = JSON.parse(texte);
+        } catch {
+          // le message du navigateur est en anglais : on le remplace
+          throw new Error("Ce fichier n'est pas une sauvegarde de progression valide.");
+        }
         const { nbTotalReussis, nbBrouillonsConserves } = fusionnerProgression(donnees);
         const conserves = nbBrouillonsConserves
           ? ` ${nbBrouillonsConserves} brouillon(s) déjà présent(s) sur ce poste conservé(s).`
