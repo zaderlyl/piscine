@@ -1,6 +1,7 @@
 // Ce que partagent la page Exos (parcours.js) et l'accueil (accueil-parcours.js) pour décrire le parcours.
 import { cleLocale } from "./espace-compte.js";
 import { lireTitre } from "./exo.js";
+import { nomRessource } from "./navigation.js";
 
 // Module et ressource d'un exo : « html/vanilla/05 » -> « html/vanilla »
 export const groupe = (id) => id.split("/").slice(0, 2).join("/");
@@ -8,7 +9,7 @@ export const groupe = (id) => id.split("/").slice(0, 2).join("/");
 // Nom affiché d'un groupe : « html/vanilla » -> « HTML », « js/dom » -> « JS DOM »
 export function nomGroupe(cle) {
   const [module, ressource] = cle.split("/");
-  return module.toUpperCase() + (ressource === "vanilla" ? "" : " " + ressource.toUpperCase());
+  return module.toUpperCase() + (ressource === "vanilla" ? "" : " " + nomRessource(ressource));
 }
 
 // Les modules du programme, dans l'ordre conseillé (README, §Modules). « dossier » : le premier

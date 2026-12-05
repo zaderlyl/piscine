@@ -125,6 +125,12 @@ body {
   background: var(--accent);
 }
 
+/* Au clavier, la barre à glisser se voit quand elle a le focus */
+.barre:focus-visible {
+  background: var(--accent);
+  outline: none;
+}
+
 /* Les trois colonnes sont des cartes arrondies, comme dans la maquette */
 #colonne-enonce,
 #editeur,
@@ -217,13 +223,25 @@ body {
   color: var(--texte);
 }
 
+/* Un long code dans une phrase passe à la ligne au lieu d'être coupé par la colonne (le bloc <pre> défile) */
+#enonce code {
+  overflow-wrap: anywhere;
+}
+
+#enonce pre code {
+  overflow-wrap: normal;
+}
+
 #onglets {
   display: flex;
   background: var(--fond-menu);
   border-bottom: 1px solid var(--bordure);
+  overflow-x: auto;
 }
 
 #onglets button {
+  flex: none;
+  white-space: nowrap;
   border: 0;
   border-bottom: 2px solid transparent;
   background: none;
@@ -410,9 +428,12 @@ body.sans-console #apercu {
   display: flex;
   background: var(--fond-menu);
   border-bottom: 1px solid var(--bordure);
+  overflow-x: auto;
 }
 
 #doc-onglet button {
+  flex: none;
+  white-space: nowrap;
   border: 0;
   border-bottom: 2px solid transparent;
   background: none;
@@ -862,7 +883,12 @@ body.sans-console #apercu {
 }
 
 /* Bouton « Valider mon exo » des exos avec PTP */
+/* « Valider mon exo » : un bouton plein à droite de la barre, qui ne se confond pas avec un onglet de fichier */
 #onglets button.valider-exo {
+  align-self: center;
+  margin: 6px 8px 6px auto;
+  padding: 6px 12px;
+  border-radius: var(--rayon-champ);
   background: var(--accent);
   color: var(--sur-accent);
   font-weight: bold;
@@ -1412,11 +1438,11 @@ a.contenu-carte:focus-visible {
   font-weight: 600;
 }
 
-/* Pas encore accessible : carte en pointillés, éteinte */
+/* Pas encore accessible : carte en pointillés, éteinte (le texte garde un contraste d'au moins 4,5 sur 1) */
 .carte-exo.etat-verrouille .contenu-carte {
   border-style: dashed;
   background: transparent;
-  color: var(--texte-discret);
+  color: var(--texte-secondaire);
 }
 
 /* L'exo en cours : carte orange, plus grande */
@@ -1928,7 +1954,7 @@ body.app-connectee footer {
 
 .badge-etat-exo.etat-verrouille {
   background: var(--fond-panneau);
-  color: var(--texte-discret);
+  color: var(--texte-secondaire);
   border-color: var(--bordure);
 }
 

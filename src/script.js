@@ -157,6 +157,12 @@ function afficherSuivant() {
   // Après « Pas bon », l'élève peut aussi passer à la suite
   const fait = estReussi(EXO) || nonValide();
   boutonSuivant.disabled = !(suivant && fait && !bloquePtp && !ENTRAINEMENT);
+  // Un bouton grisé sans explication déroute : l'info-bulle dit pourquoi
+  boutonSuivant.title = !boutonSuivant.disabled ? ""
+    : !suivant ? "C'est le dernier exo"
+    : ENTRAINEMENT ? "En entraînement, le parcours ne change pas"
+    : bloquePtp ? "L'échange avec ton binôme n'est pas terminé"
+    : "Valide cet exo pour ouvrir le suivant";
   // Le précédent est toujours déjà passé (réussi ou « non validé »), sauf en entraînement
   boutonPrecedent.disabled = !(precedent && !ENTRAINEMENT);
 }
