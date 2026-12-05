@@ -2563,3 +2563,47 @@ a.secondaire {
     display: flex;
   }
 }
+
+/* ---- Petit écran : le menu passe en barre d'icônes en bas ---- */
+@media (max-width: 600px) {
+  #menu-lateral {
+    top: auto;
+    right: 0;
+    width: auto;
+    height: 64px;
+    flex-direction: row;
+    justify-content: space-around;
+    align-items: center;
+    gap: 0;
+    padding: 0 8px;
+    border-right: 0;
+    border-top: 1px solid var(--bordure);
+    z-index: 20;
+  }
+
+  #menu-lateral .logo,
+  #menu-lateral .profil {
+    display: none;
+  }
+
+  #menu-lateral .entree {
+    flex: 1;
+    gap: 2px;
+  }
+
+  #menu-lateral .icone {
+    width: 48px;
+    height: 32px;
+    border-radius: 12px;
+  }
+
+  /* La place du menu est maintenant en bas, plus à gauche */
+  body {
+    padding-bottom: 72px;
+  }
+
+  body.page-parcours,
+  body.app-connectee {
+    padding: 0 0 72px;
+  }
+}
