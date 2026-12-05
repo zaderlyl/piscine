@@ -1136,6 +1136,29 @@ body.page-parcours {
   margin-left: 0;
 }
 
+/* Pages pas encore faites (Progression, Aide) : une carte « Bientôt disponible » */
+#bientot {
+  max-width: 480px;
+  margin: 15vh auto 0;
+  padding: 32px;
+  box-sizing: border-box;
+  text-align: center;
+  background: var(--fond-panneau);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-carte);
+}
+
+#bientot h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+#bientot p {
+  margin: 0;
+  color: var(--texte-secondaire);
+  line-height: 1.5;
+}
+
 #recherche-exo {
   margin-left: auto;
   width: 280px;
