@@ -53,6 +53,9 @@ function surEnvoi(formulaire, envoyer) {
 function afficherInfos(utilisateur) {
   document.getElementById("compte-prenom").textContent = utilisateur.prenom;
   document.getElementById("compte-nom").textContent = utilisateur.nom;
+  // Sans e-mail dans la réponse (serveur pas encore à jour), la ligne reste cachée
+  document.getElementById("compte-email").textContent = utilisateur.email ?? "";
+  document.getElementById("ligne-email").hidden = !utilisateur.email;
   const aUneClasse = Boolean(utilisateur.classe);
   document.getElementById("compte-classe").textContent = aUneClasse ? libelleClasse(utilisateur.classe) : "";
   document.getElementById("ligne-classe").hidden = !aUneClasse;

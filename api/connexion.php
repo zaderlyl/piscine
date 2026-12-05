@@ -102,6 +102,7 @@ try {
         'id' => $id,
         'prenom' => $compte['prenom'],
         'nom' => $compte['nom'],
+        'email' => $email,
         'classe' => $compte['classe'],
         'role' => $compte['role'],
     ]]);

@@ -4,7 +4,7 @@ declare(strict_types=1);
 // L'élève connecté choisit ou change sa classe.
 // Requête : POST avec un corps JSON { utilisateur, classe }
 //   « utilisateur » : le compte de la page (voir progression.php).
-// Réponses : 200 { ok, utilisateur: { id, prenom, nom, classe, role } }, 400 classe hors de la liste,
+// Réponses : 200 { ok, utilisateur: { id, prenom, nom, email, classe, role } }, 400 classe hors de la liste,
 //            401 personne n'est connecté, 403 compte prof, 405 mauvaise méthode,
 //            409 la page est à un autre compte, 500 erreur du serveur.
 
