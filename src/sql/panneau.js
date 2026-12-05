@@ -139,7 +139,8 @@ export function monterPanneauSql({ conteneur, exo, lireRequete, onSucces, verifi
     const r = executerRequete(SQL, sql.base, lireRequete());
     if (r.erreur) {
       resultat.innerHTML = "";
-      message("Erreur SQL : " + r.erreur);
+      // le détail vient du moteur SQL, en anglais : on le garde, précédé d'une phrase pour l'élève
+      message("Ta requête contient une erreur. Détail technique : " + r.erreur);
     } else if (r.structureModifiee) {
       afficherStructure(resultat, r.structure);
     } else if (r.ecriture) {
