@@ -69,6 +69,37 @@ function afficherModules(liste, progression, courant) {
   document.getElementById("modules-accueil").hidden = false;
 }
 
+// Trois chiffres : exos validés du module en cours, prochain exo après celui en cours, exos refusés par le correcteur
+async function afficherChiffres(liste, progression, nonValides, courant) {
+  const dossier = courant.split("/")[0];
+  const nomModule = MODULES.find((module) => module.dossier === dossier)?.nom ?? nomGroupe(groupe(courant));
+  const exosModule = liste.filter((id) => id.split("/")[0] === dossier);
+  const total = exosModule.length;
+  const faits = exosModule.filter((id) => progression[id]?.reussi).length;
+  const ecrire = (tuile, chiffre, detail) => {
+    const element = document.getElementById(tuile);
+    element.querySelector(".chiffre").textContent = chiffre;
+    element.querySelector(".chiffre-detail").textContent = detail;
+    return element;
+  };
+
+  const valides = ecrire("tuile-valides", `${faits} / ${total}`, `${Math.round((faits / total) * 100)} % du module ${nomModule}`);
+  valides.querySelector(".barre-module span").style.width = `${(faits / total) * 100}%`;
+
+  const suivant = liste.slice(liste.indexOf(courant) + 1).find((id) => !progression[id]?.reussi && !nonValides.includes(id));
+  if (suivant) {
+    const titre = await chargerTitre(suivant, "exos");
+    ecrire("tuile-prochain", `Exo ${suivant.split("/").at(-1)}`, `${nomGroupe(groupe(suivant))}${titre ? ` · ${titre}` : ""}`);
+  } else {
+    ecrire("tuile-prochain", "—", "Rien après l'exo en cours");
+  }
+
+  const aRefaire = exosModule.filter((id) => nonValides.includes(id) && !progression[id]?.reussi).length;
+  ecrire("tuile-a-refaire", String(aRefaire), aRefaire ? "Exos non validés par le correcteur" : "Rien à refaire");
+
+  document.getElementById("chiffres-accueil").hidden = false;
+}
+
 async function remplir(carte, liste, progression, nonValides) {
   const courant = exoParDefaut(liste, progression, nonValides);
   const cle = groupe(courant);
@@ -79,6 +110,7 @@ async function remplir(carte, liste, progression, nonValides) {
   const faits = exosDuGroupe.filter((id) => progression[id]?.reussi).length;
   const titre = await chargerTitre(courant, "exos");
   afficherModules(liste, progression, courant);
+  await afficherChiffres(liste, progression, nonValides, courant);
 
   carte.querySelector(".reprise-titre").textContent =
     `${nomGroupe(cle)} · Exo ${courant.split("/").at(-1)}${titre ? ` — ${titre}` : ""}`;

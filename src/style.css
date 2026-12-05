@@ -1542,6 +1542,55 @@ body.app-connectee main {
   text-decoration: none;
 }
 
+/* Trois chiffres sous la carte « Reprendre » : validés, prochain exo, à refaire */
+.app-connectee .chiffres {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  max-width: 1100px;
+  margin-top: 16px;
+}
+
+.tuile-chiffre {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px;
+  background: var(--fond-panneau);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-carte);
+}
+
+.tuile-chiffre h3 {
+  margin: 0;
+  color: var(--texte-secondaire);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.tuile-chiffre .chiffre {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.tuile-chiffre .chiffre-detail {
+  margin: 0;
+  color: var(--texte-secondaire);
+  font-size: 12px;
+}
+
+.tuile-chiffre .barre-module span {
+  background: var(--accent);
+}
+
+/* Petit écran : une tuile par ligne */
+@media (max-width: 600px) {
+  .app-connectee .chiffres {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* « Les modules » : une grille de cartes, le module en cours en avant, les autres éteintes */
 .app-connectee #modules-accueil {
   max-width: 1100px;
@@ -2046,10 +2095,12 @@ body.page-compte {
   width: 56px;
   height: 56px;
   border-radius: 14px;
-  background: var(--accent);
-  color: var(--sur-accent);
-  font-size: 28px;
-  font-weight: 600;
+}
+
+.logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 /* Carte : l'accueil, et chaque section du panneau admin */

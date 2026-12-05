@@ -10,7 +10,7 @@
 <body class="page-compte page-acces">
   <!-- Menu latéral et barre du haut : visibles seulement une fois connecté (body.app-connectee) -->
   <nav id="menu-lateral" aria-label="Menu principal">
-    <a class="logo" href="index.html" aria-label="Piscine, accueil">P</a>
+    <a class="logo" href="index.html" aria-label="Piscine, accueil"><img src="assets/favicon.svg" alt=""></a>
     <a class="entree actif" href="index.html" aria-current="page">
       <span class="icone"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9.5 10 3.5l7 6M5 8.5V16h10V8.5"/></svg></span>
       Accueil
@@ -34,7 +34,7 @@
   </header>
   <main>
     <header class="marque">
-      <span class="logo" aria-hidden="true">P</span>
+      <span class="logo" aria-hidden="true"><img src="assets/favicon.svg" alt=""></span>
       <h1>Piscine</h1>
       <p>Exercices pour le programme MMI</p>
     </header>
@@ -82,6 +82,24 @@
         <div class="barre-module" aria-hidden="true"><span></span></div>
         <p class="reprise-compte"></p>
         <a class="reprise-continuer" href="src/progression.html">Continuer →</a>
+      </section>
+      <section id="chiffres-accueil" class="chiffres" aria-label="Tes chiffres" hidden>
+        <article class="tuile-chiffre" id="tuile-valides">
+          <h3>Exos validés</h3>
+          <p class="chiffre"></p>
+          <div class="barre-module" aria-hidden="true"><span></span></div>
+          <p class="chiffre-detail"></p>
+        </article>
+        <article class="tuile-chiffre" id="tuile-prochain">
+          <h3>Prochain exo conseillé</h3>
+          <p class="chiffre"></p>
+          <p class="chiffre-detail"></p>
+        </article>
+        <article class="tuile-chiffre" id="tuile-a-refaire">
+          <h3>À refaire</h3>
+          <p class="chiffre"></p>
+          <p class="chiffre-detail"></p>
+        </article>
       </section>
       <section id="modules-accueil" hidden>
         <div class="entete-modules">
