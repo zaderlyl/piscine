@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="stylesheet" href="style.css">
+  <title>Piscine · Aide</title>
+</head>
+<body class="verrouille page-parcours">
+  <!-- Masque la page tant que l'accès n'est pas vérifié (compte-exos.js, comme la page d'un exo) -->
+  <div id="verrou">
+    <p id="verrou-texte" role="status">Vérification de la session…</p>
+    <p id="verrou-actions" hidden>
+      <button type="button" onclick="location.reload()">Réessayer</button>
+      <a href="../index.html">Retour à l'accueil</a>
+    </p>
+  </div>
+  <nav id="menu-lateral" aria-label="Menu principal">
+    <a class="logo" href="../index.html" aria-label="Piscine, accueil">P</a>
+    <a class="entree" href="../index.html">
+      <span class="icone"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9.5 10 3.5l7 6M5 8.5V16h10V8.5"/></svg></span>
+      Accueil
+    </a>
+    <a class="entree" href="exos.html">
+      <span class="icone"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 6-4 4 4 4M13 6l4 4-4 4"/></svg></span>
+      Exos
+    </a>
+    <a class="entree" href="progression.html">
+      <span class="icone"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 16V9M8.5 16V4M14 16v-5M17 16H3"/></svg></span>
+      Progression
+    </a>
+    <a class="entree actif" href="aide.html" aria-current="page">
+      <span class="icone"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M8 8a2 2 0 1 1 3 1.7c-.7.4-1 .8-1 1.5M10 14v.01"/></svg></span>
+      Aide
+    </a>
+    <span id="menu-profil" class="profil" aria-hidden="true"></span>
+  </nav>
+  <header id="barre-parcours">
+    <h1>Aide</h1>
+    <span id="pastille-session" hidden><span class="point"></span>Session ouverte</span>
+  </header>
+  <main id="bientot">
+    <h2>Bientôt disponible</h2>
+    <p>Cette page rassemblera des cours pour t'aider à avancer dans les exos. Elle arrive après le pilote.</p>
+  </main>
+  <!-- compte-exos.js y écrit le compte connecté ; la page ne l'affiche pas -->
+  <div id="zone-compte" class="cache"></div>
+  <script type="module" src="compte-exos.js"></script>
+</body>
+</html>
