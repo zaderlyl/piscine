@@ -1,15 +1,10 @@
 import { EditorView, basicSetup } from "https://esm.sh/codemirror@6.0.1";
-import { html } from "https://esm.sh/@codemirror/lang-html@6.4.9";
-import { css } from "https://esm.sh/@codemirror/lang-css@6.3.1";
-import { javascript } from "https://esm.sh/@codemirror/lang-javascript@6.2.2";
-import { php } from "https://esm.sh/@codemirror/lang-php@6.0.1";
-import { sql } from "https://esm.sh/@codemirror/lang-sql@6.8.0";
 // lineNumbers vient de @codemirror/view (codemirror ne le réexporte pas), même principe de copie unique.
 import { lineNumbers } from "https://esm.sh/@codemirror/view@^6.0.0?target=es2022";
 // Même adresse que celle utilisée en interne par codemirror : esm.sh ne charge ainsi qu'une
 // seule copie de ces paquets (sinon les extensions ne voient pas l'état de l'éditeur).
 import { keymap } from "https://esm.sh/@codemirror/view@^6.0.0?target=es2022";
-import { Prec } from "https://esm.sh/@codemirror/state@^6.0.0?target=es2022";
+import { Compartment, Prec } from "https://esm.sh/@codemirror/state@^6.0.0?target=es2022";
 import { insertTab, indentLess } from "https://esm.sh/@codemirror/commands@^6.0.0?target=es2022";
 // Même principe : une seule copie de @codemirror/language et de @lezer/highlight.
 import { HighlightStyle, syntaxHighlighting } from "https://esm.sh/@codemirror/language@^6.0.0?target=es2022";
@@ -42,13 +37,24 @@ const tabulation = [
   ),
 ];
 
-// un éditeur par fichier, avec son langage
+// Un éditeur par fichier, avec son langage. Les langages se chargent à la demande : un exo HTML n'a pas
+// besoin de lang-php ni de lang-sql (chacun tire des dizaines de fichiers du CDN).
+const BIBLIOTHEQUES = "https://esm.sh/@codemirror";
 const fichier = {
-  "index.html": html,
-  "style.css": css,
-  "script.js": javascript,
-  "index.php": php,
+  "index.html": () => import(`${BIBLIOTHEQUES}/lang-html@6.4.9`).then((m) => m.html()),
+  "style.css": () => import(`${BIBLIOTHEQUES}/lang-css@6.3.1`).then((m) => m.css()),
+  "script.js": () => import(`${BIBLIOTHEQUES}/lang-javascript@6.2.2`).then((m) => m.javascript()),
+  "index.php": () => import(`${BIBLIOTHEQUES}/lang-php@6.0.1`).then((m) => m.php()),
 };
+const langageSql = () => import(`${BIBLIOTHEQUES}/lang-sql@6.8.0`).then((m) => m.sql());
+
+// L'éditeur apparaît tout de suite, sans couleurs ; son langage lui est donné dès qu'il est chargé.
+// Sans réseau, il reste sans couleurs (et la page affiche déjà son message, voir hors-ligne.js).
+function donnerLeLangage(vue, emplacement, charger) {
+  charger()
+    .then((extension) => vue.dispatch({ effects: emplacement.reconfigure(extension) }))
+    .catch(() => {});
+}
 
 // Thème de l'éditeur : il lit les variables de style.css (sombre ou clair selon le mode du système),
 // donc les couleurs changent avec la page sans rien recopier ici.
@@ -109,7 +115,7 @@ export function creerEditeurs({ zones, onglets, brouillon, surChangement, avecPh
     }
   }
 
-  for (const [nom, langage] of Object.entries(fichier)) {
+  for (const [nom, chargerLangage] of Object.entries(fichier)) {
     if (nom === "index.php" && !avecPhp) continue;
     if (fichiers && !fichiers.includes(nom)) continue;
     const zone = document.createElement("div");
@@ -117,12 +123,13 @@ export function creerEditeurs({ zones, onglets, brouillon, surChangement, avecPh
     zones.append(zone);
     zonesParNom[nom] = zone;
 
+    const emplacementLangage = new Compartment();
     editeurs[nom] = new EditorView({
       doc: brouillon[nom] || "",
       extensions: [
         basicSetup,
         lineNumbers(),
-        langage(),
+        emplacementLangage.of([]),
         theme,
         ecoute,
         tabulation,
@@ -130,6 +137,7 @@ export function creerEditeurs({ zones, onglets, brouillon, surChangement, avecPh
       ],
       parent: zone,
     });
+    donnerLeLangage(editeurs[nom], emplacementLangage, chargerLangage);
 
     const bouton = document.createElement("button");
     bouton.textContent = nom;
@@ -143,11 +151,12 @@ export function creerEditeurs({ zones, onglets, brouillon, surChangement, avecPh
 
 // Éditeur SQL seul (exos de requêtes). surChangement() est appelée à chaque modification.
 export function creerEditeurSql({ parent, doc, surChangement }) {
-  return new EditorView({
+  const emplacementLangage = new Compartment();
+  const vue = new EditorView({
     doc: doc || "",
     extensions: [
       basicSetup,
-      sql(),
+      emplacementLangage.of([]),
       theme,
       tabulation,
       EditorView.updateListener.of((update) => {
@@ -156,4 +165,6 @@ export function creerEditeurSql({ parent, doc, surChangement }) {
     ],
     parent,
   });
+  donnerLeLangage(vue, emplacementLangage, langageSql);
+  return vue;
 }
