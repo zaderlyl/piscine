@@ -2,6 +2,7 @@ import { cleLocale, lireCompteCourant } from "./espace-compte.js";
 import { appelerPtp } from "./compte-api.js";
 import { chargerExo } from "./exo.js";
 import { creerMenuNavigation, determinerEtatExo } from "./navigation.js";
+import { chargerTitre } from "./parcours-commun.js";
 import { demarrerChrono } from "./chrono.js";
 import { attendrePremiereSynchro } from "./premiere-synchro.js";
 import { monterProgressionUi } from "./progression-ui.js";
@@ -113,6 +114,7 @@ const menuNavigation = creerMenuNavigation({
   lireEchecsFn: () => echecs,
   entrainement: ENTRAINEMENT,
   estAuteur: new URLSearchParams(location.search).has("auteur"),
+  chargerTitreFn: (id) => chargerTitre(id),
 });
 
 // Échanges PTP (src/ptp.js) : seulement avec un compte. Sans serveur, rien ne s'affiche.

@@ -75,9 +75,13 @@ export function creerMenuNavigation({
   lireEchecsFn = () => ({ nonValides: [], entraines: [] }),
   entrainement = false, // l'exo courant est ouvert depuis « Entraînement »
   estAuteur = false,
+  chargerTitreFn = null, // id -> promesse du titre de l'exo ; sans elle, pas d'info-bulle
   surChangerExo,
 }) {
   if (!conteneur) return null;
+
+  // Les titres sont chargés au premier survol d'une entrée, puis gardés
+  const titres = new Map();
 
   conteneur.innerHTML = "";
   conteneur.classList.add("barre-navigation-exos");
@@ -193,6 +197,17 @@ export function creerMenuNavigation({
         fermerMenu();
         ouvrir();
       });
+    }
+
+    // Info-bulle avec le titre de l'exo : sur l'élément <li>, car un bouton grisé ne reçoit pas la souris
+    if (chargerTitreFn) {
+      const afficherTitre = async () => {
+        if (!titres.has(id)) titres.set(id, chargerTitreFn(id));
+        li.title = (await titres.get(id)) || "";
+      };
+      if (titres.has(id)) afficherTitre();
+      li.addEventListener("mouseenter", afficherTitre, { once: true });
+      li.addEventListener("focusin", afficherTitre, { once: true });
     }
 
     li.append(btn);
