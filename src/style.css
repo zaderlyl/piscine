@@ -1412,11 +1412,11 @@ a.contenu-carte:focus-visible {
   font-weight: 600;
 }
 
-/* Pas encore accessible : carte en pointillés, éteinte */
+/* Pas encore accessible : carte en pointillés, éteinte (le texte garde un contraste d'au moins 4,5 sur 1) */
 .carte-exo.etat-verrouille .contenu-carte {
   border-style: dashed;
   background: transparent;
-  color: var(--texte-discret);
+  color: var(--texte-secondaire);
 }
 
 /* L'exo en cours : carte orange, plus grande */
@@ -1928,7 +1928,7 @@ body.app-connectee footer {
 
 .badge-etat-exo.etat-verrouille {
   background: var(--fond-panneau);
-  color: var(--texte-discret);
+  color: var(--texte-secondaire);
   border-color: var(--bordure);
 }
 
