@@ -1240,6 +1240,23 @@ body.page-parcours {
   right: 8px;
 }
 
+/* Petit écran : flèches plus petites, collées au bord pour ne pas recouvrir la carte */
+@media (max-width: 600px) {
+  .fleche-frise {
+    width: 32px;
+    height: 32px;
+    font-size: 18px;
+  }
+
+  .fleche-frise[data-sens="precedent"] {
+    left: 4px;
+  }
+
+  .fleche-frise[data-sens="suivant"] {
+    right: 4px;
+  }
+}
+
 /* Pastille du module en cours, sous « Ton parcours » */
 #resume-module {
   display: grid;
@@ -1621,6 +1638,13 @@ body.app-connectee main {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* Petit écran : une carte de module par ligne */
+@media (max-width: 600px) {
+  #liste-modules {
+    grid-template-columns: 1fr;
+  }
 }
 
 .carte-module {
