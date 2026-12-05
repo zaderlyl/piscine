@@ -1,0 +1,127 @@
+// Page Compte (src/compte.html) : ce que l'élève peut faire de son compte, à un seul endroit.
+// La vérification de l'accès (verrou) est faite par compte-exos.js, comme sur les autres pages.
+import { quiEstConnecte, changerClasse, demanderNouveauCode, seDeconnecter } from "./compte-api.js";
+import { definirCompteCourant } from "./espace-compte.js";
+import { libelleClasse, remplirListeClasses } from "./classes.js";
+
+const ACCUEIL = "../index.html";
+const message = document.getElementById("message");
+const formClasse = document.getElementById("form-classe");
+const formNouveauCode = document.getElementById("form-nouveau-code");
+remplirListeClasses(formClasse.elements.classe);
+
+// Les messages sont toujours écrits avec textContent : jamais de HTML venant du serveur ou du compte.
+function afficherMessage(texte = "") {
+  message.textContent = texte;
+  message.hidden = texte === "";
+}
+
+function afficherErreurs(formulaire, erreurs = {}) {
+  let placee = false;
+  let premierChamp = null;
+  for (const zone of formulaire.querySelectorAll(".erreur-champ")) {
+    const texte = erreurs[zone.dataset.champ];
+    const champ = formulaire.elements[zone.dataset.champ];
+    zone.textContent = texte ?? "";
+    zone.hidden = !texte;
+    champ.setAttribute("aria-invalid", texte ? "true" : "false");
+    if (texte) {
+      placee = true;
+      premierChamp ??= champ;
+    }
+  }
+  premierChamp?.focus();
+  return placee;
+}
+
+function surEnvoi(formulaire, envoyer) {
+  formulaire.addEventListener("submit", async (evenement) => {
+    evenement.preventDefault();
+    const bouton = formulaire.querySelector("button[type=submit]");
+    if (bouton.disabled) return;
+    bouton.disabled = true;
+    afficherMessage();
+    afficherErreurs(formulaire);
+    try {
+      await envoyer(Object.fromEntries(new FormData(formulaire)));
+    } finally {
+      bouton.disabled = false;
+    }
+  });
+}
+
+function afficherInfos(utilisateur) {
+  document.getElementById("compte-prenom").textContent = utilisateur.prenom;
+  document.getElementById("compte-nom").textContent = utilisateur.nom;
+  const aUneClasse = Boolean(utilisateur.classe);
+  document.getElementById("compte-classe").textContent = aUneClasse ? libelleClasse(utilisateur.classe) : "";
+  document.getElementById("ligne-classe").hidden = !aUneClasse;
+  // La classe ne concerne que les élèves
+  document.getElementById("section-classe").hidden = utilisateur.role !== "eleve";
+  formClasse.elements.classe.value = utilisateur.classe ?? "";
+}
+
+const { utilisateur: depart } = await quiEstConnecte();
+if (!depart) {
+  // Pas connecté (ou serveur en panne) : tout se passe depuis l'accueil
+  location.replace(ACCUEIL);
+  await new Promise(() => {});
+}
+let utilisateur = depart;
+afficherInfos(utilisateur);
+
+function revenirALaConnexion() {
+  definirCompteCourant(null);
+  location.assign(ACCUEIL);
+}
+
+surEnvoi(formClasse, async ({ classe }) => {
+  const resultat = await changerClasse(utilisateur.id, classe);
+  if (resultat.ok) {
+    utilisateur = resultat.utilisateur;
+    afficherInfos(utilisateur);
+    afficherMessage("Classe enregistrée.");
+  } else if (resultat.autreCompte) {
+    location.reload();
+  } else if (resultat.deconnecte) {
+    revenirALaConnexion();
+  } else if (!afficherErreurs(formClasse, resultat.erreurs)) {
+    afficherMessage(resultat.erreur);
+  }
+});
+
+// Le code n'est montré qu'une fois : « J'ai noté mon code » l'efface de la page
+const codeAffiche = document.getElementById("code-affiche");
+const codeValeur = document.getElementById("code-valeur");
+surEnvoi(formNouveauCode, async ({ mot_de_passe }) => {
+  const resultat = await demanderNouveauCode(mot_de_passe);
+  if (resultat.ok) {
+    formNouveauCode.reset();
+    formNouveauCode.hidden = true;
+    codeValeur.textContent = resultat.codeRecuperation;
+    codeAffiche.hidden = false;
+    document.activeElement?.blur();
+  } else if (resultat.deconnecte) {
+    revenirALaConnexion();
+  } else if (!afficherErreurs(formNouveauCode, resultat.erreurs)) {
+    afficherMessage(resultat.erreur);
+  }
+});
+
+document.getElementById("btn-code-note").addEventListener("click", () => {
+  codeValeur.textContent = "";
+  codeAffiche.hidden = true;
+  formNouveauCode.hidden = false;
+});
+
+const boutonDeconnexion = document.getElementById("btn-deconnexion");
+boutonDeconnexion.addEventListener("click", async () => {
+  boutonDeconnexion.disabled = true;
+  const resultat = await seDeconnecter();
+  if (resultat.ok) {
+    revenirALaConnexion();
+  } else {
+    boutonDeconnexion.disabled = false;
+    afficherMessage(resultat.erreur ?? "Déconnexion impossible, réessaie.");
+  }
+});
