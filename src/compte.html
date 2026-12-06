@@ -80,6 +80,24 @@
       </form>
     </section>
 
+    <!-- Rempli par mon-pseudo-github.js ; caché pour les comptes qui ne sont pas des élèves -->
+    <section id="section-github" class="carte-compte" hidden>
+      <h2>Pseudo GitHub</h2>
+      <p class="aide">Facultatif. Il servira à t'inviter dans le dépôt commun du module Git. Tu le saisis toi-même : il n'est pas vérifié et ne sert jamais à te connecter.</p>
+      <form id="form-github" method="post" novalidate>
+        <label>Ton pseudo GitHub
+          <input type="text" name="pseudo" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="100" disabled>
+        </label>
+        <p class="erreur-champ" data-champ="pseudo" hidden></p>
+        <div class="actions-carte">
+          <button type="submit" disabled>Enregistrer</button>
+          <button id="btn-github-retirer" type="button" class="secondaire" hidden>Retirer mon pseudo</button>
+          <button id="btn-github-reessayer" type="button" class="secondaire" hidden>Réessayer</button>
+        </div>
+      </form>
+      <p id="msg-github" role="status" hidden></p>
+    </section>
+
     <section id="section-classe" class="carte-compte" hidden>
       <h2>Ma classe</h2>
       <form id="form-classe" method="post" novalidate>

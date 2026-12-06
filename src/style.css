@@ -3387,6 +3387,25 @@ a.secondaire {
   word-break: break-all;
 }
 
+/* Section « Pseudo GitHub » de la page Compte (voir mon-pseudo-github.js) */
+#form-github .actions-carte {
+  margin-top: 12px;
+}
+
+#form-github .actions-carte [hidden] {
+  display: none;
+}
+
+#msg-github {
+  margin: 12px 0 0;
+  color: var(--texte-secondaire);
+  font-size: 14px;
+}
+
+#msg-github[hidden] {
+  display: none;
+}
+
 .carte-compte .actions-carte {
   display: flex;
   flex-wrap: wrap;
