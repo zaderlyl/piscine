@@ -26,6 +26,21 @@ choixTheme.addEventListener("change", () => {
   else document.documentElement.dataset.theme = theme;
 });
 
+// Taille du texte de l'éditeur : « normale » (celle de la page), « petite », « grande » ou « tres-grande »
+const choixTaille = document.getElementById("choix-taille-code");
+choixTaille.value = document.documentElement.dataset.tailleCode ?? "normale";
+choixTaille.addEventListener("change", () => {
+  const taille = choixTaille.value;
+  try {
+    if (taille === "normale") localStorage.removeItem("piscine-taille-code");
+    else localStorage.setItem("piscine-taille-code", taille);
+  } catch {
+    // stockage bloqué : le choix ne sera pas gardé
+  }
+  if (taille === "normale") delete document.documentElement.dataset.tailleCode;
+  else document.documentElement.dataset.tailleCode = taille;
+});
+
 // Les messages sont toujours écrits avec textContent : jamais de HTML venant du serveur ou du compte.
 function afficherMessage(texte = "") {
   message.textContent = texte;

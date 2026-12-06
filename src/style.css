@@ -111,6 +111,11 @@
   }
 }
 
+/* Taille du texte de l'éditeur (page Compte) ; sans choix, celle de la page */
+:root[data-taille-code="petite"] { --taille-code: 13px; }
+:root[data-taille-code="grande"] { --taille-code: 18px; }
+:root[data-taille-code="tres-grande"] { --taille-code: 22px; }
+
 body {
   margin: 0;
   height: 100vh;
@@ -298,6 +303,7 @@ body {
 
 .cm-editor {
   height: 100%;
+  font-size: var(--taille-code, 1em); /* réglage de la page Compte */
 }
 
 .cm-gutters {
