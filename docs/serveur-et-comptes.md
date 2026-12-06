@@ -36,7 +36,7 @@ Aujourd'hui, tout est dans le navigateur d'un seul poste : la progression et le 
 
 ```
 users
-  id, email (unique), prenom, nom, classe (« MMI2-B1 », vide pour un prof), mot_de_passe_hash, code_recuperation_hash,
+  id, email (unique), prenom, nom, classe (« MMI2-B1 », vide pour un prof), github (pseudo GitHub facultatif, non vérifié), mot_de_passe_hash, code_recuperation_hash,
   role ('eleve', 'prof' ou 'admin'), actif, cree_le, derniere_connexion
 
 progression
@@ -69,6 +69,8 @@ Le script complet est [base/schema.sql](../base/schema.sql). Une base **déjà c
 - [005](../base/migrations/005-classe.sql) ajoute la classe des élèves. À passer **avant** de mettre en ligne les fichiers de l'API, sinon plus personne ne peut se connecter. Lancée une deuxième fois, elle s'arrête sur « Duplicate column name » : sans danger.
 - [006](../base/migrations/006-seances.sql) ajoute les sessions de cours et le rôle `admin`. À passer **avant** de mettre en ligne les fichiers de l'API, sinon plus personne n'accède aux exos (sans danger si on la lance deux fois).
 - [007](../base/migrations/007-salle-seance.sql) ajoute la salle des sessions. À passer **avant** de mettre en ligne `api/seance.php` et `api/seances.php`, sinon plus aucune session ne s'ouvre (sans danger si on la lance deux fois : elle s'arrête sur « Duplicate column name »).
+
+- [008](../base/migrations/008-pseudo-github.sql) ajoute le pseudo GitHub facultatif (`users.github`). À passer **avant** de mettre en ligne `api/github.php` : sans elle, seule la section « Pseudo GitHub » de la page Compte ne marche pas (le reste du site n'est pas touché, car aucun autre script ne lit cette colonne). Lancée une deuxième fois, elle s'arrête sur « Duplicate column name » : sans danger.
 
 Les promos, les brouillons et le chrono viendront dans leurs propres tables, quand on les développera. La durée de vie des données (README §14 : suppression des comptes après 3 ans, prolongation d'un an, suppression anticipée) demandera aussi une date d'expiration et un lien avec la promo.
 
@@ -267,6 +269,7 @@ Toutes les réponses sont en JSON. En cas d'échec, `erreur` contient un message
 | `api/seance.php` | `POST` `{ utilisateur, action }` : `etat`, `rejoindre` (`code`), et pour l'admin `ouvrir` (`salle`, facultative), `fermer`, `annuler_echange` (`echange`) | `200` `{ ok, acces, ouverte, salle, seance }` | `400` code refusé, `401`, `403` réservé à l'admin, `409` autre compte, `429` trop d'essais |
 | `api/comptes.php` | `POST` `{ utilisateur, action }` : `liste`, `supprimer` (`compte`, `mot_de_passe`) | `200` `{ ok, comptes }` | `400`, `401`, `403` pas admin ou mot de passe incorrect, `404` compte déjà supprimé, `409` autre compte, `429` trop d'essais |
 | `api/ptp-historique.php` | `GET` (`?utilisateur=` facultatif) | `200` `{ utilisateur, echanges: [{ exo, role, verdict, termine_le }] }` (échanges terminés, du plus récent au plus ancien, 50 au maximum ; `role` : `corrige` ou `correcteur` ; jamais de nom d'un autre élève) | `400` identifiant invalide, `401` personne n'est connecté, `409` liste destinée à un autre compte |
+| `api/github.php` | `GET` (`?utilisateur=` facultatif) ; `POST` `{ utilisateur, pseudo }` (pseudo vide : le retire) | `200` `{ utilisateur, pseudo }` (`pseudo` : texte ou `null`) | `400` identifiant invalide ou pseudo incorrect (`erreurs.pseudo`), `401` personne n'est connecté, `409` page ouverte pour un autre compte |
 
 Les échanges PTP passent par `api/ptp.php`, décrit en tête du fichier.
 
@@ -316,7 +319,7 @@ Les deux scripts du mot de passe oublié suivent la même règle (5 échecs en 1
 - Elle dure **24 h** à partir de la saisie du mot de passe, vérifiées aussi par le serveur.
 - Cookie `piscine_session` : `HttpOnly`, `SameSite=Lax`, `Secure` en HTTPS seulement (pour que le développement local en HTTP marche), et limité au dossier de l'application.
 - L'identifiant de session change à la connexion.
-- Un compte supprimé ou désactivé perd sa session à son prochain appel de `moi.php`, `progression.php`, `classe.php`, `nouveau-code.php`, `ptp.php`, `ptp-historique.php`, `seance.php` ou `comptes.php`. **Tout script réservé aux connectés doit faire la même vérification**, avec `compteConnecte($pdo)` de `api/session.php`.
+- Un compte supprimé ou désactivé perd sa session à son prochain appel de `moi.php`, `progression.php`, `classe.php`, `nouveau-code.php`, `ptp.php`, `ptp-historique.php`, `github.php`, `seance.php` ou `comptes.php`. **Tout script réservé aux connectés doit faire la même vérification**, avec `compteConnecte($pdo)` de `api/session.php`.
 
 Limites sur le serveur partagé de l'IUT :
 
