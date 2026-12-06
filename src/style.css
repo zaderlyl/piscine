@@ -1249,7 +1249,7 @@ body.page-acces #barre-parcours #pastille-session {
   margin-left: auto;
 }
 
-/* Pages pas encore faites (Progression, Aide) : une carte « Bientôt disponible » */
+/* Pages pas encore faites (Practice, Aide) : une carte « Bientôt disponible » */
 #bientot {
   max-width: 480px;
   margin: 15vh auto 0;
