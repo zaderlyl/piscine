@@ -166,6 +166,17 @@ UPDATE users SET role = 'admin', classe = NULL WHERE email = 'toi@exemple.fr';
 
 Le panneau n'a **pas d'éditeur SQL** : il reste à phpMyAdmin. Sur le serveur de l'IUT, tous les élèves partagent le même domaine : la page piégée d'un camarade, ouverte pendant que l'admin est connecté, pourrait agir sur le panneau avec sa connexion. C'est aussi pourquoi la suppression redemande le mot de passe. **Conseil** : utiliser le compte admin dans une fenêtre à part, sans y ouvrir d'autres pages du serveur de l'IUT, et se déconnecter ensuite.
 
+## Page 404
+
+`404.html` (à la racine) est la page affichée quand une adresse du site n'existe pas : aux couleurs de la plateforme, avec une illustration tirée au hasard (parmi `assets/illustrations/`) et un lien vers l'accueil. Elle est **autonome** (style et images dedans) : le serveur l'affiche à la place de n'importe quelle adresse, donc des chemins relatifs ne marcheraient pas.
+
+Pour que le serveur Apache l'utilise :
+1. copier `.htaccess.exemple` en `.htaccess` à la racine du site, sur le serveur ;
+2. y remplacer `/DOSSIER-DU-SITE/` par le dossier du site vu depuis le navigateur (le chemin dans l'adresse, avant `index.html`) ;
+3. mettre ce même dossier dans le lien « Retour à l'accueil » de `404.html` (`href="/"` au départ).
+
+En local, `php -S` ignore le `.htaccess` : la page se voit en ouvrant `/404.html`. Pas testé sur le serveur de l'IUT (dépend de ce que son Apache autorise).
+
 ## Mot de passe oublié
 
 Ces règles sont des **choix faits sans l'avis de l'équipe : ils pourront être modifiés**.
