@@ -1,6 +1,9 @@
 import { marked } from "https://esm.sh/marked@12.0.2";
+import { brancherCases } from "./cases-exo.js";
 
-const SECTION_DOC = ["Énoncé", "Cours", "Méthode", "Indice"];
+const SECTION_DOC = ["Énoncé", "Cours"];
+// Sections de l'énoncé affichées à la suite, sous l'énoncé lui-même
+const SECTIONS_ENONCE = ["Méthode", "Résultat"];
 
 export function afficherPanneauDoc(exo, panneau, barreOnglets, sectionInitiale = "Énoncé")
 {
@@ -31,7 +34,29 @@ export function afficherPanneauDoc(exo, panneau, barreOnglets, sectionInitiale =
 
   function afficherDoc(nom) {
     panneau.innerHTML = marked.parse((exo[nom] || "").trim());
-    if (nom === "Énoncé") panneau.prepend(creerEnTete());
+    if (nom === "Énoncé") {
+      for (const section of SECTIONS_ENONCE) {
+        if (!exo[section]) continue;
+        const titre = document.createElement("h3");
+        titre.textContent = section;
+        const contenu = document.createElement("div");
+        contenu.innerHTML = marked.parse(exo[section].trim());
+        panneau.append(titre, contenu);
+      }
+      if (exo["Indice"]) {
+        // Repliable : l'élève ne le voit que s'il l'ouvre
+        const indice = document.createElement("details");
+        indice.className = "indice-exo";
+        const resume = document.createElement("summary");
+        resume.textContent = "Indice";
+        const contenu = document.createElement("div");
+        contenu.innerHTML = marked.parse(exo["Indice"].trim());
+        indice.append(resume, contenu);
+        panneau.append(indice);
+      }
+      panneau.prepend(creerEnTete());
+      brancherCases(panneau, new URLSearchParams(location.search).get("exo"));
+    }
     for (const [n, bouton] of Object.entries(boutonsDoc)) {
       bouton.classList.toggle("actif", n === nom);
     }

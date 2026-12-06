@@ -66,10 +66,10 @@ Le texte du cours, en Markdown. Les sous-titres `###` sont permis.
 | Section | Rôle |
 |---|---|
 | `## Cours` | La notion expliquée. Affichée dans l'onglet Cours. |
-| `## Énoncé` | Ce que l'élève doit faire. |
-| `## Méthode` | Contraintes d'outil (exos seulement). |
-| `## Résultat` | Ce qui doit être obtenu. |
-| `## Indice` | Un coup de pouce, sans donner la solution. |
+| `## Énoncé` | Ce que l'élève doit faire. Affichée dans l'onglet Énoncé, avec la Méthode, le Résultat et l'Indice à la suite. |
+| `## Méthode` | Contraintes d'outil (exos seulement). Sous l'énoncé ; les cases `- [ ]` se cochent (repère personnel, gardé dans le navigateur, sans effet sur la validation). |
+| `## Résultat` | Ce qui doit être obtenu. Sous l'énoncé, avec des cases à cocher comme la Méthode. |
+| `## Indice` | Un coup de pouce, sans donner la solution. Bloc repliable en bas de l'énoncé. |
 | `## Explication` | Exos éligibles au PTP : pourquoi et comment il fallait faire, affiché après « Pas bon » (voir plus bas). |
 | `## Tests` | Code JS exécuté dans l'aperçu, dans un bloc de code. |
 | `## Solution: <fichier>` | Solution de référence pour ce fichier, dans un bloc de code. |
