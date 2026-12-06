@@ -1,17 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" role="img" aria-label="Une bouée">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" role="img" aria-label="Une bouée de sauvetage flottant calmement avec quelques ondes">
   <style>
-    .a { stroke: #0e7c9b; }
-    .af { fill: #0e7c9b; }
-    .d { fill: #cfe8ef; }
-    .t { fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+    .c1 { fill: #e3f1f5; }
+    .c2 { fill: #b7dbe5; }
+    .c3 { fill: #0e7c9b; }
+    .l { fill: none; stroke: #0e7c9b; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: .7; }
     @media (prefers-color-scheme: dark) {
-      .a { stroke: #f2f2f3; }
-      .af { fill: #f2f2f3; }
-      .d { fill: #3a3a40; }
+      .c1 { fill: #26262a; }
+      .c2 { fill: #3a3a40; }
+      .c3 { fill: #f2f2f3; }
+      .l { stroke: #a1a1a6; }
     }
   </style>
-  <circle class="d" cx="120" cy="80" r="52"/>
-  <circle class="t a" cx="120" cy="80" r="52"/>
-  <circle class="t a" cx="120" cy="80" r="22"/>
-  <path class="t a" d="M120 28v30M120 102v30M68 80h30M142 80h30"/>
+  <ellipse class="c1" cx="120" cy="134" rx="58" ry="9" />
+  <path class="c2" fill-rule="evenodd" d="M 120 34 A 46 46 0 1 0 120 126 A 46 46 0 1 0 120 34 Z M 120 62 A 18 18 0 1 1 120 98 A 18 18 0 1 1 120 62 Z" />
+  <rect class="c3" x="112" y="34" width="16" height="28" rx="6" />
+  <rect class="c3" x="112" y="98" width="16" height="28" rx="6" />
+  <rect class="c3" x="74" y="72" width="28" height="16" rx="6" />
+  <rect class="c3" x="138" y="72" width="28" height="16" rx="6" />
+  <path class="c1" d="M 92 48 A 36 36 0 0 1 106 41 A 3 3 0 0 1 108 46 A 30 30 0 0 0 96 52 A 3 3 0 0 1 92 48 Z" />
+  <circle class="c1" cx="86" cy="57" r="2.5" />
+  <path class="l" d="M 48 122 Q 56 118 64 122" />
+  <path class="l" d="M 176 124 Q 185 120 194 124" />
+  <path class="l" d="M 178 44 L 178 52 M 174 48 L 182 48" />
+  <circle class="c2" cx="62" cy="46" r="3.5" />
+  <circle class="c2" cx="186" cy="64" r="2.5" />
 </svg>
