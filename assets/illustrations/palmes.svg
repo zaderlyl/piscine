@@ -1,18 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" role="img" aria-label="Une paire de palmes">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" role="img" aria-label="Une paire de palmes de plongée posées calmement">
   <style>
-    .a { stroke: #0e7c9b; }
-    .af { fill: #0e7c9b; }
-    .d { fill: #cfe8ef; }
-    .t { fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+    .c1 { fill: #e3f1f5; }
+    .c2 { fill: #b7dbe5; }
+    .c3 { fill: #0e7c9b; }
+    .l { fill: none; stroke: #0e7c9b; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: .7; }
     @media (prefers-color-scheme: dark) {
-      .a { stroke: #f2f2f3; }
-      .af { fill: #f2f2f3; }
-      .d { fill: #3a3a40; }
+      .c1 { fill: #26262a; }
+      .c2 { fill: #3a3a40; }
+      .c3 { fill: #f2f2f3; }
+      .l { stroke: #a1a1a6; }
     }
   </style>
-  <path class="d" d="M62 20l26 6-8 72c-2 26-30 38-42 38-8 0-12-6-10-14z"/>
-  <path class="t a" d="M62 20l26 6-8 72c-2 26-30 38-42 38-8 0-12-6-10-14z"/>
-  <path class="d" d="M138 20l26 6-8 72c-2 26-30 38-42 38-8 0-12-6-10-14z"/>
-  <path class="t a" d="M138 20l26 6-8 72c-2 26-30 38-42 38-8 0-12-6-10-14z"/>
-  <path class="t a" d="M60 56l-10 56M136 56l-10 56"/>
+  <ellipse class="c1" cx="120" cy="136" rx="66" ry="9" />
+  <g transform="rotate(14 142 84)">
+    <path class="c2" d="M 128 32 Q 142 28 156 32 L 160 88 C 160 96 152 102 142 102 C 132 102 124 96 124 88 Z" />
+    <path class="c3" d="M 129 88 C 129 80 155 80 155 88 L 153 114 C 153 122 131 122 131 114 Z" />
+    <ellipse class="c1" cx="142" cy="112" rx="8" ry="4" />
+    <rect class="c1" x="135" y="42" width="4" height="32" rx="2" />
+    <rect class="c1" x="145" y="42" width="4" height="32" rx="2" />
+  </g>
+  <g transform="rotate(-12 98 86)">
+    <path class="c2" d="M 82 32 Q 98 28 114 32 L 118 90 C 118 98 110 104 98 104 C 86 104 78 98 78 90 Z" />
+    <path class="c3" d="M 84 114 C 84 128 112 128 112 114 L 108 114 C 108 122 88 122 88 114 Z" />
+    <path class="c3" d="M 84 88 C 84 78 112 78 112 88 L 110 114 C 110 120 86 120 86 114 Z" />
+    <ellipse class="c1" cx="98" cy="112" rx="9" ry="4.5" />
+    <rect class="c1" x="90" y="42" width="4.5" height="34" rx="2.25" />
+    <rect class="c1" x="101.5" y="42" width="4.5" height="34" rx="2.25" />
+  </g>
+  <path class="l" d="M 46 124 Q 55 120 64 124" />
+  <path class="l" d="M 176 126 Q 184 122 192 126" />
+  <path class="l" d="M 182 46 L 182 54 M 178 50 L 186 50" />
+  <circle class="c2" cx="56" cy="54" r="3.5" />
+  <circle class="c2" cx="65" cy="42" r="2" />
 </svg>

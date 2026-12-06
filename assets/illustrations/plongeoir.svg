@@ -1,18 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" role="img" aria-label="Un plongeoir">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" role="img" aria-label="Un plongeoir au-dessus de l'eau">
   <style>
-    .a { stroke: #0e7c9b; }
-    .af { fill: #0e7c9b; }
-    .d { fill: #cfe8ef; }
-    .t { fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+    .c1 { fill: #e3f1f5; }
+    .c2 { fill: #b7dbe5; }
+    .c3 { fill: #0e7c9b; }
+    .l { fill: none; stroke: #0e7c9b; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: .7; }
     @media (prefers-color-scheme: dark) {
-      .a { stroke: #f2f2f3; }
-      .af { fill: #f2f2f3; }
-      .d { fill: #3a3a40; }
+      .c1 { fill: #26262a; }
+      .c2 { fill: #3a3a40; }
+      .c3 { fill: #f2f2f3; }
+      .l { stroke: #a1a1a6; }
     }
   </style>
-  <rect class="d" x="20" y="124" width="200" height="22" rx="8"/>
-  <path class="t a" d="M20 126c20-10 40 10 60 0s40 10 60 0 40 10 60 0 20 4 20 4"/>
-  <path class="t a" d="M60 124V50M60 124h26"/>
-  <path class="t a" d="M60 50h110"/>
-  <path class="t a" d="M72 78h-12M72 100H60"/>
+  <ellipse class="c1" cx="120" cy="144" rx="84" ry="7" />
+  <rect class="c2" x="52" y="42" width="7" height="82" rx="3.5" />
+  <rect class="c2" x="78" y="42" width="7" height="82" rx="3.5" />
+  <rect class="c2" x="56" y="66" width="26" height="5" rx="2.5" />
+  <rect class="c2" x="56" y="82" width="26" height="5" rx="2.5" />
+  <rect class="c2" x="56" y="98" width="26" height="5" rx="2.5" />
+  <rect class="c3" x="48" y="48" width="136" height="10" rx="5" />
+  <rect class="c1" x="118" y="50.5" width="44" height="3" rx="1.5" />
+  <path class="c2" d="M 32 114 Q 54 107 76 114 T 120 114 T 164 114 T 208 114 L 208 128 C 208 134 202 136 194 136 L 46 136 C 38 136 32 134 32 128 Z" />
+  <rect class="c1" x="96" y="123" width="38" height="3.5" rx="1.75" />
+  <rect class="c1" x="150" y="123" width="22" height="3.5" rx="1.75" />
+  <path class="l" d="M 46 141 Q 56 137 66 141" />
+  <path class="l" d="M 174 141 Q 184 137 194 141" />
+  <path class="l" d="M 196 34 L 196 42 M 192 38 L 200 38" />
 </svg>
