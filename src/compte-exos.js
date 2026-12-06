@@ -1,6 +1,8 @@
-// Compte sur la page des exos : le compte et la session de cours sont obligatoires.
-// Personne de connecté, ou pas entré dans la session : retour à l'accueil. La page reste masquée
-// tant que ce n'est pas vérifié. Comptes en panne : la page reste masquée aussi, sauf sur son
+// Compte sur les pages du site. Le compte est obligatoire partout ; la session de cours seulement
+// sur la page d'un exo (<body data-session="requise">). Les autres pages s'ouvrent sans session,
+// la pastille « Session ouverte » indique juste si on y est.
+// Personne de connecté, ou pas entré dans la session sur la page d'un exo : retour à l'accueil.
+// La page reste masquée tant que ce n'est pas vérifié. Comptes en panne : la page reste masquée aussi, sauf sur son
 // propre ordinateur (voir verrou.js). Le verrou est à supprimer après le prototype.
 // Ce n'est pas une protection : les exos sont des fichiers publics.
 import { quiEstConnecte, seDeconnecter, appelerSeance } from "./compte-api.js";
@@ -14,6 +16,7 @@ const ACCUEIL = "../index.html";
 const zone = document.getElementById("zone-compte");
 const DELAI_ALERTE = 8000; // « Comptes indisponibles » reste affiché ce temps, puis disparaît
 const DELAI_SESSION = 10000; // la session se ferme : retour à l'accueil sans recharger
+const SESSION_REQUISE = document.body.dataset.session === "requise";
 
 function deverrouiller() {
   document.body.classList.remove("verrouille");
@@ -27,29 +30,42 @@ function resterVerrouille(texte) {
 
 // Revérifie l'accès tant que la page est ouverte. Sur une panne passagère, on ne coupe pas
 // un élève au travail : seule une réponse claire du serveur le renvoie à l'accueil.
+// Sur une page sans session obligatoire, on met seulement la pastille à jour.
 function surveillerSession(id) {
   setTimeout(async () => {
     const resultat = await appelerSeance(id, "etat");
-    if (resultat.deconnecte || (resultat.ok && !resultat.acces)) location.replace(accueilAvecRetour());
-    else if (resultat.autreCompte) location.reload();
-    else surveillerSession(id);
+    if (resultat.autreCompte) {
+      location.reload();
+      return;
+    }
+    if (resultat.deconnecte || (SESSION_REQUISE && resultat.ok && !resultat.acces)) {
+      location.replace(accueilAvecRetour());
+      return;
+    }
+    if (resultat.ok) afficherPastille(resultat.acces);
+    surveillerSession(id);
   }, DELAI_SESSION);
+}
+
+function afficherPastille(dansLaSession) {
+  document.getElementById("pastille-session").hidden = !dansLaSession;
 }
 
 async function ouvrirSiDansLaSession(utilisateur) {
   const resultat = await appelerSeance(utilisateur.id, "etat");
-  if (resultat.ok && resultat.acces) {
+  if (resultat.autreCompte) {
+    location.reload();
+  } else if (resultat.deconnecte || (SESSION_REQUISE && resultat.ok && !resultat.acces)) {
+    location.replace(accueilAvecRetour()); // le code se saisit sur l'accueil
+  } else if (SESSION_REQUISE && !resultat.ok) {
+    resterVerrouille(`Impossible de vérifier la session. ${resultat.erreur}`);
+  } else {
+    // Session ouverte, ou page qui n'en demande pas (même si la vérification a échoué)
     deverrouiller();
-    document.getElementById("pastille-session").hidden = false;
+    afficherPastille(resultat.ok && resultat.acces);
     afficherCompte(utilisateur);
     demarrerSynchro(utilisateur);
     surveillerSession(utilisateur.id);
-  } else if (resultat.ok || resultat.deconnecte) {
-    location.replace(accueilAvecRetour()); // le code se saisit sur l'accueil
-  } else if (resultat.autreCompte) {
-    location.reload();
-  } else {
-    resterVerrouille(`Impossible de vérifier la session. ${resultat.erreur}`);
   }
 }
 
