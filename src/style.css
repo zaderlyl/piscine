@@ -1249,99 +1249,115 @@ body.page-acces #barre-parcours #pastille-session {
   margin-left: auto;
 }
 
-/* Page pas encore faite (Aide) : une carte « Bientôt disponible » */
-#bientot {
-  max-width: 480px;
-  margin: 15vh auto 0;
-  padding: 32px;
+/* Page Aide : les modules, les sites du module, puis le site choisi dans un cadre */
+#aide {
   box-sizing: border-box;
-  text-align: center;
-  background: var(--fond-panneau);
-  border: 1px solid var(--bordure);
-  border-radius: var(--rayon-carte);
-}
-
-#bientot h2 {
-  margin: 0 0 8px;
-  font-size: 20px;
-}
-
-#bientot p {
-  margin: 0;
-  color: var(--texte-secondaire);
-  line-height: 1.5;
-}
-
-/* Page Practice : les exos à refaire, une ligne chacun */
-#practice {
-  max-width: 800px;
-  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: calc(100vh - 64px);
+  padding: 24px 32px 32px;
   font-family: var(--police);
 }
 
-#practice h2 {
-  margin: 0 0 8px;
-  font-size: 28px;
-}
-
-.aide-practice,
-#rien-a-refaire {
-  margin: 0 0 24px;
-  color: var(--texte-secondaire);
-  line-height: 1.5;
-}
-
-#liste-a-refaire {
+#modules-aide {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#modules-aide button {
+  padding: 8px 16px;
+  border: 1px solid var(--bordure);
+  border-radius: 999px;
+  background: var(--fond-panneau);
+  color: var(--texte);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#modules-aide button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--sur-accent);
+}
+
+.aide-intro {
+  margin: 0;
+  color: var(--texte-secondaire);
+  font-size: 14px;
+}
+
+#sites-aide {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.exo-a-refaire {
+#sites-aide button {
   display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 14px 20px;
-  background: var(--fond-panneau);
+  flex-direction: column;
+  gap: 2px;
+  min-width: 180px;
+  padding: 10px 14px;
   border: 1px solid var(--bordure);
-  border-radius: var(--rayon-carte);
+  border-radius: var(--rayon-champ);
+  background: var(--fond-panneau);
+  color: var(--texte);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
-.numero-a-refaire {
-  color: var(--texte-secondaire);
-  font-size: 20px;
+#sites-aide button[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.nom-site-aide {
+  font-size: 14px;
   font-weight: 700;
 }
 
-.titre-a-refaire {
+.note-site-aide {
+  color: var(--texte-secondaire);
+  font-size: 12px;
+}
+
+#cadre-aide {
   flex: 1;
-  font-weight: 600;
+  min-height: 320px;
+  width: 100%;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-carte);
+  background: white;
 }
 
-.etat-a-refaire {
-  color: var(--succes);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.bouton-refaire {
-  padding: 8px 16px;
-  border-radius: var(--rayon-champ);
-  background: var(--accent);
-  color: var(--sur-accent);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.bouton-refaire:hover {
-  filter: brightness(1.1);
-}
-
-#rien-a-refaire[hidden] {
+#cadre-aide[hidden],
+#choix-aide[hidden] {
   display: none;
+}
+
+#aide-affichage {
+  margin: 0;
+  color: var(--texte-secondaire);
+  font-size: 12px;
+}
+
+#aide-affichage[hidden] {
+  display: none;
+}
+
+#choix-aide {
+  margin: 0;
+  padding: 48px 0;
+  color: var(--texte-secondaire);
+  text-align: center;
 }
 
 #recherche-exo {
