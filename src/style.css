@@ -341,6 +341,22 @@ body {
   flex-direction: column;
 }
 
+/* Enveloppe de l'aperçu : transparente, sauf en plein écran où elle porte aussi le bouton de sortie */
+#carte-apercu {
+  display: contents;
+}
+
+#carte-apercu:fullscreen {
+  display: flex;
+  flex-direction: column;
+  background: var(--fond-panneau);
+}
+
+#carte-apercu:fullscreen #apercu {
+  flex: 1;
+  height: auto;
+}
+
 #variables {
   box-sizing: border-box;
   height: var(--h-variables, 180px);

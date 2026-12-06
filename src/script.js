@@ -42,8 +42,18 @@ new MutationObserver(() => {
 document.getElementById("btn-recharger").addEventListener("click", () => {
   if (apercu.src) apercu.src = apercu.src;
 });
-document.getElementById("btn-plein-ecran").addEventListener("click", () => {
-  apercu.requestFullscreen?.();
+// On passe en plein écran l'enveloppe (aperçu + en-tête) et non l'iframe seule : le même bouton sert à sortir
+const carteApercu = document.getElementById("carte-apercu");
+const btnPleinEcran = document.getElementById("btn-plein-ecran");
+btnPleinEcran.addEventListener("click", () => {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else carteApercu.requestFullscreen?.();
+});
+document.addEventListener("fullscreenchange", () => {
+  const dedans = document.fullscreenElement === carteApercu;
+  const libelle = dedans ? "Quitter le plein écran (Échap)" : "Aperçu en plein écran (Échap pour en sortir)";
+  btnPleinEcran.title = libelle;
+  btnPleinEcran.setAttribute("aria-label", libelle);
 });
 const panneauEnonce = document.getElementById("enonce");
 const docOnglet = document.getElementById("doc-onglet");
