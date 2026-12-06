@@ -108,7 +108,7 @@ Ces règles sont des **choix faits sans l'avis de l'équipe : ils pourront être
 
 Toutes les pages du site ([src/compte-exos.js](../src/compte-exos.js)) renvoient à l'accueil une personne non connectée. **La session de cours n'est exigée que sur la page d'un exo** (`src/index.html`, marquée `data-session="requise"`) : sans elle, on est renvoyé à l'accueil, puis ramené sur l'exo après le code. Exos, Practice, Aide et Compte s'ouvrent sans session ; Exos montre la même bannière que l'accueil. Connectée, la personne voit son prénom et « Se déconnecter » en bas de page.
 
-Les pages du menu : **Accueil**, **Exos** (`src/exos.html`, la frise des exos), **Practice** (`src/practice.html`, voir « Refaire un exo non validé » plus bas), **Aide**.
+Les pages du menu : **Accueil**, **Exos** (`src/exos.html`, la frise des exos), **Practice** (`src/practice.html`, voir « Refaire un exo non validé » plus bas), **Aide** (`src/aide.html`, voir [aide.md](aide.md)).
 
 Le but est qu'un élève **ne perde pas son avancement** pour avoir travaillé sans compte.
 
