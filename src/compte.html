@@ -131,6 +131,25 @@
       <p id="msg-progression" class="cache" role="status"></p>
     </section>
 
+    <section id="section-mot-de-passe" class="carte-compte">
+      <h2>Mot de passe</h2>
+      <form id="form-mot-de-passe" method="post" novalidate>
+        <label>Ton mot de passe actuel
+          <input type="password" name="ancien_mot_de_passe" autocomplete="current-password">
+        </label>
+        <p class="erreur-champ" data-champ="ancien_mot_de_passe" hidden></p>
+        <label>Nouveau mot de passe
+          <input type="password" name="nouveau_mot_de_passe" autocomplete="new-password">
+        </label>
+        <p class="erreur-champ" data-champ="nouveau_mot_de_passe" hidden></p>
+        <label>Confirme le nouveau mot de passe
+          <input type="password" name="confirmation" autocomplete="new-password">
+        </label>
+        <p class="erreur-champ" data-champ="confirmation" hidden></p>
+        <button type="submit">Changer mon mot de passe</button>
+      </form>
+    </section>
+
     <section id="section-code" class="carte-compte">
       <h2>Code de récupération</h2>
       <p class="aide">Il sert à choisir un nouveau mot de passe si tu oublies le tien. Si tu l'as perdu, demandes-en un nouveau : l'ancien ne fonctionnera plus.</p>

@@ -1,6 +1,14 @@
 // Page Compte (src/compte.html) : ce que l'élève peut faire de son compte, à un seul endroit.
 // La vérification de l'accès (verrou) est faite par compte-exos.js, comme sur les autres pages.
-import { quiEstConnecte, changerClasse, modifierProfil, demanderNouveauCode, seDeconnecter } from "./compte-api.js";
+import {
+  quiEstConnecte,
+  changerClasse,
+  modifierProfil,
+  changerMotDePasse,
+  verifierConfirmation,
+  demanderNouveauCode,
+  seDeconnecter,
+} from "./compte-api.js";
 import { definirCompteCourant } from "./espace-compte.js";
 import { libelleClasse, remplirListeClasses } from "./classes.js";
 import { monterProgressionUi } from "./progression-ui.js";
@@ -10,6 +18,7 @@ const ACCUEIL = "../index.html";
 const message = document.getElementById("message");
 const formClasse = document.getElementById("form-classe");
 const formIdentite = document.getElementById("form-identite");
+const formMotDePasse = document.getElementById("form-mot-de-passe");
 const formNouveauCode = document.getElementById("form-nouveau-code");
 remplirListeClasses(formClasse.elements.classe);
 
@@ -161,6 +170,25 @@ surEnvoi(formIdentite, async (champs) => {
   } else if (resultat.deconnecte) {
     revenirALaConnexion();
   } else if (!afficherErreurs(formIdentite, resultat.erreurs)) {
+    afficherMessage(resultat.erreur);
+  }
+});
+
+surEnvoi(formMotDePasse, async ({ ancien_mot_de_passe, nouveau_mot_de_passe, confirmation }) => {
+  const differences = verifierConfirmation(nouveau_mot_de_passe, confirmation);
+  if (differences.confirmation) {
+    afficherErreurs(formMotDePasse, differences);
+    return;
+  }
+  const resultat = await changerMotDePasse(utilisateur.id, ancien_mot_de_passe, nouveau_mot_de_passe);
+  if (resultat.ok) {
+    formMotDePasse.reset();
+    afficherMessage("Mot de passe changé.");
+  } else if (resultat.autreCompte) {
+    location.reload();
+  } else if (resultat.deconnecte) {
+    revenirALaConnexion();
+  } else if (!afficherErreurs(formMotDePasse, resultat.erreurs)) {
     afficherMessage(resultat.erreur);
   }
 });

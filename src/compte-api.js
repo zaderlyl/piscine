@@ -119,6 +119,25 @@ export async function modifierProfil(utilisateur, { prenom, nom, email, mot_de_p
   return { ...echec(reponse), deconnecte: reponse?.statut === 401, autreCompte: reponse?.statut === 409 && !reponse.donnees.erreurs };
 }
 
+// Change le mot de passe du compte « utilisateur » : { ok: true } ou un échec, avec les mêmes
+// « deconnecte » et « autreCompte » que changerClasse.
+export async function changerMotDePasse(utilisateur, ancienMotDePasse, nouveauMotDePasse, fetcher) {
+  const reponse = await appelerApi(
+    "mot-de-passe.php",
+    {
+      methode: "POST",
+      corps: {
+        utilisateur,
+        ancien_mot_de_passe: ancienMotDePasse,
+        nouveau_mot_de_passe: nouveauMotDePasse,
+      },
+    },
+    fetcher,
+  );
+  if (reponse?.statut === 200 && reponse.donnees.ok === true) return { ok: true };
+  return { ...echec(reponse), deconnecte: reponse?.statut === 401, autreCompte: reponse?.statut === 409 };
+}
+
 export async function seDeconnecter(fetcher) {
   const reponse = await appelerApi("deconnexion.php", { methode: "POST" }, fetcher);
   return reponse?.statut === 200 ? { ok: true } : echec(reponse);
