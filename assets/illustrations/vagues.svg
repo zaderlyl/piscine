@@ -1,16 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" role="img" aria-label="Des vagues">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" role="img" aria-label="Une vague douce et arrondie avec des gouttelettes d'eau">
   <style>
-    .a { stroke: #0e7c9b; }
-    .af { fill: #0e7c9b; }
-    .d { fill: #cfe8ef; }
-    .t { fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+    .c1 { fill: #e3f1f5; }
+    .c2 { fill: #b7dbe5; }
+    .c3 { fill: #0e7c9b; }
+    .l { fill: none; stroke: #0e7c9b; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: .7; }
     @media (prefers-color-scheme: dark) {
-      .a { stroke: #f2f2f3; }
-      .af { fill: #f2f2f3; }
-      .d { fill: #3a3a40; }
+      .c1 { fill: #26262a; }
+      .c2 { fill: #3a3a40; }
+      .c3 { fill: #f2f2f3; }
+      .l { stroke: #a1a1a6; }
     }
   </style>
-  <path class="d" d="M20 70c25-24 50 24 75 0s50 24 75 0 50 24 50 24V140H20z"/>
-  <path class="t a" d="M20 60c25-24 50 24 75 0s50 24 75 0 50 24 50 24"/>
-  <path class="t a" d="M20 100c25-24 50 24 75 0s50 24 75 0 50 24 50 24"/>
+  <ellipse class="c1" cx="120" cy="134" rx="72" ry="9" />
+  <path class="c1" d="M 54 114 C 54 84, 86 64, 114 68 C 102 78, 102 96, 122 104 L 180 104 C 192 104, 192 122, 180 122 L 66 122 C 58 122, 54 119, 54 114 Z" />
+  <path class="c2" d="M 62 118 C 62 72, 102 44, 142 50 C 162 53, 172 68, 162 80 C 155 88, 142 84, 144 74 C 145 68, 138 64, 130 68 C 116 75, 114 96, 134 102 L 176 102 C 186 102, 186 118, 176 118 Z" />
+  <circle class="c3" cx="152" cy="75" r="7" />
+  <path class="c3" d="M 118 52 C 134 46, 152 49, 162 59 C 165 62, 161 66, 157 63 C 148 55, 134 53, 120 57 C 116 58, 114 53, 118 52 Z" />
+  <path class="c1" d="M 76 104 C 78 84, 92 68, 110 62 A 2.5 2.5 0 0 1 112 67 C 96 72, 84 86, 82 105 A 3 3 0 0 1 76 104 Z" />
+  <rect class="c1" x="116" y="108" width="44" height="4" rx="2" />
+  <circle class="c2" cx="184" cy="64" r="4" />
+  <circle class="c2" cx="194" cy="52" r="2.5" />
+  <circle class="c2" cx="56" cy="62" r="3" />
+  <path class="l" d="M 186 84 L 186 92 M 182 88 L 190 88" />
+  <path class="l" d="M 46 125 Q 55 121 64 125" />
+  <path class="l" d="M 178 126 Q 186 122 194 126" />
 </svg>
