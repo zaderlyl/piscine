@@ -602,8 +602,17 @@ body.sans-console #apercu {
   padding: 8px 10px;
   min-height: 40px;
   margin: 8px 0;
+  max-height: 260px;
+  overflow: auto;
   white-space: pre-wrap;
-  word-break: break-all;
+  overflow-wrap: anywhere; /* ne coupe un mot que s'il est plus long que la ligne */
+}
+
+/* Une commande par bloc, la plus récente en bas */
+#depot-sortie div + div {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--bordure);
 }
 
 #depot-statut {

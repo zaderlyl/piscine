@@ -17,6 +17,9 @@ export const ORDRE = [
   "git/visuel/09", "git/visuel/10", "git/visuel/11", "git/visuel/12",
 ];
 
+// Nombre de commandes gardées dans le terminal
+const MAX_ENTREES_TERMINAL = 50;
+
 const COURS_LIBRE = `Dans ce bac à sable, il n'y a pas d'exo. Tu pars d'un dossier qui contient
 \`index.html\` et \`style.css\`, sans dépôt Git. Crée ton dépôt avec \`git init\`, puis essaie ce que tu veux.`;
 
@@ -92,8 +95,12 @@ export function dessinerArbre(d, marques = {}, reference = null) {
   const X = (id) => 30 + colonne[id] * 44;
   const Y = (id) => 30 + d.ordre.indexOf(id) * 58;
   const xTexte = 30 + noms.length * 44 + 14;
-  const xEtiquettes = xTexte + 250;
-  const largeur = xEtiquettes + 200;
+  // La colonne des messages et celle des étiquettes de branche s'ajustent au contenu : un graphe trop large
+  // serait réduit pour tenir dans la carte, et son texte deviendrait minuscule.
+  const largeurMessages = Math.min(250, Math.max(...d.ordre.map((id) => d.commits[id].message.length)) * 8 + 16);
+  const etiquettesParCommit = Math.max(1, ...d.ordre.map((id) => noms.filter((nom) => d.branches[nom] === id).length));
+  const xEtiquettes = xTexte + largeurMessages;
+  const largeur = xEtiquettes + etiquettesParCommit * 100;
   const hauteur = Y(d.ordre[d.ordre.length - 1]) + 34;
 
   const liens = d.ordre.flatMap((id) =>
@@ -179,6 +186,18 @@ export function attacherDepot(racine, {
   let avancement = 0;
   let dejaReussi = false;
   let historique = []; // les commandes tapées : la copie montrée au correcteur PTP
+  let derniereEntree = null; // la dernière commande affichée dans le terminal (elle prend la couleur du résultat)
+
+  // Le terminal garde les dernières commandes, la plus récente en bas
+  function ecrire(texte) {
+    if (!sortie) return null;
+    const entree = sortie.ownerDocument.createElement("div");
+    entree.textContent = texte;
+    sortie.append(entree);
+    while (sortie.children.length > MAX_ENTREES_TERMINAL) sortie.firstChild.remove();
+    sortie.scrollTop = sortie.scrollHeight;
+    return entree;
+  }
 
   const lireCopie = () => ({ "commandes.txt": historique.join("\n") });
 
@@ -231,7 +250,7 @@ export function attacherDepot(racine, {
     const avance = ecartsPrecedents !== null && distance < ecartsPrecedents;
     ecartsPrecedents = distance;
 
-    if (sortie) sortie.className = derniereErreur ? "mauvais" : avance || reussi ? "bon" : "";
+    if (derniereEntree) derniereEntree.className = derniereErreur ? "mauvais" : avance || reussi ? "bon" : "";
     if (liste) liste.className = derniereErreur && !reussi ? "mauvais" : "";
 
     afficherEtapes();
@@ -260,6 +279,7 @@ export function attacherDepot(racine, {
   function recommencer() {
     depot = libre || sansDepot ? null : jouer(nouveauDepot(), depart);
     if (sortie) sortie.textContent = "";
+    derniereEntree = null;
     derniereErreur = false;
     ecartsPrecedents = null;
     avancement = 0;
@@ -283,16 +303,16 @@ export function attacherDepot(racine, {
       if (!depot) {
         if (ligne === "git init") {
           depot = nouveauDepot();
-          if (sortie) sortie.textContent = `$ ${ligne}\nDépôt Git vide initialisé dans ce dossier.`;
+          derniereEntree = ecrire(`$ ${ligne}\nDépôt Git vide initialisé dans ce dossier.`);
           derniereErreur = false;
         } else {
-          if (sortie) sortie.textContent = `$ ${ligne}\nfatal : pas de dépôt Git ici. Lance « git init » d'abord.`;
+          derniereEntree = ecrire(`$ ${ligne}\nfatal : pas de dépôt Git ici. Lance « git init » d'abord.`);
           derniereErreur = true;
         }
       } else {
         const resultat = executer(depot, ligne);
         depot = resultat.depot;
-        if (sortie) sortie.textContent = `$ ${ligne}\n${resultat.sortie}`;
+        derniereEntree = ecrire(`$ ${ligne}\n${resultat.sortie}`);
         derniereErreur = resultat.erreur;
       }
       if (commande) commande.value = "";
@@ -307,7 +327,7 @@ export function attacherDepot(racine, {
   if (solutionBtn) {
     solutionBtn.addEventListener("click", () => {
       depot = jouer(depot ?? nouveauDepot(), solution);
-      if (sortie) sortie.textContent = "Solution chargée.";
+      derniereEntree = ecrire("Solution chargée.");
       derniereErreur = false;
       afficher();
     });
