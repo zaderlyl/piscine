@@ -108,7 +108,7 @@ URL de l'accueil (connexion) : http://localhost:8000/ ; les exos : http://localh
 
 **5. Ouvrir une session de cours**
 
-Avec les comptes, les exos demandent le code d'une session. Crée un compte, donne-lui le rôle admin (voir [serveur-et-comptes.md](serveur-et-comptes.md#le-panneau-admin)), puis ouvre une session depuis le panneau. Le compte admin accède aux exos sans code ; les autres le saisissent après la connexion.
+Avec les comptes, ouvrir un exo demande le code d'une session ; le reste du site s'ouvre sans. Crée un compte, donne-lui le rôle admin (voir [serveur-et-comptes.md](serveur-et-comptes.md#le-panneau-admin)), puis ouvre une session depuis le panneau. Le compte admin accède aux exos sans code ; les autres le saisissent dans la bannière de l'accueil ou de la page Exos.
 
 ### Sur le serveur de l'IUT
 
