@@ -218,6 +218,35 @@ export async function appelerComptes(utilisateur, action, extra = {}, fetcher = 
   };
 }
 
+// L'historique des échanges PTP du compte (voir api/ptp-historique.php).
+// { ok: true, echanges: [{ exo, role, verdict, termine_le }] } ou un échec, avec « deconnecte » et « autreCompte ».
+// Les lignes mal formées sont écartées : une ligne cassée ne vide pas la liste.
+const ROLES_ECHANGE = ["corrige", "correcteur"];
+const VERDICTS_ECHANGE = ["bon", "erreur"];
+
+function echangeLisible(ligne) {
+  return (
+    ligne &&
+    typeof ligne.exo === "string" &&
+    FORMAT_ID_EXO.test(ligne.exo) &&
+    ROLES_ECHANGE.includes(ligne.role) &&
+    (ligne.verdict === null || VERDICTS_ECHANGE.includes(ligne.verdict)) &&
+    (ligne.termine_le === null || (Number.isFinite(ligne.termine_le) && ligne.termine_le >= 0))
+  );
+}
+
+export async function lireHistoriquePtp(utilisateur, fetcher) {
+  const reponse = await appelerApi(`ptp-historique.php?${new URLSearchParams({ utilisateur })}`, {}, fetcher);
+  const echanges = reponse?.donnees.echanges;
+  if (reponse?.statut === 200 && Array.isArray(echanges)) {
+    return {
+      ok: true,
+      echanges: echanges.filter(echangeLisible).map(({ exo, role, verdict, termine_le }) => ({ exo, role, verdict, termine_le })),
+    };
+  }
+  return { ...echec(reponse), deconnecte: reponse?.statut === 401, autreCompte: reponse?.statut === 409 };
+}
+
 // Les échanges PTP (voir api/ptp.php). La réponse brute est rendue à ptp.js, qui la traite.
 export function appelerPtp(corps, fetcher) {
   return appelerApi("ptp.php", { methode: "POST", corps }, fetcher);

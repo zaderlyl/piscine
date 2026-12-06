@@ -10,6 +10,7 @@ import {
   changerClasse,
   appelerSeance,
   appelerComptes,
+  lireHistoriquePtp,
   verifierConfirmation,
   pageRetour,
 } from "./compte-api.js";
@@ -224,4 +225,38 @@ test("appelerComptes : la liste, et un mot de passe refusé n'est pas un accès 
   assert.equal(mauvais.erreur, "Non.");
   assert.equal((await refus(401, { erreur: "x" })).deconnecte, true);
   assert.equal((await refus(404, { erreur: "Ce compte n'existe plus." })).disparu, true);
+});
+
+test("lireHistoriquePtp : liste les échanges, écarte les lignes cassées", async () => {
+  const bonne = { exo: "html/vanilla/05", role: "corrige", verdict: "erreur", termine_le: 1000 };
+  const { fetcher, appels } = fauxServeur([200, {
+    utilisateur: 1,
+    echanges: [
+      bonne,
+      { exo: "html/vanilla/06", role: "correcteur", verdict: null, termine_le: null },
+      { exo: "../secret", role: "corrige", verdict: "bon", termine_le: 1 },
+      { exo: "html/vanilla/07", role: "inconnu", verdict: "bon", termine_le: 1 },
+      { exo: "html/vanilla/08", role: "corrige", verdict: "doute", termine_le: 1 },
+      { exo: "html/vanilla/09", role: "corrige", verdict: "bon", termine_le: "hier" },
+      null,
+    ],
+  }]);
+  const resultat = await lireHistoriquePtp(1, fetcher);
+  assert.equal(resultat.ok, true);
+  assert.deepEqual(resultat.echanges.map((e) => e.exo), ["html/vanilla/05", "html/vanilla/06"]);
+  assert.equal(appels[0].url, adresseApi("ptp-historique.php?utilisateur=1"));
+  assert.equal(appels[0].options.method, "GET");
+});
+
+test("lireHistoriquePtp : déconnecté, autre compte, panne et sans réseau", async () => {
+  assert.equal((await lireHistoriquePtp(1, fauxServeur([401, { erreur: "Non." }]).fetcher)).deconnecte, true);
+  assert.equal((await lireHistoriquePtp(1, fauxServeur([409, { erreur: "Autre." }]).fetcher)).autreCompte, true);
+  const panne = await lireHistoriquePtp(1, fauxServeur([500, { erreur: "Panne." }]).fetcher);
+  assert.equal(panne.ok, false);
+  assert.equal(panne.erreur, "Panne.");
+  const rien = await lireHistoriquePtp(1, sansReseau);
+  assert.equal(rien.ok, false);
+  assert.equal(rien.deconnecte, false);
+  // une réponse 200 sans liste n'est pas une liste vide
+  assert.equal((await lireHistoriquePtp(1, fauxServeur([200, { utilisateur: 1 }]).fetcher)).ok, false);
 });
