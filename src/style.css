@@ -1787,6 +1787,23 @@ body.app-connectee main {
   font-size: 12px;
 }
 
+.tuile-chiffre .lien-tuile {
+  display: inline-block;
+  margin-top: 8px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.tuile-chiffre .lien-tuile:hover {
+  text-decoration: underline;
+}
+
+.tuile-chiffre .lien-tuile[hidden] {
+  display: none;
+}
+
 .tuile-chiffre .barre-module span {
   background: var(--accent);
 }
