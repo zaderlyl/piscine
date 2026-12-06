@@ -1,4 +1,5 @@
 import { marked } from "https://esm.sh/marked@12.0.2";
+import { brancherCases } from "./cases-exo.js";
 
 const SECTION_DOC = ["Énoncé", "Cours"];
 // Sections de l'énoncé affichées à la suite, sous l'énoncé lui-même
@@ -54,6 +55,7 @@ export function afficherPanneauDoc(exo, panneau, barreOnglets, sectionInitiale =
         panneau.append(indice);
       }
       panneau.prepend(creerEnTete());
+      brancherCases(panneau, new URLSearchParams(location.search).get("exo"));
     }
     for (const [n, bouton] of Object.entries(boutonsDoc)) {
       bouton.classList.toggle("actif", n === nom);
