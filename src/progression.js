@@ -3,6 +3,7 @@ import { cleLocale } from "./espace-compte.js";
 // Rangés à part pour chaque compte (voir espace-compte.js)
 const CLE_PROGRESSION = cleLocale("piscine-progression");
 const PREFIXE_BROUILLON = cleLocale("piscine-brouillon:");
+const PREFIXE_ENTRAINEMENT = cleLocale("piscine-entrainement:");
 const CLE_EMMET = cleLocale("piscine-emmet");
 
 function obtenirStockage(stockage) {
@@ -61,6 +62,26 @@ export function retirerEmmet(stockage = null) {
     s.removeItem(CLE_EMMET);
   } catch {
     // stockage illisible ou bloqué : rien à retirer
+  }
+  return nombre;
+}
+
+// Efface les brouillons du compte courant (exos et entraînement). La progression est gardée.
+// Renvoie le nombre de brouillons effacés.
+export function effacerBrouillons(stockage = null) {
+  const s = obtenirStockage(stockage);
+  if (!s) return 0;
+  let nombre = 0;
+  try {
+    const cles = [];
+    for (let i = 0; i < s.length; i++) {
+      const cle = s.key(i);
+      if (cle && (cle.startsWith(PREFIXE_BROUILLON) || cle.startsWith(PREFIXE_ENTRAINEMENT))) cles.push(cle);
+    }
+    for (const cle of cles) s.removeItem(cle);
+    nombre = cles.length;
+  } catch {
+    // stockage non énumérable ou bloqué
   }
   return nombre;
 }

@@ -4,7 +4,7 @@ import { quiEstConnecte, changerClasse, demanderNouveauCode, seDeconnecter } fro
 import { definirCompteCourant } from "./espace-compte.js";
 import { libelleClasse, remplirListeClasses } from "./classes.js";
 import { monterProgressionUi } from "./progression-ui.js";
-import { retirerEmmet } from "./progression.js";
+import { retirerEmmet, effacerBrouillons } from "./progression.js";
 
 const ACCUEIL = "../index.html";
 const message = document.getElementById("message");
@@ -26,6 +26,12 @@ document.getElementById("btn-retirer-emmet").addEventListener("click", () => {
   if (!confirm("Retirer les raccourcis Emmet débloqués ?")) return;
   const nombre = retirerEmmet();
   annoncerReglage(nombre ? `${nombre} raccourci(s) Emmet retiré(s).` : "Aucun raccourci Emmet n'était débloqué.");
+});
+
+document.getElementById("btn-effacer-brouillons").addEventListener("click", () => {
+  if (!confirm("Effacer tous tes brouillons ? Cette action est définitive. Ta progression est gardée.")) return;
+  const nombre = effacerBrouillons();
+  annoncerReglage(nombre ? `${nombre} brouillon(s) effacé(s).` : "Aucun brouillon à effacer.");
 });
 
 // Thème : « auto » suit le système ; sinon « sombre » ou « clair » (appliqué par theme-init.js)
