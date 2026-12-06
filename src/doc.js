@@ -1,6 +1,8 @@
 import { marked } from "https://esm.sh/marked@12.0.2";
 
-const SECTION_DOC = ["Énoncé", "Cours", "Méthode", "Indice"];
+const SECTION_DOC = ["Énoncé", "Cours", "Indice"];
+// Sections de l'énoncé affichées à la suite, sous l'énoncé lui-même
+const SECTIONS_ENONCE = ["Méthode", "Résultat"];
 
 export function afficherPanneauDoc(exo, panneau, barreOnglets, sectionInitiale = "Énoncé")
 {
@@ -31,7 +33,17 @@ export function afficherPanneauDoc(exo, panneau, barreOnglets, sectionInitiale =
 
   function afficherDoc(nom) {
     panneau.innerHTML = marked.parse((exo[nom] || "").trim());
-    if (nom === "Énoncé") panneau.prepend(creerEnTete());
+    if (nom === "Énoncé") {
+      for (const section of SECTIONS_ENONCE) {
+        if (!exo[section]) continue;
+        const titre = document.createElement("h3");
+        titre.textContent = section;
+        const contenu = document.createElement("div");
+        contenu.innerHTML = marked.parse(exo[section].trim());
+        panneau.append(titre, contenu);
+      }
+      panneau.prepend(creerEnTete());
+    }
     for (const [n, bouton] of Object.entries(boutonsDoc)) {
       bouton.classList.toggle("actif", n === nom);
     }
