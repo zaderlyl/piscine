@@ -1531,16 +1531,6 @@ body.app-connectee main {
   max-width: 320px;
 }
 
-.app-connectee #connecte .actions-rares {
-  max-width: 320px;
-  margin-top: 32px;
-}
-
-.app-connectee #connecte .actions-rares .lien {
-  margin-left: 0;
-  text-align: left;
-}
-
 /* Carte « Reprendre où tu en étais » : orange, comme la carte de l'exo en cours sur la page Exos */
 .app-connectee .carte-reprise {
   display: grid;
@@ -2479,16 +2469,6 @@ a.secondaire {
   box-sizing: border-box;
   text-align: center;
   text-decoration: none;
-}
-
-.actions-rares {
-  margin-top: 24px;
-  padding-top: 8px;
-  border-top: 1px solid var(--bordure);
-}
-
-.actions-rares .lien {
-  color: var(--texte-secondaire);
 }
 
 /* Panneau admin : plus large que l'accueil (des listes), une carte par section */
