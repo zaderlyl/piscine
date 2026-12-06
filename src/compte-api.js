@@ -138,6 +138,18 @@ export async function changerMotDePasse(utilisateur, ancienMotDePasse, nouveauMo
   return { ...echec(reponse), deconnecte: reponse?.statut === 401, autreCompte: reponse?.statut === 409 };
 }
 
+// Supprime le compte « utilisateur » et ses données : { ok: true } ou un échec, avec les mêmes
+// « deconnecte » et « autreCompte » que changerClasse.
+export async function supprimerMonCompte(utilisateur, motDePasse, confirmation, fetcher) {
+  const reponse = await appelerApi(
+    "supprimer-compte.php",
+    { methode: "POST", corps: { utilisateur, mot_de_passe: motDePasse, confirmation } },
+    fetcher,
+  );
+  if (reponse?.statut === 200 && reponse.donnees.ok === true) return { ok: true };
+  return { ...echec(reponse), deconnecte: reponse?.statut === 401, autreCompte: reponse?.statut === 409 };
+}
+
 export async function seDeconnecter(fetcher) {
   const reponse = await appelerApi("deconnexion.php", { methode: "POST" }, fetcher);
   return reponse?.statut === 200 ? { ok: true } : echec(reponse);

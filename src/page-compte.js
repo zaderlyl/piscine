@@ -5,6 +5,7 @@ import {
   changerClasse,
   modifierProfil,
   changerMotDePasse,
+  supprimerMonCompte,
   verifierConfirmation,
   demanderNouveauCode,
   seDeconnecter,
@@ -19,6 +20,7 @@ const message = document.getElementById("message");
 const formClasse = document.getElementById("form-classe");
 const formIdentite = document.getElementById("form-identite");
 const formMotDePasse = document.getElementById("form-mot-de-passe");
+const formSuppression = document.getElementById("form-suppression");
 const formNouveauCode = document.getElementById("form-nouveau-code");
 remplirListeClasses(formClasse.elements.classe);
 
@@ -125,6 +127,8 @@ function afficherInfos(utilisateur) {
   document.getElementById("ligne-classe").hidden = !aUneClasse;
   // La classe ne concerne que les élèves
   document.getElementById("section-classe").hidden = utilisateur.role !== "eleve";
+  // Le compte admin ne se supprime pas d'ici
+  document.getElementById("section-suppression").hidden = utilisateur.role === "admin";
   formClasse.elements.classe.value = utilisateur.classe ?? "";
   document.getElementById("menu-profil").textContent = utilisateur.prenom.charAt(0).toUpperCase();
   remplirIdentite(utilisateur);
@@ -189,6 +193,19 @@ surEnvoi(formMotDePasse, async ({ ancien_mot_de_passe, nouveau_mot_de_passe, con
   } else if (resultat.deconnecte) {
     revenirALaConnexion();
   } else if (!afficherErreurs(formMotDePasse, resultat.erreurs)) {
+    afficherMessage(resultat.erreur);
+  }
+});
+
+surEnvoi(formSuppression, async ({ confirmation, mot_de_passe }) => {
+  const resultat = await supprimerMonCompte(utilisateur.id, mot_de_passe, confirmation);
+  if (resultat.ok) {
+    revenirALaConnexion();
+  } else if (resultat.autreCompte) {
+    location.reload();
+  } else if (resultat.deconnecte) {
+    revenirALaConnexion();
+  } else if (!afficherErreurs(formSuppression, resultat.erreurs)) {
     afficherMessage(resultat.erreur);
   }
 });
