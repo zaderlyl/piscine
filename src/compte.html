@@ -54,6 +54,32 @@
       </dl>
     </section>
 
+    <section id="section-identite" class="carte-compte">
+      <h2>Modifier mes informations</h2>
+      <form id="form-identite" method="post" novalidate>
+        <label>Prénom
+          <input type="text" name="prenom" autocomplete="given-name" maxlength="100">
+        </label>
+        <p class="erreur-champ" data-champ="prenom" hidden></p>
+        <label>Nom
+          <input type="text" name="nom" autocomplete="family-name" maxlength="100">
+        </label>
+        <p class="erreur-champ" data-champ="nom" hidden></p>
+        <label>E-mail
+          <input type="email" name="email" autocomplete="username" maxlength="255">
+        </label>
+        <p class="erreur-champ" data-champ="email" hidden></p>
+        <div id="ligne-mdp-identite" hidden>
+          <p class="aide">Pour changer d'e-mail, entre ton mot de passe.</p>
+          <label>Ton mot de passe
+            <input type="password" name="mot_de_passe" autocomplete="current-password">
+          </label>
+          <p class="erreur-champ" data-champ="mot_de_passe" hidden></p>
+        </div>
+        <button type="submit">Enregistrer mes informations</button>
+      </form>
+    </section>
+
     <section id="section-classe" class="carte-compte" hidden>
       <h2>Ma classe</h2>
       <form id="form-classe" method="post" novalidate>

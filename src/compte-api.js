@@ -104,6 +104,21 @@ export async function changerClasse(utilisateur, classe, fetcher) {
   return { ...echec(reponse), deconnecte: reponse?.statut === 401, autreCompte: reponse?.statut === 409 };
 }
 
+// Modifie le prénom, le nom et l'e-mail du compte « utilisateur » : { ok: true, utilisateur } ou un échec.
+// Le mot de passe n'est nécessaire que si l'e-mail change. Mêmes « deconnecte » et « autreCompte »
+// que changerClasse.
+export async function modifierProfil(utilisateur, { prenom, nom, email, mot_de_passe }, fetcher) {
+  const reponse = await appelerApi(
+    "profil.php",
+    { methode: "POST", corps: { utilisateur, prenom, nom, email, mot_de_passe } },
+    fetcher,
+  );
+  if (reponse?.statut === 200 && reponse.donnees.utilisateur) {
+    return { ok: true, utilisateur: reponse.donnees.utilisateur };
+  }
+  return { ...echec(reponse), deconnecte: reponse?.statut === 401, autreCompte: reponse?.statut === 409 && !reponse.donnees.erreurs };
+}
+
 export async function seDeconnecter(fetcher) {
   const reponse = await appelerApi("deconnexion.php", { methode: "POST" }, fetcher);
   return reponse?.statut === 200 ? { ok: true } : echec(reponse);
