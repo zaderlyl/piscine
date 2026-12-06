@@ -120,6 +120,8 @@ function afficherConnecte(utilisateur) {
   ligne.textContent = [libelleAnnee(utilisateur.classe), "Piscine MMI"].filter(Boolean).join(" · ");
   ligne.hidden = false;
   document.getElementById("lien-admin").hidden = utilisateur.role !== "admin";
+  // L'élève n'arrive ici que dans la session ; l'admin n'a pas de session à rejoindre
+  document.getElementById("pastille-session").hidden = utilisateur.role === "admin";
   afficherEtat("connecte");
 }
 

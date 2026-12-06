@@ -1228,6 +1228,11 @@ body.page-parcours {
   margin-left: 0;
 }
 
+/* Accueil : la pastille est à droite de la barre, comme dans la maquette */
+body.page-acces #barre-parcours #pastille-session {
+  margin-left: auto;
+}
+
 /* Pages pas encore faites (Progression, Aide) : une carte « Bientôt disponible » */
 #bientot {
   max-width: 480px;
