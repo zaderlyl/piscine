@@ -1,6 +1,14 @@
 // Page Aide : les sites d'aide de aide-sites.js, par module, affichés dans un cadre de la page.
 import { SITES_AIDE } from "./aide-sites.js";
 
+// Le cadre ne peut afficher que les sites de la liste : une règle de la page (frame-src), construite
+// à partir de aide-sites.js, bloque tout autre site, même si un lien ou un script du site essaie d'y aller.
+const origines = new Set(SITES_AIDE.flatMap((entree) => entree.sites.map((site) => new URL(site.url).origin)));
+const regle = document.createElement("meta");
+regle.httpEquiv = "Content-Security-Policy";
+regle.content = `frame-src ${[...origines].join(" ")}`;
+document.head.append(regle);
+
 const modules = document.getElementById("modules-aide");
 const liste = document.getElementById("sites-aide");
 const cadre = document.getElementById("cadre-aide");
@@ -15,6 +23,7 @@ function afficherSite(site, bouton) {
   cadre.src = site.url;
   cadre.hidden = false;
   choix.hidden = true;
+  document.getElementById("aide-affichage").hidden = false;
 }
 
 function afficherModule(entree, bouton) {

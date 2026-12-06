@@ -1343,6 +1343,16 @@ body.page-acces #barre-parcours #pastille-session {
   display: none;
 }
 
+#aide-affichage {
+  margin: 0;
+  color: var(--texte-secondaire);
+  font-size: 12px;
+}
+
+#aide-affichage[hidden] {
+  display: none;
+}
+
 #choix-aide {
   margin: 0;
   padding: 48px 0;
