@@ -15,6 +15,7 @@ import { repriseAProposer, reprendre, refuserReprise } from "./reprise.js";
 import { libelleAnnee, doitChoisirClasse, remplirListeClasses } from "./classes.js";
 import { estLocal } from "./verrou.js";
 import { afficherReprise } from "./accueil-parcours.js";
+import { monterBanniere } from "./banniere-session.js";
 
 // L'exo demandé par l'élève, par exemple index.html?exo=html/vanilla/04
 const retour = pageRetour(new URLSearchParams(location.search).get("exo"));
@@ -37,76 +38,51 @@ function afficherMessage(texte = "") {
 // Affiche un seul des états (une section de index.html)
 function afficherEtat(etat) {
   document.getElementById("chargement").hidden = true;
-  for (const id of ["indisponible", "connecte", "formulaires", "code-recuperation", "reprise", "choix-classe", "acces-session"]) {
+  for (const id of ["indisponible", "connecte", "formulaires", "code-recuperation", "reprise", "choix-classe"]) {
     document.getElementById(id).hidden = id !== etat;
   }
-  if (etat !== "acces-session") arreterAttente();
+  if (etat !== "connecte") arreterBanniere();
   // Connecté : la page prend la mise en page de l'application (menu latéral, barre du haut)
   document.body.classList.toggle("app-connectee", etat === "connecte");
 }
 
-// La fenêtre du code de session. À SUPPRIMER APRÈS LE PROTOTYPE.
-const DELAI_SESSION = 5000; // pour voir la session s'ouvrir sans recharger
-const formCode = document.getElementById("form-code");
-let attente = null; // { utilisateur, siDejaEntre, apresCode, affichee, panne, minuteur }
+// La bannière de session (src/banniere-session.js) : sans session ouverte, l'accueil reste accessible.
+// À SUPPRIMER APRÈS LE PROTOTYPE.
+const exoDemande = new URLSearchParams(location.search).has("exo");
+let banniere = null;
 
-function arreterAttente() {
-  if (attente) clearTimeout(attente.minuteur);
-  attente = null;
+function arreterBanniere() {
+  banniere?.arreter();
+  banniere = null;
 }
 
-// siDejaEntre : le compte est déjà dans la session ; apresCode : il vient d'y entrer
-function demanderCode(utilisateur, { siDejaEntre, apresCode = siDejaEntre }) {
-  arreterAttente();
-  utilisateurAffiche = utilisateur;
-  formCode.reset();
-  afficherErreurs(formCode);
-  attente = { utilisateur, siDejaEntre, apresCode, affichee: false, panne: false, minuteur: null };
-  suivreSession(attente);
+// La pastille « Session ouverte » de la barre du haut n'apparaît que dans la session
+function afficherPastille(dedans) {
+  document.getElementById("pastille-session").hidden = !dedans;
 }
 
-function entrerDansLaSession(demande) {
-  arreterAttente();
-  formCode.reset();
-  afficherMessage();
-  (demande.affichee ? demande.apresCode : demande.siDejaEntre)(demande.utilisateur);
+function monterBanniereAccueil(utilisateur) {
+  arreterBanniere();
+  afficherPastille(false);
+  const conteneur = document.getElementById("banniere-session");
+  conteneur.hidden = true;
+  // L'admin n'a pas de session à rejoindre
+  if (utilisateur.role === "admin") return;
+  banniere = monterBanniere({
+    conteneur,
+    utilisateur,
+    exoDemande,
+    quandDeconnecte: revenirALaConnexion,
+    auChangement({ dedans, etaitDehors }) {
+      afficherPastille(dedans);
+      // Le code vient d'être entré : on propose la reprise du travail, puis on ouvre l'exo demandé
+      if (dedans && etaitDehors) allerAuxExos(utilisateur, apresCode(utilisateur));
+    },
+  });
 }
 
-// Traite les réponses qui font quitter la fenêtre. Renvoie true dans ce cas.
-function sortDeLaFenetre(demande, resultat) {
-  if (resultat.ok && resultat.acces) entrerDansLaSession(demande);
-  else if (resultat.deconnecte) revenirALaConnexion();
-  else if (resultat.autreCompte) location.reload();
-  else return false;
-  return true;
-}
-
-async function suivreSession(demande) {
-  clearTimeout(demande.minuteur);
-  const resultat = await appelerSeance(demande.utilisateur.id, "etat");
-  if (attente !== demande || sortDeLaFenetre(demande, resultat)) return;
-
-  const [titre, texte] = !resultat.ok
-    ? ["Vérification impossible", "Impossible de vérifier la session. Nouvel essai dans quelques secondes."]
-    : resultat.ouverte
-      ? ["Entre le code de la session", "Le code est donné au début de la session, pour accéder aux exos."]
-      : ["Aucune session ouverte pour le moment", "Les exos s'ouvriront avec le code donné au début de la session. Cette page se met à jour toute seule."];
-  document.getElementById("acces-titre").textContent = titre;
-  document.getElementById("acces-texte").textContent = texte;
-  document.getElementById("acces-etat").hidden = !(resultat.ok && !resultat.ouverte);
-  formCode.hidden = !(resultat.ok && resultat.ouverte);
-  if (!resultat.ok) afficherMessage(resultat.erreur);
-  else if (demande.panne) afficherMessage();
-  demande.panne = !resultat.ok;
-
-  if (!demande.affichee) {
-    demande.affichee = true;
-    afficherMessage(resultat.ok ? "" : resultat.erreur);
-    afficherEtat("acces-session");
-  }
-  clearTimeout(demande.minuteur);
-  demande.minuteur = setTimeout(() => suivreSession(demande), DELAI_SESSION);
-}
+// Après le code : l'exo demandé s'ouvre ; sans exo demandé, l'élève reste sur l'accueil
+const apresCode = (utilisateur) => () => (exoDemande ? location.assign(retour) : afficherConnecte(utilisateur));
 
 let utilisateurAffiche = null;
 
@@ -120,9 +96,8 @@ function afficherConnecte(utilisateur) {
   ligne.textContent = [libelleAnnee(utilisateur.classe), "Piscine MMI"].filter(Boolean).join(" · ");
   ligne.hidden = false;
   document.getElementById("lien-admin").hidden = utilisateur.role !== "admin";
-  // L'élève n'arrive ici que dans la session ; l'admin n'a pas de session à rejoindre
-  document.getElementById("pastille-session").hidden = utilisateur.role === "admin";
   afficherEtat("connecte");
+  monterBanniereAccueil(utilisateur);
 }
 
 let apresClasse = null; // quoi faire une fois la classe enregistrée
@@ -166,14 +141,23 @@ function entrer(utilisateur) {
     afficherChoixClasse(utilisateur, { suite: entrer });
     return;
   }
-  demanderCode(utilisateur, { siDejaEntre: allerAuxExos });
+  continuerApresConnexion(utilisateur);
 }
 
-function allerAuxExos(utilisateur) {
+// Dans la session, on ouvre les exos ; sans session, l'accueil s'affiche avec sa bannière
+async function continuerApresConnexion(utilisateur) {
+  const resultat = await appelerSeance(utilisateur.id, "etat");
+  if (resultat.autreCompte) location.reload();
+  else if (resultat.ok && resultat.acces) allerAuxExos(utilisateur, () => location.assign(retour));
+  else allerAuxExos(utilisateur, () => afficherConnecte(utilisateur));
+}
+
+// Propose de reprendre le travail fait sans compte, puis fait « suite »
+function allerAuxExos(utilisateur, suite) {
   const compte = String(utilisateur.id);
   const reprise = repriseAProposer(compte);
   if (!reprise) {
-    location.assign(retour);
+    suite();
     return;
   }
   document.getElementById("reprise-texte").textContent =
@@ -185,14 +169,14 @@ function allerAuxExos(utilisateur) {
   document.getElementById("btn-reprise-oui").onclick = () => {
     try {
       reprendre(compte);
-      location.assign(retour);
+      suite();
     } catch {
       afficherMessage("Impossible de reprendre ce travail : le stockage du navigateur est plein ou bloqué.");
     }
   };
   document.getElementById("btn-reprise-non").onclick = () => {
     refuserReprise(compte);
-    location.assign(retour);
+    suite();
   };
   document.activeElement?.blur();
   afficherEtat("reprise");
@@ -339,17 +323,7 @@ async function deconnecter() {
   }
 }
 
-surEnvoi(formCode, async ({ code }) => {
-  const demande = attente;
-  if (!demande) return;
-  const resultat = await appelerSeance(demande.utilisateur.id, "rejoindre", { code });
-  if (attente !== demande || sortDeLaFenetre(demande, resultat)) return;
-  afficherErreurs(formCode, { code: resultat.erreur });
-});
-
-for (const id of ["btn-classe-deconnexion", "btn-acces-deconnexion"]) {
-  document.getElementById(id).addEventListener("click", deconnecter);
-}
+document.getElementById("btn-classe-deconnexion").addEventListener("click", deconnecter);
 
 const { disponible, utilisateur } = await quiEstConnecte();
 if (!disponible) {
@@ -363,6 +337,6 @@ if (!disponible) {
   // Un élève déjà connecté mais sans classe la choisit, puis continue vers les exos
   if (doitChoisirClasse(utilisateur)) entrer(utilisateur);
   else if (utilisateur?.role === "admin") afficherConnecte(utilisateur);
-  else if (utilisateur) demanderCode(utilisateur, { siDejaEntre: afficherConnecte, apresCode: allerAuxExos });
+  else if (utilisateur) afficherConnecte(utilisateur);
   else afficherEtat("formulaires");
 }

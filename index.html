@@ -57,25 +57,11 @@
       </div>
     </section>
 
-    <!-- Fenêtre du code de session : à supprimer après le prototype -->
-    <section id="acces-session" hidden>
-      <div id="acces-etat" class="pastille" hidden><span class="point" aria-hidden="true"></span>Session fermée</div>
-      <h2 id="acces-titre"></h2>
-      <p id="acces-texte" role="status"></p>
-      <form id="form-code" method="post" novalidate hidden>
-        <label>Code de la session
-          <input type="text" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false">
-        </label>
-        <p class="erreur-champ" data-champ="code" hidden></p>
-
-        <button type="submit">Entrer</button>
-      </form>
-      <button id="btn-acces-deconnexion" class="secondaire" type="button">Ce n'est pas moi</button>
-    </section>
-
     <section id="connecte" hidden>
       <h2>Bonjour <span id="prenom-utilisateur"></span></h2>
       <p id="classe-actuelle" class="aide" hidden></p>
+      <!-- Remplie par banniere-session.js : session fermée, ou code à entrer -->
+      <section id="banniere-session" class="banniere-session" aria-label="Session de cours" hidden></section>
       <!-- La carte est remplie par accueil-parcours.js ; sans elle, ce bouton reste le chemin vers les exos -->
       <a id="continuer-simple" class="bouton" href="src/index.html" data-retour>Continuer vers les exos</a>
       <section id="reprise-exo" class="carte-reprise" hidden>

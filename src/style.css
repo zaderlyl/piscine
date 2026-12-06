@@ -2495,14 +2495,6 @@ body.page-compte {
   font-size: 12px;
 }
 
-/* Code de la session : texte d'aide, puis champ du code en grand */
-#acces-session > p {
-  margin: 0 0 16px;
-  color: var(--texte-secondaire);
-  font-size: 15px;
-  line-height: 1.45;
-}
-
 /* Pastille d'état « Session fermée » */
 .pastille {
   display: inline-flex;
@@ -2525,10 +2517,61 @@ body.page-compte {
   background: var(--texte-discret);
 }
 
-#form-code input {
-  font-size: 20px;
+/* Bannière de session : l'état, une phrase, et le champ du code quand une session est ouverte */
+.banniere-session {
+  box-sizing: border-box;
+  max-width: var(--largeur-accueil, 640px);
+  margin: 0 0 16px;
+  padding: 16px 20px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-carte);
+  background: var(--fond-panneau);
+}
+
+.banniere-session[hidden] {
+  display: none;
+}
+
+.banniere-session .pastille {
+  margin-bottom: 8px;
+}
+
+.banniere-texte {
+  margin: 0 0 12px;
+  color: var(--texte-secondaire);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.app-connectee #connecte .banniere-code {
+  max-width: none;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.page-compte .banniere-code label {
+  margin: 0;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.page-compte .banniere-code input {
+  width: 220px;
+  font-size: 18px;
   font-weight: 600;
   letter-spacing: 4px;
+}
+
+.page-compte .banniere-code button[type="submit"] {
+  margin: 0;
+  padding: 11px 22px;
+}
+
+.banniere-code .erreur-champ {
+  flex-basis: 100%;
+  margin: 0;
 }
 
 /* Accueil connecté : la classe sous le titre, puis les actions rares sous un filet */
