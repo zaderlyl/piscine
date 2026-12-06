@@ -1173,6 +1173,11 @@ body.sans-console #apercu {
   text-decoration: none;
 }
 
+/* Sans compte, le rond n'a pas d'initiale : on ne l'affiche pas */
+#menu-lateral .profil:empty {
+  display: none;
+}
+
 /* Le rond de l'initiale ouvre la page Compte */
 #menu-lateral .profil:hover,
 #menu-lateral .profil.actif {
