@@ -1,0 +1,6 @@
+# Page 404 aux couleurs de Piscine (serveur Apache, voir docs/serveur-et-comptes.md).
+# 1. Copier ce fichier en « .htaccess » à la racine du site, sur le serveur.
+# 2. Remplacer /DOSSIER-DU-SITE/ par le dossier du site vu depuis le navigateur
+#    (par exemple /~prenom.nom/piscine/ : le chemin qui est dans l'adresse, avant « index.html »).
+# 3. Dans 404.html, mettre ce même dossier dans le lien « Retour à l'accueil » (href="/").
+ErrorDocument 404 /DOSSIER-DU-SITE/404.html

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" role="img" aria-label="Une bouée">
+  <style>
+    .a { stroke: #0e7c9b; }
+    .af { fill: #0e7c9b; }
+    .d { fill: #cfe8ef; }
+    .t { fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+    @media (prefers-color-scheme: dark) {
+      .a { stroke: #f2f2f3; }
+      .af { fill: #f2f2f3; }
+      .d { fill: #3a3a40; }
+    }
+  </style>
+  <circle class="d" cx="120" cy="80" r="52"/>
+  <circle class="t a" cx="120" cy="80" r="52"/>
+  <circle class="t a" cx="120" cy="80" r="22"/>
+  <path class="t a" d="M120 28v30M120 102v30M68 80h30M142 80h30"/>
+</svg>

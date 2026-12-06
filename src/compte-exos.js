@@ -13,6 +13,8 @@ import { signalerPremiereSynchro } from "./premiere-synchro.js";
 import { doitChoisirClasse } from "./classes.js";
 import { monterBanniere } from "./banniere-session.js";
 import { afficherPastilleSession } from "./pastille-session.js";
+import { creerIllustration } from "./illustration.js";
+import "./bandeau-hors-ligne.js";
 
 const ACCUEIL = "../index.html";
 const zone = document.getElementById("zone-compte");
@@ -26,6 +28,9 @@ function deverrouiller() {
 
 // La page reste masquée, avec une explication et un bouton pour réessayer
 function resterVerrouille(texte) {
+  const verrou = document.getElementById("verrou");
+  // Une illustration au-dessus du texte, une seule même si la page est revérifiée
+  if (!verrou.querySelector(".illustration")) verrou.prepend(creerIllustration());
   document.getElementById("verrou-texte").textContent = texte;
   document.getElementById("verrou-actions").hidden = false;
 }
@@ -164,5 +169,5 @@ if (utilisateur) {
   // Un avertissement qui ne part jamais finit par ne plus être lu : il disparaît après quelques secondes
   setTimeout(() => alerte.remove(), DELAI_ALERTE);
 } else {
-  resterVerrouille("Les comptes ne répondent pas : les exos ne sont pas accessibles pour le moment.");
+  resterVerrouille("Les comptes ne répondent pas pour le moment. Réessaie dans quelques minutes ; si ça dure, préviens ton prof.");
 }

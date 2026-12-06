@@ -2253,9 +2253,42 @@ body.app-connectee footer {
   cursor: pointer;
 }
 
+/* Bandeau « Hors ligne » (src/bandeau-hors-ligne.js), en bas de la fenêtre */
+#bandeau-hors-ligne {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(560px, calc(100% - 32px));
+  padding: 12px 16px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-carte);
+  background: var(--fond-panneau);
+  box-shadow: 0 8px 24px var(--ombre);
+  color: var(--texte);
+  font-family: var(--police);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+#bandeau-hors-ligne .illustration.petite {
+  flex: none;
+  width: 72px;
+  margin: 0;
+}
+
+#bandeau-hors-ligne p {
+  margin: 4px 0 0;
+  color: var(--texte-secondaire);
+}
+
 /* La page des exos reste masquée tant que l'accès n'est pas vérifié (src/compte-exos.js).
    « visibility » garde les tailles : l'éditeur se construit normalement derrière. */
-body.verrouille > :not(#verrou, #message-reseau) {
+body.verrouille > :not(#verrou, #message-reseau, #bandeau-hors-ligne) {
   visibility: hidden;
 }
 
@@ -2279,6 +2312,15 @@ body:not(.verrouille) > #verrou {
 
 #verrou a {
   color: var(--accent);
+}
+
+/* Illustration d'un écran « indisponible » (voir illustration.js) */
+.illustration {
+  display: block;
+  width: 200px;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto 8px;
 }
 
 #verrou button {

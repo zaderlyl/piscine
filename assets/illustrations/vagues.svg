@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" role="img" aria-label="Des vagues">
+  <style>
+    .a { stroke: #0e7c9b; }
+    .af { fill: #0e7c9b; }
+    .d { fill: #cfe8ef; }
+    .t { fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+    @media (prefers-color-scheme: dark) {
+      .a { stroke: #f2f2f3; }
+      .af { fill: #f2f2f3; }
+      .d { fill: #3a3a40; }
+    }
+  </style>
+  <path class="d" d="M20 70c25-24 50 24 75 0s50 24 75 0 50 24 50 24V140H20z"/>
+  <path class="t a" d="M20 60c25-24 50 24 75 0s50 24 75 0 50 24 50 24"/>
+  <path class="t a" d="M20 100c25-24 50 24 75 0s50 24 75 0 50 24 50 24"/>
+</svg>
