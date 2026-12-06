@@ -51,6 +51,16 @@ function creerCarte(id, titre, etat, accessible) {
     contenu.append(continuer);
   }
   element.append(contenu);
+  // Un exo non validé se refait en entraînement, sans changer la progression (lien à côté de la carte :
+  // un lien ne se met pas dans un autre lien)
+  if (etat === "non-valide") {
+    const refaire = document.createElement("a");
+    refaire.className = "refaire-carte";
+    refaire.href = `index.html?${new URLSearchParams({ exo: id, entrainement: "oui" })}`;
+    refaire.textContent = "Refaire en entraînement";
+    refaire.setAttribute("aria-label", `Refaire ${titre || id} en entraînement`);
+    element.append(refaire);
+  }
   return element;
 }
 

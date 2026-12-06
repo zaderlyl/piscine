@@ -95,7 +95,9 @@ async function afficherChiffres(liste, progression, nonValides, courant) {
   }
 
   const aRefaire = exosModule.filter((id) => nonValides.includes(id) && !progression[id]?.reussi).length;
-  ecrire("tuile-a-refaire", String(aRefaire), aRefaire ? "Exos non validés par le correcteur" : "Rien à refaire");
+  const tuileARefaire = ecrire("tuile-a-refaire", String(aRefaire), aRefaire ? "Exos non validés par le correcteur" : "Rien à refaire");
+  // Les exos non validés se refont depuis la page Practice
+  tuileARefaire.querySelector(".lien-tuile").hidden = !aRefaire;
 
   document.getElementById("chiffres-accueil").hidden = false;
 }
