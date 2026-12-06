@@ -176,7 +176,7 @@ export async function envoyerProgression(utilisateur, progression, fetcher) {
 }
 
 // La session de cours (voir api/seance.php). action : etat, rejoindre ({ code }), ouvrir ou fermer.
-// { ok: true, acces, ouverte, seance } ou un échec, avec « deconnecte », « autreCompte »
+// { ok: true, acces, ouverte, salle, seance } ou un échec (salle : celle de la session, ou null), avec « deconnecte », « autreCompte »
 // ou « interdit » (action réservée à l'admin).
 export async function appelerSeance(utilisateur, action, extra = {}, fetcher = fetch) {
   const reponse = await appelerApi(
@@ -184,8 +184,11 @@ export async function appelerSeance(utilisateur, action, extra = {}, fetcher = f
     { methode: "POST", corps: { utilisateur, action, ...extra } },
     fetcher,
   );
-  const { acces, ouverte, seance } = reponse?.donnees ?? {};
-  if (reponse?.statut === 200 && typeof acces === "boolean") return { ok: true, acces, ouverte, seance };
+  const { acces, ouverte, salle, seance } = reponse?.donnees ?? {};
+  // « salle » : absente tant que api/seance.php n'est pas à jour sur le serveur
+  if (reponse?.statut === 200 && typeof acces === "boolean") {
+    return { ok: true, acces, ouverte, salle: typeof salle === "string" ? salle : null, seance };
+  }
   return {
     ...echec(reponse),
     deconnecte: reponse?.statut === 401,

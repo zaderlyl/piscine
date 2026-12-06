@@ -16,6 +16,7 @@ import { libelleAnnee, doitChoisirClasse, remplirListeClasses } from "./classes.
 import { estLocal } from "./verrou.js";
 import { afficherReprise } from "./accueil-parcours.js";
 import { monterBanniere } from "./banniere-session.js";
+import { afficherPastilleSession } from "./pastille-session.js";
 
 // L'exo demandé par l'élève, par exemple index.html?exo=html/vanilla/04
 const retour = pageRetour(new URLSearchParams(location.search).get("exo"));
@@ -57,8 +58,8 @@ function arreterBanniere() {
 }
 
 // La pastille « Session ouverte » de la barre du haut n'apparaît que dans la session
-function afficherPastille(dedans) {
-  document.getElementById("pastille-session").hidden = !dedans;
+function afficherPastille(dedans, salle = null) {
+  afficherPastilleSession(dedans, salle);
 }
 
 function monterBanniereAccueil(utilisateur) {
@@ -73,8 +74,8 @@ function monterBanniereAccueil(utilisateur) {
     utilisateur,
     exoDemande,
     quandDeconnecte: revenirALaConnexion,
-    auChangement({ dedans, etaitDehors }) {
-      afficherPastille(dedans);
+    auChangement({ dedans, etaitDehors, salle }) {
+      afficherPastille(dedans, salle);
       // Le code vient d'être entré : on propose la reprise du travail, puis on ouvre l'exo demandé
       if (dedans && etaitDehors) allerAuxExos(utilisateur, apresCode(utilisateur));
     },

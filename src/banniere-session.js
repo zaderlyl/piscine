@@ -8,7 +8,8 @@ const DELAI = 5000;
 
 // conteneur : l'élément qui reçoit la bannière (vide au départ)
 // exoDemande : l'élève voulait ouvrir un exo, la bannière le rappelle
-// auChangement({ dedans, etaitDehors }) : à chaque réponse sûre du serveur ; etaitDehors vaut true
+// auChangement({ dedans, etaitDehors, salle }) : à chaque réponse sûre du serveur ; salle : celle de la
+//   session quand on y est (sinon null) ; etaitDehors vaut true
 //   quand la bannière avait été montrée avant que l'élève entre (il vient d'entrer dans la session)
 // quandDeconnecte() : le serveur dit que la connexion est perdue
 // Renvoie { arreter() }.
@@ -65,7 +66,7 @@ export function monterBanniere({ conteneur, utilisateur, exoDemande = false, auC
       const etaitDehors = affichee;
       arreter();
       conteneur.hidden = true;
-      auChangement?.({ dedans: true, etaitDehors });
+      auChangement?.({ dedans: true, etaitDehors, salle: resultat.salle ?? null });
       return true;
     }
     return false;
@@ -91,7 +92,7 @@ export function monterBanniere({ conteneur, utilisateur, exoDemande = false, auC
     formulaire.hidden = !(resultat.ok && resultat.ouverte);
     conteneur.hidden = false;
     affichee = true;
-    auChangement?.({ dedans: false, etaitDehors: false });
+    auChangement?.({ dedans: false, etaitDehors: false, salle: null });
   }
 
   async function verifier() {
