@@ -87,10 +87,10 @@ Ces règles sont des **choix faits sans l'avis de l'équipe : ils pourront être
 [index.html](../index.html), à la racine, est la porte d'entrée (code dans `src/compte.js` ; les appels à l'API sont dans `src/compte-api.js`).
 
 - **Personne de connecté** : deux onglets, « Se connecter » et « Créer un compte ». À la création, le mot de passe est saisi deux fois, puis le **code de récupération** s'affiche ; après « J'ai noté mon code », l'élève arrive sur les exos, déjà connecté. Sous la connexion, **« Mot de passe oublié ? »**. Les messages de l'API s'affichent sous les champs.
-- **Pas encore entré dans la session** : après la connexion, l'accueil demande le **code de la session** (voir « Sessions de cours et panneau admin »).
+- **Pas encore entré dans la session** : l'accueil s'ouvre quand même. Une **bannière** dit si la session est fermée ou ouverte, et laisse saisir le **code de la session** (voir « Sessions de cours et panneau admin »). Elle disparaît dès que l'élève est dans la session, et la pastille « Session ouverte » apparaît en haut à droite. Si l'élève venait d'un exo, la bannière le rappelle et l'exo s'ouvre après le bon code.
 - **Déjà connecté** et entré dans la session : « Tu es connecté en tant que… », avec « Continuer », **« Ce n'est pas moi »**, qui déconnecte et réaffiche le formulaire (utile sur un poste partagé), et **« Nouveau code de récupération »**.
 - **Travail fait sans compte** dans ce navigateur : après la connexion ou la création du compte, l'accueil demande « Est-ce ton travail ? » (voir plus bas). La question n'apparaît pas à un élève déjà connecté.
-- Après la connexion, l'élève arrive sur l'exo demandé (`index.html?exo=html/vanilla/04`). Seul un identifiant d'exo est accepté, jamais une adresse.
+- Après la connexion, l'élève arrive sur l'exo demandé (`index.html?exo=html/vanilla/04`) s'il est déjà dans la session ; sinon il reste sur l'accueil. Seul un identifiant d'exo est accepté, jamais une adresse.
 
 ### La classe
 
@@ -106,7 +106,9 @@ Ces règles sont des **choix faits sans l'avis de l'équipe : ils pourront être
 
 ### Le compte obligatoire
 
-La page des exos ([src/compte-exos.js](../src/compte-exos.js)) renvoie à l'accueil toute personne non connectée ou pas entrée dans la session, puis la ramène sur son exo. Connectée, elle voit son prénom et « Se déconnecter » en bas de page.
+Toutes les pages du site ([src/compte-exos.js](../src/compte-exos.js)) renvoient à l'accueil une personne non connectée. **La session de cours n'est exigée que sur la page d'un exo** (`src/index.html`, marquée `data-session="requise"`) : sans elle, on est renvoyé à l'accueil, puis ramené sur l'exo après le code. Exos, Practice, Aide et Compte s'ouvrent sans session ; Exos montre la même bannière que l'accueil. Connectée, la personne voit son prénom et « Se déconnecter » en bas de page.
+
+Les pages du menu : **Accueil**, **Exos** (`src/exos.html`, la frise des exos), **Practice** (`src/practice.html`, exos d'entraînement, pas encore faits), **Aide**.
 
 Le but est qu'un élève **ne perde pas son avancement** pour avoir travaillé sans compte.
 
@@ -124,7 +126,7 @@ Ces règles sont des **choix faits sans l'avis de l'équipe : ils pourront être
 - L'admin ouvre une session depuis le panneau. Elle a un **code de 6 caractères**, sans O, 0, I ni 1. Une seule session est ouverte à la fois ; la base en accepte plusieurs, pour fusionner plus tard des groupes dans le PTP.
 - Les élèves **et les profs** saisissent le code après la connexion. Il n'est pas redemandé tant que la session reste ouverte. L'admin n'en a pas besoin.
 - Après **10 codes faux en 5 minutes**, un compte doit attendre.
-- À la fermeture, tout le monde revient à la fenêtre de code (en une dizaine de secondes depuis la page des exos). Les brouillons restent dans le navigateur.
+- À la fermeture, la page d'un exo renvoie à l'accueil (en une dizaine de secondes) et la bannière demande le code d'une prochaine session. Les autres pages restent ouvertes. Les brouillons restent dans le navigateur.
 
 ### Le PTP pendant une session
 
@@ -134,7 +136,7 @@ Ces règles sont des **choix faits sans l'avis de l'équipe : ils pourront être
 
 ### Le verrou : à supprimer après le prototype
 
-Pour le prototype, **rien n'est accessible sans le code**. Ce n'est **pas une protection** : les exos sont des fichiers publics, et le verrou se fait dans le navigateur. Il est dans `src/verrou.js` (et son test), la fenêtre de code de `index.html` et `src/compte.js`, le contrôle d'accès de `src/compte-exos.js`, et le masque de `src/index.html` et `src/style.css`. Attention : le PTP du serveur (`api/ptp.php`, `api/ptp-stockage.php`) exige lui aussi une session ouverte. Retirer seulement le verrou laisserait le PTP indisponible hors session.
+Pour le prototype, **les exos ne sont accessibles qu'avec le code** (le reste du site s'ouvre avec un compte, sans session). Ce n'est **pas une protection** : les exos sont des fichiers publics, et le verrou se fait dans le navigateur. Il est dans `src/verrou.js` (et son test), la bannière de session (`src/banniere-session.js`, `index.html`, `src/exos.html` et `src/compte.js`), le contrôle d'accès de `src/compte-exos.js`, et le masque de `src/index.html` et `src/style.css`. Attention : le PTP du serveur (`api/ptp.php`, `api/ptp-stockage.php`) exige lui aussi une session ouverte. Retirer seulement le verrou laisserait le PTP indisponible hors session.
 
 ### Le panneau admin
 

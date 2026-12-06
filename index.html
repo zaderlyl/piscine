@@ -20,9 +20,9 @@
       <span class="icone"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 6-4 4 4 4M13 6l4 4-4 4"/></svg></span>
       Exos
     </a>
-    <a class="entree" href="src/progression.html">
+    <a class="entree" href="src/practice.html">
       <span class="icone"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 16V9M8.5 16V4M14 16v-5M17 16H3"/></svg></span>
-      Progression
+      Practice
     </a>
     <a class="entree" href="src/aide.html">
       <span class="icone"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M8 8a2 2 0 1 1 3 1.7c-.7.4-1 .8-1 1.5M10 14v.01"/></svg></span>
@@ -57,25 +57,11 @@
       </div>
     </section>
 
-    <!-- Fenêtre du code de session : à supprimer après le prototype -->
-    <section id="acces-session" hidden>
-      <div id="acces-etat" class="pastille" hidden><span class="point" aria-hidden="true"></span>Session fermée</div>
-      <h2 id="acces-titre"></h2>
-      <p id="acces-texte" role="status"></p>
-      <form id="form-code" method="post" novalidate hidden>
-        <label>Code de la session
-          <input type="text" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false">
-        </label>
-        <p class="erreur-champ" data-champ="code" hidden></p>
-
-        <button type="submit">Entrer</button>
-      </form>
-      <button id="btn-acces-deconnexion" class="secondaire" type="button">Ce n'est pas moi</button>
-    </section>
-
     <section id="connecte" hidden>
       <h2>Bonjour <span id="prenom-utilisateur"></span></h2>
       <p id="classe-actuelle" class="aide" hidden></p>
+      <!-- Remplie par banniere-session.js : session fermée, ou code à entrer -->
+      <section id="banniere-session" class="banniere-session" aria-label="Session de cours" hidden></section>
       <!-- La carte est remplie par accueil-parcours.js ; sans elle, ce bouton reste le chemin vers les exos -->
       <a id="continuer-simple" class="bouton" href="src/index.html" data-retour>Continuer vers les exos</a>
       <section id="reprise-exo" class="carte-reprise" hidden>
@@ -83,7 +69,7 @@
         <h3 class="reprise-titre"></h3>
         <div class="barre-module" aria-hidden="true"><span></span></div>
         <p class="reprise-compte"></p>
-        <a class="reprise-continuer" href="src/progression.html">Continuer →</a>
+        <a class="reprise-continuer" href="src/exos.html">Continuer →</a>
       </section>
       <section id="chiffres-accueil" class="chiffres" aria-label="Tes chiffres" hidden>
         <article class="tuile-chiffre" id="tuile-valides">
