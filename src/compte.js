@@ -5,7 +5,6 @@ import {
   creerCompte,
   seDeconnecter,
   recupererCompte,
-  demanderNouveauCode,
   verifierConfirmation,
   pageRetour,
   changerClasse,
@@ -25,8 +24,6 @@ document.getElementById("btn-reessayer").addEventListener("click", () => locatio
 const formConnexion = document.getElementById("form-connexion");
 const formInscription = document.getElementById("form-inscription");
 const formRecuperation = document.getElementById("form-recuperation");
-const formNouveauCode = document.getElementById("form-nouveau-code");
-const btnNouveauCode = document.getElementById("btn-nouveau-code");
 const message = document.getElementById("message");
 const formClasse = document.getElementById("form-classe");
 for (const formulaire of [formInscription, formClasse]) remplirListeClasses(formulaire.elements.classe);
@@ -111,46 +108,30 @@ async function suivreSession(demande) {
   demande.minuteur = setTimeout(() => suivreSession(demande), DELAI_SESSION);
 }
 
-// Montre ou referme le formulaire d'un nouveau code, toujours vide
-function ouvrirNouveauCode(ouvert) {
-  formNouveauCode.reset();
-  afficherErreurs(formNouveauCode);
-  formNouveauCode.hidden = !ouvert;
-  btnNouveauCode.setAttribute("aria-expanded", String(ouvert));
-  if (ouvert) formNouveauCode.elements.mot_de_passe.focus();
-}
-
 let utilisateurAffiche = null;
 
 function afficherConnecte(utilisateur) {
   utilisateurAffiche = utilisateur;
-  ouvrirNouveauCode(false);
   document.getElementById("prenom-utilisateur").textContent = utilisateur.prenom;
   document.getElementById("menu-profil").textContent = utilisateur.prenom.charAt(0).toUpperCase();
   afficherReprise(utilisateur);
   const ligne = document.getElementById("classe-actuelle");
   ligne.textContent = utilisateur.classe ? `Classe : ${libelleClasse(utilisateur.classe)}` : "";
   ligne.hidden = !utilisateur.classe;
-  document.getElementById("btn-modifier-classe").hidden = utilisateur.role !== "eleve";
   document.getElementById("lien-admin").hidden = utilisateur.role !== "admin";
   afficherEtat("connecte");
 }
 
 let apresClasse = null; // quoi faire une fois la classe enregistrée
 
-// obligatoire : un élève qui n'a pas encore de classe ; sinon il la modifie, et peut annuler
-function afficherChoixClasse(utilisateur, { obligatoire, suite }) {
+// Un élève qui n'a pas encore de classe doit la choisir (la modifier se fait sur la page Compte)
+function afficherChoixClasse(utilisateur, { suite }) {
   utilisateurAffiche = utilisateur;
   apresClasse = suite;
   formClasse.reset();
   afficherErreurs(formClasse);
   formClasse.elements.classe.value = utilisateur.classe ?? "";
-  document.getElementById("choix-classe-texte").textContent = obligatoire
-    ? `${utilisateur.prenom}, choisis ta classe pour continuer.`
-    : "Choisis ta nouvelle classe.";
-  document.getElementById("btn-classe-annuler").hidden = obligatoire;
-  // Sur un poste partagé : pouvoir sortir du compte d'un autre sans choisir à sa place
-  document.getElementById("btn-classe-deconnexion").hidden = !obligatoire;
+  document.getElementById("choix-classe-texte").textContent = `${utilisateur.prenom}, choisis ta classe pour continuer.`;
   afficherEtat("choix-classe");
 }
 
@@ -179,7 +160,7 @@ function entrer(utilisateur) {
     return;
   }
   if (doitChoisirClasse(utilisateur)) {
-    afficherChoixClasse(utilisateur, { obligatoire: true, suite: entrer });
+    afficherChoixClasse(utilisateur, { suite: entrer });
     return;
   }
   demanderCode(utilisateur, { siDejaEntre: allerAuxExos });
@@ -320,35 +301,6 @@ function revenirALaConnexion() {
   afficherMessage("Tu n'es plus connecté. Reconnecte-toi.");
 }
 
-btnNouveauCode.addEventListener("click", () => {
-  afficherMessage();
-  ouvrirNouveauCode(formNouveauCode.hidden);
-});
-
-surEnvoi(formNouveauCode, async ({ mot_de_passe }) => {
-  const resultat = await demanderNouveauCode(mot_de_passe);
-  if (resultat.ok) {
-    ouvrirNouveauCode(false);
-    afficherCode("Ton ancien code ne marche plus.", resultat.codeRecuperation, () =>
-      afficherConnecte(utilisateurAffiche),
-    );
-  } else if (resultat.deconnecte) {
-    revenirALaConnexion();
-  } else if (!afficherErreurs(formNouveauCode, resultat.erreurs)) {
-    afficherMessage(resultat.erreur);
-  }
-});
-
-document.getElementById("btn-modifier-classe").addEventListener("click", () => {
-  afficherMessage();
-  afficherChoixClasse(utilisateurAffiche, { obligatoire: false, suite: afficherConnecte });
-});
-
-document.getElementById("btn-classe-annuler").addEventListener("click", () => {
-  afficherMessage();
-  afficherConnecte(utilisateurAffiche);
-});
-
 surEnvoi(formClasse, async ({ classe }) => {
   const resultat = await changerClasse(utilisateurAffiche.id, classe);
   if (resultat.ok) {
@@ -392,7 +344,7 @@ surEnvoi(formCode, async ({ code }) => {
   afficherErreurs(formCode, { code: resultat.erreur });
 });
 
-for (const id of ["btn-deconnexion", "btn-classe-deconnexion", "btn-acces-deconnexion"]) {
+for (const id of ["btn-classe-deconnexion", "btn-acces-deconnexion"]) {
   document.getElementById(id).addEventListener("click", deconnecter);
 }
 

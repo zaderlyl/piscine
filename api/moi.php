@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 // Qui est connecté ?
 // Requête : GET
-// Réponses : 200 { utilisateur: { id, prenom, nom, classe, role } }, 401 personne n'est connecté,
+// Réponses : 200 { utilisateur: { id, prenom, nom, email, classe, role } }, 401 personne n'est connecté,
 //            405 mauvaise méthode, 500 erreur du serveur.
 
 require_once __DIR__ . '/outils.php';

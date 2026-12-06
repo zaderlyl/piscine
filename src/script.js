@@ -5,7 +5,6 @@ import { creerMenuNavigation, determinerEtatExo } from "./navigation.js";
 import { chargerTitre } from "./parcours-commun.js";
 import { demarrerChrono } from "./chrono.js";
 import { attendrePremiereSynchro } from "./premiere-synchro.js";
-import { monterProgressionUi } from "./progression-ui.js";
 import { monterPanneauCours } from "./panneaux/cours.js";
 import { monterPanneauDepotExo } from "./panneaux/depot.js";
 import { monterPanneauSchemaExo } from "./panneaux/schema.js";
@@ -93,9 +92,6 @@ const CLE_BROUILLON = cleLocale((ENTRAINEMENT ? "piscine-entrainement:" : "pisci
 const FICHIER_EXO = `../exos/${EXO}.md`;
 
 let panneau = null; // ce que renvoie le panneau monté : { lireCopie, enregistrerBrouillon? }
-
-// Export et import de la progression (src/progression-ui.js)
-monterProgressionUi({ avantExport: () => panneau?.enregistrerBrouillon?.() });
 
 // boutons « Précédent » et « Suivant » (en bas de la colonne de gauche)
 const boutonSuivant = document.getElementById("btn-suivant");

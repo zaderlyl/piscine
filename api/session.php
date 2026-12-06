@@ -70,7 +70,7 @@ function idUtilisateurConnecte(): ?int
     return isset($_SESSION['utilisateur_id']) ? (int) $_SESSION['utilisateur_id'] : null;
 }
 
-// Le compte connecté ({ id, prenom, nom, classe, role }), ou null.
+// Le compte connecté ({ id, prenom, nom, email, classe, role }), ou null.
 // À utiliser dans tout script réservé aux connectés : le compte est relu à chaque fois,
 // et s'il a été supprimé ou désactivé, sa session est fermée.
 function compteConnecte(PDO $pdo): ?array
@@ -79,7 +79,7 @@ function compteConnecte(PDO $pdo): ?array
     if ($id === null) {
         return null;
     }
-    $requete = $pdo->prepare('SELECT prenom, nom, classe, role FROM users WHERE id = :id AND actif = 1');
+    $requete = $pdo->prepare('SELECT prenom, nom, email, classe, role FROM users WHERE id = :id AND actif = 1');
     $requete->execute([':id' => $id]);
     $compte = $requete->fetch();
     if (!$compte) {
