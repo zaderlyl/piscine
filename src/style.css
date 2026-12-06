@@ -550,11 +550,13 @@ body.sans-console #apercu {
   margin-bottom: 8px;
 }
 
-#depot-gauche details {
+#depot-gauche details,
+#enonce details {
   margin-top: 8px;
 }
 
-#depot-gauche summary {
+#depot-gauche summary,
+#enonce summary {
   cursor: pointer;
   font-weight: bold;
   color: var(--texte);

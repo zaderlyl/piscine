@@ -14,7 +14,6 @@ export function monterPanneauDepotExo({
 }) {
   // Masque l'éditeur classique, doc et aperçu
   docOnglet.classList.add("cache");
-  panneauEnonce.classList.add("cache");
   zones.classList.add("cache");
   apercu.classList.add("cache");
   document.getElementById("separateur-a").classList.add("cache");
@@ -38,6 +37,10 @@ export function monterPanneauDepotExo({
     auteur: new URLSearchParams(location.search).has("auteur"),
     onSucces,
   });
+
+  // La mission (énoncé, étapes, cours, indice) va dans la colonne de gauche, comme sur les autres exos ;
+  // le terminal reste au milieu. Les éléments gardent leurs identifiants : depot.js les retrouve par la page.
+  panneauEnonce.append(depotGauche.querySelector(".carte"));
 
   onOuvert();
   return panneau;
