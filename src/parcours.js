@@ -143,8 +143,14 @@ async function afficher() {
     });
   });
   filtrer();
-  // « instant » : le défilement fluide des flèches ne doit pas jouer à l'ouverture
-  ligne.querySelector(".etat-courant")?.scrollIntoView({ inline: "center", block: "nearest", behavior: "instant" });
+  // Centre la carte courante en réglant scrollLeft : scrollIntoView déplacerait le point de départ de
+  // Tab sur la carte, et le menu serait sauté. Pas de défilement fluide non plus à l'ouverture.
+  const courante = ligne.querySelector(".etat-courant");
+  if (courante) {
+    const boite = courante.getBoundingClientRect();
+    const cadre = ligne.getBoundingClientRect();
+    ligne.scrollLeft += boite.left - cadre.left - (cadre.width - boite.width) / 2;
+  }
 }
 
 // Flèches ‹ › : une page de cartes à la fois
