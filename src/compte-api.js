@@ -247,6 +247,28 @@ export async function lireHistoriquePtp(utilisateur, fetcher) {
   return { ...echec(reponse), deconnecte: reponse?.statut === 401, autreCompte: reponse?.statut === 409 };
 }
 
+// Le pseudo GitHub du compte, facultatif et non vérifié (voir api/github.php).
+// { ok: true, pseudo } : « pseudo » est le texte, ou null s'il n'y en a pas. Sinon un échec, avec « deconnecte »,
+// « autreCompte » et, pour un pseudo refusé, « erreurs: { pseudo } ».
+function resultatPseudo(reponse) {
+  const { pseudo } = reponse?.donnees ?? {};
+  if (reponse?.statut === 200 && (pseudo === null || typeof pseudo === "string")) return { ok: true, pseudo };
+  return {
+    ...echec(reponse),
+    deconnecte: reponse?.statut === 401,
+    autreCompte: reponse?.statut === 409,
+  };
+}
+
+export async function lirePseudoGithub(utilisateur, fetcher) {
+  return resultatPseudo(await appelerApi(`github.php?${new URLSearchParams({ utilisateur })}`, {}, fetcher));
+}
+
+// pseudo : le texte propre ; "" retire le pseudo.
+export async function enregistrerPseudoGithub(utilisateur, pseudo, fetcher) {
+  return resultatPseudo(await appelerApi("github.php", { methode: "POST", corps: { utilisateur, pseudo } }, fetcher));
+}
+
 // Les échanges PTP (voir api/ptp.php). La réponse brute est rendue à ptp.js, qui la traite.
 export function appelerPtp(corps, fetcher) {
   return appelerApi("ptp.php", { methode: "POST", corps }, fetcher);

@@ -11,6 +11,8 @@ import {
   appelerSeance,
   appelerComptes,
   lireHistoriquePtp,
+  lirePseudoGithub,
+  enregistrerPseudoGithub,
   verifierConfirmation,
   pageRetour,
 } from "./compte-api.js";
@@ -259,4 +261,39 @@ test("lireHistoriquePtp : déconnecté, autre compte, panne et sans réseau", as
   assert.equal(rien.deconnecte, false);
   // une réponse 200 sans liste n'est pas une liste vide
   assert.equal((await lireHistoriquePtp(1, fauxServeur([200, { utilisateur: 1 }]).fetcher)).ok, false);
+});
+
+test("lirePseudoGithub : le pseudo, ou null, demandé pour le bon compte", async () => {
+  const { fetcher, appels } = fauxServeur([200, { utilisateur: 1, pseudo: "octocat" }], [200, { utilisateur: 1, pseudo: null }]);
+  assert.deepEqual(await lirePseudoGithub(1, fetcher), { ok: true, pseudo: "octocat" });
+  assert.equal(appels[0].url, adresseApi("github.php?utilisateur=1"));
+  assert.equal(appels[0].options.method, "GET");
+  assert.deepEqual(await lirePseudoGithub(1, fetcher), { ok: true, pseudo: null });
+});
+
+test("enregistrerPseudoGithub : envoie le pseudo, les erreurs du serveur sont gardées", async () => {
+  const { fetcher, appels } = fauxServeur(
+    [200, { utilisateur: 1, pseudo: "octocat" }],
+    [400, { erreur: "Ce pseudo n'est pas valide.", erreurs: { pseudo: "Pseudo GitHub invalide." } }],
+  );
+  assert.deepEqual(await enregistrerPseudoGithub(1, "octocat", fetcher), { ok: true, pseudo: "octocat" });
+  assert.equal(appels[0].url, adresseApi("github.php"));
+  assert.equal(appels[0].options.method, "POST");
+  assert.deepEqual(JSON.parse(appels[0].options.body), { utilisateur: 1, pseudo: "octocat" });
+  const refus = await enregistrerPseudoGithub(1, "a--b", fetcher);
+  assert.equal(refus.ok, false);
+  assert.equal(refus.erreurs.pseudo, "Pseudo GitHub invalide.");
+});
+
+test("pseudo GitHub : déconnecté, autre compte, panne, sans réseau et réponse sans pseudo", async () => {
+  assert.equal((await lirePseudoGithub(1, fauxServeur([401, { erreur: "Non." }]).fetcher)).deconnecte, true);
+  assert.equal((await enregistrerPseudoGithub(1, "a", fauxServeur([409, { erreur: "Autre." }]).fetcher)).autreCompte, true);
+  const panne = await lirePseudoGithub(1, fauxServeur([500, { erreur: "Panne." }]).fetcher);
+  assert.equal(panne.ok, false);
+  assert.equal(panne.erreur, "Panne.");
+  const rien = await lirePseudoGithub(1, sansReseau);
+  assert.equal(rien.ok, false);
+  assert.equal(rien.deconnecte, false);
+  // une réponse 200 sans le champ « pseudo » n'est pas « pas de pseudo »
+  assert.equal((await lirePseudoGithub(1, fauxServeur([200, { utilisateur: 1 }]).fetcher)).ok, false);
 });
