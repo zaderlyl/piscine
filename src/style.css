@@ -2520,7 +2520,7 @@ body.page-compte {
 /* Bannière de session : l'état, une phrase, et le champ du code quand une session est ouverte */
 .banniere-session {
   box-sizing: border-box;
-  max-width: var(--largeur-accueil, 640px);
+  max-width: var(--largeur-accueil, none);
   margin: 0 0 16px;
   padding: 16px 20px;
   border: 1px solid var(--bordure);
@@ -2543,35 +2543,67 @@ body.page-compte {
   line-height: 1.45;
 }
 
-.app-connectee #connecte .banniere-code {
+/* Le formulaire du code est autonome : il sert sur l'accueil et sur la page Exos, et reprend
+   le style des champs de la page de connexion (les sélecteurs avec # passent devant ceux des pages). */
+#banniere-session form.banniere-code {
   max-width: none;
+  display: flex;
   flex-direction: row;
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 12px;
 }
 
-.page-compte .banniere-code label {
-  margin: 0;
-  gap: 6px;
-  font-size: 13px;
+#banniere-session form.banniere-code[hidden] {
+  display: none;
 }
 
-.page-compte .banniere-code input {
+#banniere-session .banniere-code label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  color: var(--texte-secondaire);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+#banniere-session .banniere-code input {
   width: 220px;
+  padding: 11px 14px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-champ);
+  background: var(--fond-editeur);
+  color: var(--texte);
+  font: inherit;
   font-size: 18px;
   font-weight: 600;
   letter-spacing: 4px;
 }
 
-.page-compte .banniere-code button[type="submit"] {
+#banniere-session .banniere-code button[type="submit"] {
   margin: 0;
   padding: 11px 22px;
+  border: 0;
+  border-radius: var(--rayon-champ);
+  background: var(--accent);
+  color: var(--sur-accent);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
-.banniere-code .erreur-champ {
+#banniere-session .banniere-code button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+#banniere-session .erreur-champ {
   flex-basis: 100%;
   margin: 0;
+  color: var(--danger);
+  font-size: 14px;
 }
 
 /* Accueil connecté : la classe sous le titre, puis les actions rares sous un filet */

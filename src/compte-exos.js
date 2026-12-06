@@ -11,6 +11,7 @@ import { definirCompteCourant, estChangementDeCompte } from "./espace-compte.js"
 import { creerSynchro } from "./synchro.js";
 import { signalerPremiereSynchro } from "./premiere-synchro.js";
 import { doitChoisirClasse } from "./classes.js";
+import { monterBanniere } from "./banniere-session.js";
 
 const ACCUEIL = "../index.html";
 const zone = document.getElementById("zone-compte");
@@ -66,7 +67,20 @@ async function ouvrirSiDansLaSession(utilisateur) {
     afficherCompte(utilisateur);
     demarrerSynchro(utilisateur);
     surveillerSession(utilisateur.id);
+    monterBanniereDeLaPage(utilisateur);
   }
+}
+
+// La page Exos rappelle l'état de la session et laisse entrer le code (les autres pages n'ont pas de bannière)
+function monterBanniereDeLaPage(utilisateur) {
+  const conteneur = document.getElementById("banniere-session");
+  if (!conteneur || utilisateur.role === "admin") return;
+  monterBanniere({
+    conteneur,
+    utilisateur,
+    auChangement: ({ dedans }) => afficherPastille(dedans),
+    quandDeconnecte: () => location.replace(accueilAvecRetour()),
+  });
 }
 
 // L'accueil, en gardant l'exo demandé pour y revenir après la connexion
