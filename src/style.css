@@ -550,11 +550,13 @@ body.sans-console #apercu {
   margin-bottom: 8px;
 }
 
-#depot-gauche details {
+#depot-gauche details,
+#enonce details {
   margin-top: 8px;
 }
 
-#depot-gauche summary {
+#depot-gauche summary,
+#enonce summary {
   cursor: pointer;
   font-weight: bold;
   color: var(--texte);
@@ -600,8 +602,17 @@ body.sans-console #apercu {
   padding: 8px 10px;
   min-height: 40px;
   margin: 8px 0;
+  max-height: 260px;
+  overflow: auto;
   white-space: pre-wrap;
-  word-break: break-all;
+  overflow-wrap: anywhere; /* ne coupe un mot que s'il est plus long que la ligne */
+}
+
+/* Une commande par bloc, la plus récente en bas */
+#depot-sortie div + div {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--bordure);
 }
 
 #depot-statut {
@@ -1171,6 +1182,11 @@ body.sans-console #apercu {
   color: var(--texte);
   font-weight: 700;
   text-decoration: none;
+}
+
+/* Sans compte, le rond n'a pas d'initiale : on ne l'affiche pas */
+#menu-lateral .profil:empty {
+  display: none;
 }
 
 /* Le rond de l'initiale ouvre la page Compte */

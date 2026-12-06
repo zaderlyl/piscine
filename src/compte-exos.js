@@ -12,6 +12,7 @@ import { doitChoisirClasse } from "./classes.js";
 
 const ACCUEIL = "../index.html";
 const zone = document.getElementById("zone-compte");
+const DELAI_ALERTE = 8000; // « Comptes indisponibles » reste affiché ce temps, puis disparaît
 const DELAI_SESSION = 10000; // la session se ferme : retour à l'accueil sans recharger
 
 function deverrouiller() {
@@ -127,8 +128,10 @@ if (utilisateur) {
 } else if (estLocal(location.hostname)) {
   deverrouiller();
   signalerPremiereSynchro(); // pas de comptes : inutile de faire attendre
-  ajouterTexte("⚠ Comptes indisponibles : ta progression reste seulement dans ce navigateur.").className =
-    "alerte-compte";
+  const alerte = ajouterTexte("⚠ Comptes indisponibles : ta progression reste seulement dans ce navigateur.");
+  alerte.className = "alerte-compte";
+  // Un avertissement qui ne part jamais finit par ne plus être lu : il disparaît après quelques secondes
+  setTimeout(() => alerte.remove(), DELAI_ALERTE);
 } else {
   resterVerrouille("Les comptes ne répondent pas : les exos ne sont pas accessibles pour le moment.");
 }
