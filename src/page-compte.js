@@ -11,6 +11,21 @@ const formClasse = document.getElementById("form-classe");
 const formNouveauCode = document.getElementById("form-nouveau-code");
 remplirListeClasses(formClasse.elements.classe);
 
+// Thème : « auto » suit le système ; sinon « sombre » ou « clair » (appliqué par theme-init.js)
+const choixTheme = document.getElementById("choix-theme");
+choixTheme.value = document.documentElement.dataset.theme ?? "auto";
+choixTheme.addEventListener("change", () => {
+  const theme = choixTheme.value;
+  try {
+    if (theme === "auto") localStorage.removeItem("piscine-theme");
+    else localStorage.setItem("piscine-theme", theme);
+  } catch {
+    // stockage bloqué : le choix vaut pour cette page seulement
+  }
+  if (theme === "auto") delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = theme;
+});
+
 // Les messages sont toujours écrits avec textContent : jamais de HTML venant du serveur ou du compte.
 function afficherMessage(texte = "") {
   message.textContent = texte;

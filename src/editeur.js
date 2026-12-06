@@ -58,6 +58,12 @@ function donnerLeLangage(vue, emplacement, charger) {
 
 // Thème de l'éditeur : il lit les variables de style.css (sombre ou clair selon le mode du système),
 // donc les couleurs changent avec la page sans rien recopier ici.
+// Sombre si l'élève l'a choisi, ou si le système l'est et qu'il n'a rien choisi
+function estSombre() {
+  const choix = document.documentElement.dataset.theme;
+  return choix ? choix === "sombre" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
+
 const themeEditeur = EditorView.theme(
   {
     "&": { height: "100%", backgroundColor: "var(--fond-editeur)", color: "var(--texte)" },
@@ -73,7 +79,7 @@ const themeEditeur = EditorView.theme(
     ".cm-tooltip-autocomplete ul li[aria-selected]": { backgroundColor: "var(--accent-doux)", color: "var(--texte)" },
     "&.cm-focused .cm-matchingBracket": { backgroundColor: "var(--accent-doux)", outline: "1px solid var(--accent)" },
   },
-  { dark: window.matchMedia("(prefers-color-scheme: dark)").matches },
+  { dark: estSombre() },
 );
 
 const coloration = HighlightStyle.define([

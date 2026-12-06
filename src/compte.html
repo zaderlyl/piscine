@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <script src="theme-init.js"></script>
   <link rel="stylesheet" href="style.css">
   <title>Piscine · Compte</title>
 </head>
@@ -62,6 +63,18 @@
         <p class="erreur-champ" data-champ="classe" hidden></p>
         <button type="submit">Enregistrer ma classe</button>
       </form>
+    </section>
+
+    <section id="section-reglages" class="carte-compte">
+      <h2>Réglages</h2>
+      <p class="aide">Ces réglages restent sur ce navigateur.</p>
+      <label>Thème
+        <select id="choix-theme">
+          <option value="auto">Automatique (comme ton système)</option>
+          <option value="sombre">Sombre</option>
+          <option value="clair">Clair</option>
+        </select>
+      </label>
     </section>
 
     <section id="section-progression" class="carte-compte">
