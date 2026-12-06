@@ -68,6 +68,7 @@ Le script complet est [base/schema.sql](../base/schema.sql). Une base **déjà c
 - [004](../base/migrations/004-entrainement.sql) ajoute les réussites de la partie « Entraînement ». À passer **avant** de mettre en ligne les fichiers de l'API, sinon les échanges PTP ne marchent plus (sans danger si on la lance deux fois).
 - [005](../base/migrations/005-classe.sql) ajoute la classe des élèves. À passer **avant** de mettre en ligne les fichiers de l'API, sinon plus personne ne peut se connecter. Lancée une deuxième fois, elle s'arrête sur « Duplicate column name » : sans danger.
 - [006](../base/migrations/006-seances.sql) ajoute les sessions de cours et le rôle `admin`. À passer **avant** de mettre en ligne les fichiers de l'API, sinon plus personne n'accède aux exos (sans danger si on la lance deux fois).
+- [007](../base/migrations/007-salle-seance.sql) ajoute la salle des sessions. À passer **avant** de mettre en ligne `api/seance.php` et `api/seances.php`, sinon plus aucune session ne s'ouvre (sans danger si on la lance deux fois : elle s'arrête sur « Duplicate column name »).
 
 Les promos, les brouillons et le chrono viendront dans leurs propres tables, quand on les développera. La durée de vie des données (README §14 : suppression des comptes après 3 ans, prolongation d'un an, suppression anticipée) demandera aussi une date d'expiration et un lien avec la promo.
 
@@ -134,6 +135,7 @@ Ces règles sont des **choix faits sans l'avis de l'équipe : ils pourront être
 
 - L'admin ouvre une session depuis le panneau. Elle a un **code de 6 caractères**, sans O, 0, I ni 1. Une seule session est ouverte à la fois ; la base en accepte plusieurs, pour fusionner plus tard des groupes dans le PTP.
 - Les élèves **et les profs** saisissent le code après la connexion. Il n'est pas redemandé tant que la session reste ouverte. L'admin n'en a pas besoin.
+- L'admin peut saisir une **salle** (texte libre, facultatif, 20 caractères, par exemple « A102 ») en ouvrant la session. Elle s'affiche dans la pastille : « Session ouverte · Salle A102 ». Elle ne se change pas en cours de session : pour la modifier, fermer puis rouvrir. L'API ne la donne qu'à un compte qui a accès à la session. Ce choix est **fait sans l'avis de l'équipe : il pourra être modifié** (une liste de salles prédéfinies reste possible plus tard).
 - Après **10 codes faux en 5 minutes**, un compte doit attendre.
 - À la fermeture, la page d'un exo renvoie à l'accueil (en une dizaine de secondes) et la bannière demande le code d'une prochaine session. Les autres pages restent ouvertes. Les brouillons restent dans le navigateur.
 
@@ -246,7 +248,7 @@ Toutes les réponses sont en JSON. En cas d'échec, `erreur` contient un message
 | `api/classe.php` | `POST` `{ utilisateur, classe }` | `200` `{ ok, utilisateur }` | `400` classe hors de la liste, `401` personne n'est connecté, `403` compte prof, `409` page ouverte pour un autre compte |
 | `api/progression.php` | `GET` | `200` `{ utilisateur, progression }` | `401` personne n'est connecté |
 | `api/progression.php` | `POST` `{ utilisateur?, progression }` | `200` `{ ok, ignorees, utilisateur, progression }` | `400` liste absente ou trop longue, `401` personne n'est connecté, `409` liste destinée à un autre compte |
-| `api/seance.php` | `POST` `{ utilisateur, action }` : `etat`, `rejoindre` (`code`), et pour l'admin `ouvrir`, `fermer`, `annuler_echange` (`echange`) | `200` `{ ok, acces, ouverte, seance }` | `400` code refusé, `401`, `403` réservé à l'admin, `409` autre compte, `429` trop d'essais |
+| `api/seance.php` | `POST` `{ utilisateur, action }` : `etat`, `rejoindre` (`code`), et pour l'admin `ouvrir` (`salle`, facultative), `fermer`, `annuler_echange` (`echange`) | `200` `{ ok, acces, ouverte, salle, seance }` | `400` code refusé, `401`, `403` réservé à l'admin, `409` autre compte, `429` trop d'essais |
 | `api/comptes.php` | `POST` `{ utilisateur, action }` : `liste`, `supprimer` (`compte`, `mot_de_passe`) | `200` `{ ok, comptes }` | `400`, `401`, `403` pas admin ou mot de passe incorrect, `404` compte déjà supprimé, `409` autre compte, `429` trop d'essais |
 
 Les échanges PTP passent par `api/ptp.php`, décrit en tête du fichier.

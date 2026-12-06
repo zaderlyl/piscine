@@ -12,6 +12,7 @@ import { creerSynchro } from "./synchro.js";
 import { signalerPremiereSynchro } from "./premiere-synchro.js";
 import { doitChoisirClasse } from "./classes.js";
 import { monterBanniere } from "./banniere-session.js";
+import { afficherPastilleSession } from "./pastille-session.js";
 
 const ACCUEIL = "../index.html";
 const zone = document.getElementById("zone-compte");
@@ -43,13 +44,13 @@ function surveillerSession(id) {
       location.replace(accueilAvecRetour());
       return;
     }
-    if (resultat.ok) afficherPastille(resultat.acces);
+    if (resultat.ok) afficherPastille(resultat.acces, resultat.salle);
     surveillerSession(id);
   }, DELAI_SESSION);
 }
 
-function afficherPastille(dansLaSession) {
-  document.getElementById("pastille-session").hidden = !dansLaSession;
+function afficherPastille(dansLaSession, salle = null) {
+  afficherPastilleSession(dansLaSession, salle);
 }
 
 async function ouvrirSiDansLaSession(utilisateur) {
@@ -63,7 +64,7 @@ async function ouvrirSiDansLaSession(utilisateur) {
   } else {
     // Session ouverte, ou page qui n'en demande pas (même si la vérification a échoué)
     deverrouiller();
-    afficherPastille(resultat.ok && resultat.acces);
+    afficherPastille(resultat.ok && resultat.acces, resultat.salle);
     afficherCompte(utilisateur);
     demarrerSynchro(utilisateur);
     surveillerSession(utilisateur.id);
@@ -78,7 +79,7 @@ function monterBanniereDeLaPage(utilisateur) {
   monterBanniere({
     conteneur,
     utilisateur,
-    auChangement: ({ dedans }) => afficherPastille(dedans),
+    auChangement: ({ dedans, salle }) => afficherPastille(dedans, salle),
     quandDeconnecte: () => location.replace(accueilAvecRetour()),
   });
 }

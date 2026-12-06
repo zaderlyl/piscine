@@ -144,8 +144,9 @@ function afficherSeance(seance) {
     return;
   }
   document.getElementById("seance-code").textContent = seance.code;
+  // « salle » : absente tant que api/seance.php n'est pas à jour sur le serveur
   document.getElementById("seance-infos").textContent =
-    `Ouverte à ${heureDe(seance.ouverte_le)} · Entrés avec le code : ${seance.participants}`;
+    `${seance.salle ? `Salle ${seance.salle} · ` : ""}Ouverte à ${heureDe(seance.ouverte_le)} · Entrés avec le code : ${seance.participants}`;
   // « ?? [] » : tant que api/seance.php n'est pas à jour sur le serveur
   if (!(seance.echanges ?? []).some((e) => e.id === aConfirmer)) aConfirmer = null;
   afficherEchanges(seance.echanges ?? []);
@@ -185,7 +186,15 @@ function surClic(id, action) {
   });
 }
 
-surClic("btn-ouvrir", "ouvrir");
+// La salle saisie part avec l'ouverture ; le serveur la nettoie et en garde 20 caractères
+const champSalle = document.getElementById("champ-salle");
+const btnOuvrir = document.getElementById("btn-ouvrir");
+btnOuvrir.addEventListener("click", async () => {
+  btnOuvrir.disabled = true;
+  await envoyer("ouvrir", { salle: champSalle.value });
+  champSalle.value = "";
+  btnOuvrir.disabled = false;
+});
 surClic("btn-confirmer-fermeture", "fermer");
 btnFermer.addEventListener("click", () => demanderConfirmation(true));
 document.getElementById("btn-annuler-fermeture").addEventListener("click", () => demanderConfirmation(false));

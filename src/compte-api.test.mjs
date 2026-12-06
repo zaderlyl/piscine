@@ -188,9 +188,12 @@ test("changerClasse : envoie le compte et la classe, signale la session perdue o
 });
 
 test("appelerSeance : état reçu, et les refus sont distingués", async () => {
-  const etat = { ok: true, acces: true, ouverte: true, seance: null };
+  const etat = { ok: true, acces: true, ouverte: true, salle: "A102", seance: null };
   const serveur = fauxServeur([200, etat]);
   assert.deepEqual(await appelerSeance(1, "rejoindre", { code: "ABC234" }, serveur.fetcher), etat);
+  // Un serveur pas encore à jour ne donne pas de salle : null, sans erreur
+  const ancien = await appelerSeance(1, "etat", {}, fauxServeur([200, { ok: true, acces: true, ouverte: true, seance: null }]).fetcher);
+  assert.equal(ancien.salle, null);
   assert.equal(serveur.appels[0].url, adresseApi("seance.php"));
   assert.deepEqual(JSON.parse(serveur.appels[0].options.body), { utilisateur: 1, action: "rejoindre", code: "ABC234" });
 

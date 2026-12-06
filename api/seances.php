@@ -27,16 +27,37 @@ function seanceNormaliserCode(string $saisie): string
     return strlen($code) > SEANCE_LONGUEUR_CODE ? '?' : $code;
 }
 
-// La session ouverte ({ code, ouverte_le, participants }), ou null.
+// Longueur maximale de la salle (la colonne seances.salle fait 20 caractères).
+const SEANCE_SALLE_MAX = 20;
+
+// La salle saisie par l'admin : texte libre et facultatif (« A102 »). Renvoie null si elle est vide.
+// Les espaces en trop et les caractères de contrôle sont retirés, la longueur est limitée.
+// Une valeur qui n'est pas du texte, ou pas de l'UTF-8 valide, est refusée (false).
+function seanceNormaliserSalle(mixed $saisie): string|false|null
+{
+    if ($saisie === null) {
+        return null;
+    }
+    if (!is_string($saisie) || !mb_check_encoding($saisie, 'UTF-8')) {
+        return false;
+    }
+    $salle = preg_replace('/[\p{Cc}\p{Cf}]/u', '', $saisie);
+    $salle = trim(preg_replace('/\s+/u', ' ', (string) $salle));
+    $salle = mb_substr($salle, 0, SEANCE_SALLE_MAX);
+    return $salle === '' ? null : $salle;
+}
+
+// La session ouverte ({ code, salle, ouverte_le, participants }), ou null.
 function seanceOuverte(PDO $pdo): ?array
 {
     $ligne = $pdo->query(
-        'SELECT code, UNIX_TIMESTAMP(ouverte_le) AS ouverte_le,
+        'SELECT code, salle, UNIX_TIMESTAMP(ouverte_le) AS ouverte_le,
                 (SELECT COUNT(*) FROM seance_participants p WHERE p.seance_id = s.id) AS participants
          FROM seances s WHERE fermee_le IS NULL ORDER BY id DESC LIMIT 1'
     )->fetch();
     return $ligne ? [
         'code' => $ligne['code'],
+        'salle' => $ligne['salle'],
         'ouverte_le' => (int) $ligne['ouverte_le'] * 1000,
         'participants' => (int) $ligne['participants'],
     ] : null;

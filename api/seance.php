@@ -7,12 +7,13 @@ declare(strict_types=1);
 //   « utilisateur » : le compte de la page (voir progression.php). Actions :
 //     etat                       où en est ce compte
 //     rejoindre { code }         entrer dans la session ouverte
-//     ouvrir                     admin : ouvre une session (ou redonne celle qui est ouverte)
+//     ouvrir { salle }           admin : ouvre une session (ou redonne celle qui est ouverte) ; salle : texte libre, facultatif (20 caractères)
 //     fermer                     admin : ferme la session ouverte et annule les échanges PTP en cours
 //     annuler_echange { echange }  admin : arrête un échange en cours ; l'exo reste en attente
-// Réponses : 200 { ok, acces, ouverte, seance }. « acces » : ce compte peut utiliser la plateforme
-//            (toujours vrai pour l'admin). « seance » : null, sauf pour l'admin quand une session
-//            est ouverte : { code, ouverte_le (ms), participants, entres, echanges } (voir seances.php).
+// Réponses : 200 { ok, acces, ouverte, salle, seance }. « acces » : ce compte peut utiliser la plateforme
+//            (toujours vrai pour l'admin). « salle » : celle de la session ouverte, donnée seulement à un
+//            compte qui a accès (sinon null). « seance » : null, sauf pour l'admin quand une session
+//            est ouverte : { code, salle, ouverte_le (ms), participants, entres, echanges } (voir seances.php).
 //            400 demande mal formée ou code refusé, 401 personne n'est connecté,
 //            403 action réservée à l'admin, 405 mauvaise méthode, 409 la page est à un autre compte,
 //            429 trop de codes faux, 500 erreur du serveur.
@@ -67,8 +68,12 @@ try {
     }
 
     if ($action === 'ouvrir' && seanceOuverte($pdo) === null) {
-        $pdo->prepare('INSERT INTO seances (code, ouverte_par) VALUES (?, ?)')
-            ->execute([seanceNouveauCode(), $moi]);
+        $salle = seanceNormaliserSalle($donnees['salle'] ?? null);
+        if ($salle === false) {
+            repondreJson(400, ['erreur' => "La salle doit être un texte."]);
+        }
+        $pdo->prepare('INSERT INTO seances (code, salle, ouverte_par) VALUES (?, ?, ?)')
+            ->execute([seanceNouveauCode(), $salle, $moi]);
     }
     if ($action === 'fermer') {
         ptpVerrouiller($pdo);    // aucune demande PTP ne passe pendant la fermeture
@@ -128,10 +133,12 @@ try {
             'echanges' => seanceEchanges($pdo, PTP_ETATS_ACTIFS),
         ];
     }
+    $acces = $admin || seanceDeCompte($pdo, $moi) !== null;
     repondreJson(200, [
         'ok' => true,
-        'acces' => $admin || seanceDeCompte($pdo, $moi) !== null,
+        'acces' => $acces,
         'ouverte' => $ouverte !== null,
+        'salle' => $acces && $ouverte !== null ? $ouverte['salle'] : null,
         'seance' => $detail,
     ]);
 } catch (Throwable $e) {
