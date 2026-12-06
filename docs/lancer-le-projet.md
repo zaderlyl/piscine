@@ -165,7 +165,7 @@ Une erreur `500` « Erreur du serveur » cache la vraie cause, écrite dans `err
 
 ## Tester un échange PTP
 
-Il faut le serveur PHP et la base (migrations 003, 004 et 006 comprises), en local ou sur le serveur de l'IUT, **deux comptes élèves** et un compte admin. L'admin ouvre une session, et les deux élèves y entrent avec son code.
+Il faut le serveur PHP et la base (migrations 003, 004, 006 et 007 comprises), en local ou sur le serveur de l'IUT, **deux comptes élèves** et un compte admin. L'admin ouvre une session, et les deux élèves y entrent avec son code.
 
 1. Dans `api/config.local.php` (celui de la machine testée), mets `'ptp_toujours' => true` : chaque exo éligible validé déclenche alors un échange. Une erreur de syntaxe dans ce fichier met toute l'API en erreur 500.
 2. Ouvre une **fenêtre normale et une fenêtre privée** (deux fenêtres normales partagent la même connexion), avec un compte dans chacune, sur un exo éligible.
