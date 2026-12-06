@@ -177,6 +177,11 @@ Pour que le serveur Apache l'utilise :
 
 En local, `php -S` ignore le `.htaccess` : la page se voit en ouvrant `/404.html`. Pas testé sur le serveur de l'IUT (dépend de ce que son Apache autorise).
 
+## Hors ligne et comptes indisponibles
+
+- **Hors ligne** : `src/bandeau-hors-ligne.js` (chargé par `compte.js` et `compte-exos.js`) affiche un bandeau « Tu es hors ligne » en bas de la fenêtre dès que le navigateur perd le réseau, et le retire au retour. Il dit ce qui ne marche plus (autres pages, éditeur et aperçu non chargés, envoi de la progression) et ce qui marche encore (ce qui est affiché, la progression gardée dans le navigateur). Son image est téléchargée d'avance, car hors ligne elle ne pourrait plus se charger. Il ne remplace pas `hors-ligne.js`, qui réagit à un module qui ne se charge pas sur la page d'un exo.
+- **Comptes qui ne répondent pas** : l'accueil et les pages protégées affichent une illustration au hasard (`src/illustration.js`, images dans `assets/illustrations/`) avec un message qui dit de réessayer et de prévenir le prof.
+
 ## Mot de passe oublié
 
 Ces règles sont des **choix faits sans l'avis de l'équipe : ils pourront être modifiés**.

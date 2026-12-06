@@ -14,6 +14,7 @@ import { doitChoisirClasse } from "./classes.js";
 import { monterBanniere } from "./banniere-session.js";
 import { afficherPastilleSession } from "./pastille-session.js";
 import { creerIllustration } from "./illustration.js";
+import "./bandeau-hors-ligne.js";
 
 const ACCUEIL = "../index.html";
 const zone = document.getElementById("zone-compte");

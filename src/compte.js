@@ -18,6 +18,7 @@ import { afficherReprise } from "./accueil-parcours.js";
 import { monterBanniere } from "./banniere-session.js";
 import { afficherPastilleSession } from "./pastille-session.js";
 import { creerIllustration } from "./illustration.js";
+import "./bandeau-hors-ligne.js";
 
 // L'exo demandé par l'élève, par exemple index.html?exo=html/vanilla/04
 const retour = pageRetour(new URLSearchParams(location.search).get("exo"));
