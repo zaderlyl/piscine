@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { CLASSES, libelleClasse, doitChoisirClasse } from "./classes.js";
+import { CLASSES, libelleClasse, libelleAnnee, doitChoisirClasse } from "./classes.js";
 
 test("12 classes, les mêmes que le serveur", () => {
   const php = readFileSync(new URL("../api/classes.php", import.meta.url), "utf8");
@@ -13,6 +13,13 @@ test("12 classes, les mêmes que le serveur", () => {
 test("le libellé donne la promo, le TD et le TP", () => {
   assert.equal(libelleClasse("MMI2-B1"), "MMI2 · TD B · TP B1");
   assert.equal(libelleClasse("MMI1-A2"), "MMI1 · TD A · TP A2");
+});
+
+test("l'année se déduit de la promo", () => {
+  assert.equal(libelleAnnee("MMI1-A2"), "1re année");
+  assert.equal(libelleAnnee("MMI2-B1"), "2e année");
+  assert.equal(libelleAnnee("MMI3-A1"), "3e année");
+  assert.equal(libelleAnnee(null), "");
 });
 
 test("seul un élève sans classe doit la choisir", () => {

@@ -12,7 +12,7 @@ import {
 } from "./compte-api.js";
 import { definirCompteCourant } from "./espace-compte.js";
 import { repriseAProposer, reprendre, refuserReprise } from "./reprise.js";
-import { libelleClasse, doitChoisirClasse, remplirListeClasses } from "./classes.js";
+import { libelleAnnee, doitChoisirClasse, remplirListeClasses } from "./classes.js";
 import { estLocal } from "./verrou.js";
 import { afficherReprise } from "./accueil-parcours.js";
 
@@ -116,8 +116,9 @@ function afficherConnecte(utilisateur) {
   document.getElementById("menu-profil").textContent = utilisateur.prenom.charAt(0).toUpperCase();
   afficherReprise(utilisateur);
   const ligne = document.getElementById("classe-actuelle");
-  ligne.textContent = utilisateur.classe ? `Classe : ${libelleClasse(utilisateur.classe)}` : "";
-  ligne.hidden = !utilisateur.classe;
+  // « 1re année · Piscine MMI » (la classe complète est sur la page Compte)
+  ligne.textContent = [libelleAnnee(utilisateur.classe), "Piscine MMI"].filter(Boolean).join(" · ");
+  ligne.hidden = false;
   document.getElementById("lien-admin").hidden = utilisateur.role !== "admin";
   afficherEtat("connecte");
 }

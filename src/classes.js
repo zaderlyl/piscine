@@ -11,6 +11,13 @@ export function libelleClasse(classe) {
   return `${promo} · TD ${tp[0]} · TP ${tp}`;
 }
 
+// « MMI1-A2 » → « 1re année » ; vide si la promo est inconnue
+export function libelleAnnee(classe) {
+  const annee = Number(/^MMI(\d)-/.exec(classe ?? "")?.[1]);
+  if (!annee) return "";
+  return `${annee}${annee === 1 ? "re" : "e"} année`;
+}
+
 // Un élève sans classe (compte créé avant cet ajout) doit la choisir avant de continuer.
 // Les profs n'en ont pas. « null » exactement : une ancienne API, qui ne l'envoie pas, ne bloque rien.
 export function doitChoisirClasse(utilisateur) {
