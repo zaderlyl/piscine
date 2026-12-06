@@ -2281,6 +2281,15 @@ body:not(.verrouille) > #verrou {
   color: var(--accent);
 }
 
+/* Illustration d'un écran « indisponible » (voir illustration.js) */
+.illustration {
+  display: block;
+  width: 200px;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto 8px;
+}
+
 #verrou button {
   border: 1px solid var(--bordure);
   background: var(--fond-panneau);

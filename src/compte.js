@@ -17,6 +17,7 @@ import { estLocal } from "./verrou.js";
 import { afficherReprise } from "./accueil-parcours.js";
 import { monterBanniere } from "./banniere-session.js";
 import { afficherPastilleSession } from "./pastille-session.js";
+import { creerIllustration } from "./illustration.js";
 
 // L'exo demandé par l'élève, par exemple index.html?exo=html/vanilla/04
 const retour = pageRetour(new URLSearchParams(location.search).get("exo"));
@@ -331,6 +332,7 @@ if (!disponible) {
   const local = estLocal(location.hostname);
   document.getElementById("indisponible-local").hidden = !local;
   document.getElementById("indisponible-bloque").hidden = local;
+  document.getElementById("indisponible").prepend(creerIllustration());
   afficherEtat("indisponible");
 } else {
   // Le serveur a répondu : on sait qui est connecté, ou que personne ne l'est
