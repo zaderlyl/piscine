@@ -50,6 +50,21 @@ export async function chargerListeExos() {
   }
 }
 
+// Retire les raccourcis Emmet débloqués du compte courant. Renvoie leur nombre.
+export function retirerEmmet(stockage = null) {
+  const s = obtenirStockage(stockage);
+  if (!s) return 0;
+  let nombre = 0;
+  try {
+    const liste = JSON.parse(s.getItem(CLE_EMMET));
+    nombre = Array.isArray(liste) ? liste.length : 0;
+    s.removeItem(CLE_EMMET);
+  } catch {
+    // stockage illisible ou bloqué : rien à retirer
+  }
+  return nombre;
+}
+
 export function exoSuivant(exo, liste) {
   const position = liste.indexOf(exo);
   return position === -1 ? null : (liste[position + 1] ?? null);

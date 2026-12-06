@@ -2904,7 +2904,8 @@ a.secondaire {
   margin-top: 0;
 }
 
-#mon-compte #msg-progression {
+#mon-compte #msg-progression,
+#mon-compte #msg-reglages {
   margin: 12px 0 0;
   font-size: 14px;
 }

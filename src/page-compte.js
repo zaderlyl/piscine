@@ -4,12 +4,29 @@ import { quiEstConnecte, changerClasse, demanderNouveauCode, seDeconnecter } fro
 import { definirCompteCourant } from "./espace-compte.js";
 import { libelleClasse, remplirListeClasses } from "./classes.js";
 import { monterProgressionUi } from "./progression-ui.js";
+import { retirerEmmet } from "./progression.js";
 
 const ACCUEIL = "../index.html";
 const message = document.getElementById("message");
 const formClasse = document.getElementById("form-classe");
 const formNouveauCode = document.getElementById("form-nouveau-code");
 remplirListeClasses(formClasse.elements.classe);
+
+// Petite confirmation sous les réglages, qui disparaît seule
+const msgReglages = document.getElementById("msg-reglages");
+let minuteurReglages = null;
+function annoncerReglage(texte) {
+  msgReglages.textContent = texte;
+  msgReglages.classList.remove("cache");
+  clearTimeout(minuteurReglages);
+  minuteurReglages = setTimeout(() => msgReglages.classList.add("cache"), 4000);
+}
+
+document.getElementById("btn-retirer-emmet").addEventListener("click", () => {
+  if (!confirm("Retirer les raccourcis Emmet débloqués ?")) return;
+  const nombre = retirerEmmet();
+  annoncerReglage(nombre ? `${nombre} raccourci(s) Emmet retiré(s).` : "Aucun raccourci Emmet n'était débloqué.");
+});
 
 // Thème : « auto » suit le système ; sinon « sombre » ou « clair » (appliqué par theme-init.js)
 const choixTheme = document.getElementById("choix-theme");
