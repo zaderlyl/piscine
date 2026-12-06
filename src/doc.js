@@ -1,6 +1,6 @@
 import { marked } from "https://esm.sh/marked@12.0.2";
 
-const SECTION_DOC = ["Énoncé", "Cours", "Indice"];
+const SECTION_DOC = ["Énoncé", "Cours"];
 // Sections de l'énoncé affichées à la suite, sous l'énoncé lui-même
 const SECTIONS_ENONCE = ["Méthode", "Résultat"];
 
@@ -41,6 +41,17 @@ export function afficherPanneauDoc(exo, panneau, barreOnglets, sectionInitiale =
         const contenu = document.createElement("div");
         contenu.innerHTML = marked.parse(exo[section].trim());
         panneau.append(titre, contenu);
+      }
+      if (exo["Indice"]) {
+        // Repliable : l'élève ne le voit que s'il l'ouvre
+        const indice = document.createElement("details");
+        indice.className = "indice-exo";
+        const resume = document.createElement("summary");
+        resume.textContent = "Indice";
+        const contenu = document.createElement("div");
+        contenu.innerHTML = marked.parse(exo["Indice"].trim());
+        indice.append(resume, contenu);
+        panneau.append(indice);
       }
       panneau.prepend(creerEnTete());
     }
