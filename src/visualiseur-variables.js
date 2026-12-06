@@ -149,8 +149,9 @@ export function afficherVariables(analyse, balisePresente = true) {
     type.className = "type";
 
     const etat = document.createElement("small");
+    // « utilisée » : la variable est lue plus loin dans le code
     etat.textContent =
-      (variable.connectee ? "connectée" : "non connectée") + " · ligne " + variable.ligne;
+      (variable.connectee ? "utilisée" : "jamais utilisée") + " · ligne " + variable.ligne;
 
     carte.append(nom, " = ", valeur, type, " ", etat);
     panneau.append(carte);
