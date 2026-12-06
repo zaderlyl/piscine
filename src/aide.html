@@ -41,12 +41,16 @@
     <h1>Aide</h1>
     <span id="pastille-session" hidden><span class="point"></span>Session ouverte</span>
   </header>
-  <main id="bientot">
-    <h2>Bientôt disponible</h2>
-    <p>Cette page rassemblera des cours pour t'aider à avancer dans les exos. Elle arrive après le pilote.</p>
+  <main id="aide">
+    <nav id="modules-aide" aria-label="Modules"></nav>
+    <p class="aide-intro">Des sites pour t'aider, par module. Ils s'ouvrent ici, dans l'application.</p>
+    <ul id="sites-aide" aria-label="Sites d'aide"></ul>
+    <iframe id="cadre-aide" title="Site d'aide" sandbox="allow-scripts allow-same-origin allow-forms" referrerpolicy="no-referrer" hidden></iframe>
+    <p id="choix-aide">Choisis un site dans la liste.</p>
   </main>
   <!-- compte-exos.js y écrit le compte connecté ; la page ne l'affiche pas -->
   <div id="zone-compte" class="cache"></div>
   <script type="module" src="compte-exos.js"></script>
+  <script type="module" src="aide.js"></script>
 </body>
 </html>
