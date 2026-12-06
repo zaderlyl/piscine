@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" role="img" aria-label="Un plongeoir">
+  <style>
+    .a { stroke: #0e7c9b; }
+    .af { fill: #0e7c9b; }
+    .d { fill: #cfe8ef; }
+    .t { fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+    @media (prefers-color-scheme: dark) {
+      .a { stroke: #f2f2f3; }
+      .af { fill: #f2f2f3; }
+      .d { fill: #3a3a40; }
+    }
+  </style>
+  <rect class="d" x="20" y="124" width="200" height="22" rx="8"/>
+  <path class="t a" d="M20 126c20-10 40 10 60 0s40 10 60 0 40 10 60 0 20 4 20 4"/>
+  <path class="t a" d="M60 124V50M60 124h26"/>
+  <path class="t a" d="M60 50h110"/>
+  <path class="t a" d="M72 78h-12M72 100H60"/>
+</svg>
