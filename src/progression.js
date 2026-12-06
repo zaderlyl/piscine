@@ -39,9 +39,12 @@ export function marquerReussi(exo, stockage = null) {
   if (typeof window !== "undefined") window.dispatchEvent(new Event("piscine:reussite"));
 }
 
+// Adresse relative à ce fichier, pas à la page : l'accueil (racine) et les pages de src/ s'en servent
+const LISTE_EXOS = new URL("../exos/index.json", import.meta.url).href;
+
 export async function chargerListeExos() {
   try {
-    const reponse = await fetch("../exos/index.json");
+    const reponse = await fetch(LISTE_EXOS);
     return await reponse.json();
   } catch {
     console.warn(
