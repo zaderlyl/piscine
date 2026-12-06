@@ -1228,6 +1228,11 @@ body.page-parcours {
   margin-left: 0;
 }
 
+/* Accueil : la pastille est à droite de la barre, comme dans la maquette */
+body.page-acces #barre-parcours #pastille-session {
+  margin-left: auto;
+}
+
 /* Pages pas encore faites (Progression, Aide) : une carte « Bientôt disponible » */
 #bientot {
   max-width: 480px;
@@ -1541,7 +1546,9 @@ body.page-acces:not(.app-connectee) #barre-parcours {
   display: none;
 }
 
+/* Accueil connecté : la bannière, les tuiles et les modules ont la même largeur (celle de la page, au plus ceci) */
 body.app-connectee {
+  --largeur-accueil: 1600px;
   padding: 0 0 0 96px;
 }
 
@@ -1581,12 +1588,13 @@ body.app-connectee main {
 
 /* Carte « Reprendre où tu en étais » : orange, comme la carte de l'exo en cours sur la page Exos */
 .app-connectee .carte-reprise {
+  box-sizing: border-box; /* même largeur que les tuiles et les modules en dessous */
   display: grid;
   grid-template-columns: 1fr auto;
   column-gap: 24px;
   row-gap: 6px;
   align-items: center;
-  max-width: 1100px;
+  max-width: var(--largeur-accueil);
   margin-top: 24px;
   padding: 24px 28px;
   border-radius: var(--rayon-carte);
@@ -1640,7 +1648,7 @@ body.app-connectee main {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 16px;
-  max-width: 1100px;
+  max-width: var(--largeur-accueil);
   margin-top: 16px;
 }
 
@@ -1686,7 +1694,7 @@ body.app-connectee main {
 
 /* « Les modules » : une grille de cartes, le module en cours en avant, les autres éteintes */
 .app-connectee #modules-accueil {
-  max-width: 1100px;
+  max-width: var(--largeur-accueil);
   margin-top: 32px;
 }
 
