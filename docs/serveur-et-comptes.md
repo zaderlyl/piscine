@@ -108,7 +108,7 @@ Ces règles sont des **choix faits sans l'avis de l'équipe : ils pourront être
 
 Toutes les pages du site ([src/compte-exos.js](../src/compte-exos.js)) renvoient à l'accueil une personne non connectée. **La session de cours n'est exigée que sur la page d'un exo** (`src/index.html`, marquée `data-session="requise"`) : sans elle, on est renvoyé à l'accueil, puis ramené sur l'exo après le code. Exos, Practice, Aide et Compte s'ouvrent sans session ; Exos montre la même bannière que l'accueil. Connectée, la personne voit son prénom et « Se déconnecter » en bas de page.
 
-Les pages du menu : **Accueil**, **Exos** (`src/exos.html`, la frise des exos), **Practice** (`src/practice.html`, exos d'entraînement, pas encore faits), **Aide**.
+Les pages du menu : **Accueil**, **Exos** (`src/exos.html`, la frise des exos), **Practice** (`src/practice.html`, voir « Refaire un exo non validé » plus bas), **Aide**.
 
 Le but est qu'un élève **ne perde pas son avancement** pour avoir travaillé sans compte.
 
@@ -116,6 +116,15 @@ Le but est qu'un élève **ne perde pas son avancement** pour avoir travaillé s
 - **Ce n'est pas une protection** : les exos sont des fichiers publics, et ce contrôle se fait dans le navigateur. Les données, elles, sont protégées par l'API.
 - « Ce n'est pas moi » et « Se déconnecter » **n'effacent pas** les données gardées dans le navigateur, mais le compte suivant ne les voit pas et ne les reçoit pas.
 - Un élève qui a oublié son mot de passe n'est pas bloqué : voir « Mot de passe oublié ».
+
+### Refaire un exo non validé
+
+Après un « Pas bon » en échange PTP, un exo reste « non validé » et se refait en **entraînement**, sans effet sur la progression (voir le README, « Après "Pas bon" »). Ces choix sont **faits sans l'avis de l'équipe : ils pourront être modifiés**.
+
+- La page **Practice** ([src/practice.js](../src/practice.js)) liste **seulement les exos non validés**, dans l'ordre du programme, avec un bouton « Refaire » (`index.html?exo=…&entrainement=oui`). Un exo déjà refait avec succès est marqué « Réussi en entraînement ✓ ». Sans exo à refaire, la page le dit.
+- Sur la frise **Exos**, la carte d'un exo non validé garde son badge et gagne un lien « Refaire en entraînement » ; la tuile « À refaire » de l'accueil mène à Practice.
+- La liste vient de la copie gardée dans le navigateur par la page d'un exo (`piscine-ptp-echecs`, avec `nonValides` et `entraines`), qui est mise à jour par le serveur. **Un exo non validé n'apparaît donc sur Practice qu'après être passé par la page d'un exo** sur ce navigateur. Un poste neuf ne voit rien tant qu'un exo n'y a pas été ouvert.
+- Les variantes aléatoires d'exos (#172) ne sont pas faites.
 
 ## Sessions de cours et panneau admin
 
