@@ -3219,6 +3219,81 @@ a.secondaire {
   line-height: 1.5;
 }
 
+/* Section « Mes échanges » de la page Compte (voir mes-echanges.js) */
+.liste-echanges {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.liste-echanges[hidden],
+.echanges-vide[hidden],
+.echanges-erreur[hidden],
+#echanges-chargement[hidden] {
+  display: none;
+}
+
+.echange {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 12px 16px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-champ);
+  background: var(--fond-releve);
+  font-size: 14px;
+}
+
+.echange-exo {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex: 1 1 200px;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.echange-numero {
+  color: var(--texte-secondaire);
+  font-weight: 700;
+}
+
+.echange-phrase,
+.echange-date {
+  color: var(--texte-secondaire);
+}
+
+.echange-resultat {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.echange-resultat.valide {
+  color: var(--succes);
+}
+
+.echange-resultat.pas-valide {
+  color: var(--danger);
+}
+
+.echanges-vide,
+.echanges-erreur {
+  text-align: center;
+}
+
+.echanges-vide p,
+.echanges-erreur p {
+  margin: 0 0 12px;
+  color: var(--texte-secondaire);
+  font-size: 14px;
+}
+
 .carte-compte dl {
   display: grid;
   gap: 8px;

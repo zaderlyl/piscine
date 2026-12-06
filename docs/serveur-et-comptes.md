@@ -266,6 +266,7 @@ Toutes les réponses sont en JSON. En cas d'échec, `erreur` contient un message
 | `api/progression.php` | `POST` `{ utilisateur?, progression }` | `200` `{ ok, ignorees, utilisateur, progression }` | `400` liste absente ou trop longue, `401` personne n'est connecté, `409` liste destinée à un autre compte |
 | `api/seance.php` | `POST` `{ utilisateur, action }` : `etat`, `rejoindre` (`code`), et pour l'admin `ouvrir` (`salle`, facultative), `fermer`, `annuler_echange` (`echange`) | `200` `{ ok, acces, ouverte, salle, seance }` | `400` code refusé, `401`, `403` réservé à l'admin, `409` autre compte, `429` trop d'essais |
 | `api/comptes.php` | `POST` `{ utilisateur, action }` : `liste`, `supprimer` (`compte`, `mot_de_passe`) | `200` `{ ok, comptes }` | `400`, `401`, `403` pas admin ou mot de passe incorrect, `404` compte déjà supprimé, `409` autre compte, `429` trop d'essais |
+| `api/ptp-historique.php` | `GET` (`?utilisateur=` facultatif) | `200` `{ utilisateur, echanges: [{ exo, role, verdict, termine_le }] }` (échanges terminés, du plus récent au plus ancien, 50 au maximum ; `role` : `corrige` ou `correcteur` ; jamais de nom d'un autre élève) | `400` identifiant invalide, `401` personne n'est connecté, `409` liste destinée à un autre compte |
 
 Les échanges PTP passent par `api/ptp.php`, décrit en tête du fichier.
 
@@ -315,7 +316,7 @@ Les deux scripts du mot de passe oublié suivent la même règle (5 échecs en 1
 - Elle dure **24 h** à partir de la saisie du mot de passe, vérifiées aussi par le serveur.
 - Cookie `piscine_session` : `HttpOnly`, `SameSite=Lax`, `Secure` en HTTPS seulement (pour que le développement local en HTTP marche), et limité au dossier de l'application.
 - L'identifiant de session change à la connexion.
-- Un compte supprimé ou désactivé perd sa session à son prochain appel de `moi.php`, `progression.php`, `classe.php`, `nouveau-code.php`, `ptp.php`, `seance.php` ou `comptes.php`. **Tout script réservé aux connectés doit faire la même vérification**, avec `compteConnecte($pdo)` de `api/session.php`.
+- Un compte supprimé ou désactivé perd sa session à son prochain appel de `moi.php`, `progression.php`, `classe.php`, `nouveau-code.php`, `ptp.php`, `ptp-historique.php`, `seance.php` ou `comptes.php`. **Tout script réservé aux connectés doit faire la même vérification**, avec `compteConnecte($pdo)` de `api/session.php`.
 
 Limites sur le serveur partagé de l'IUT :
 
