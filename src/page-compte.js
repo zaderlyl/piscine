@@ -1,6 +1,15 @@
 // Page Compte (src/compte.html) : ce que l'élève peut faire de son compte, à un seul endroit.
 // La vérification de l'accès (verrou) est faite par compte-exos.js, comme sur les autres pages.
-import { quiEstConnecte, changerClasse, demanderNouveauCode, seDeconnecter } from "./compte-api.js";
+import {
+  quiEstConnecte,
+  changerClasse,
+  modifierProfil,
+  changerMotDePasse,
+  supprimerMonCompte,
+  verifierConfirmation,
+  demanderNouveauCode,
+  seDeconnecter,
+} from "./compte-api.js";
 import { definirCompteCourant } from "./espace-compte.js";
 import { libelleClasse, remplirListeClasses } from "./classes.js";
 import { monterProgressionUi } from "./progression-ui.js";
@@ -9,6 +18,9 @@ import { retirerEmmet, effacerBrouillons } from "./progression.js";
 const ACCUEIL = "../index.html";
 const message = document.getElementById("message");
 const formClasse = document.getElementById("form-classe");
+const formIdentite = document.getElementById("form-identite");
+const formMotDePasse = document.getElementById("form-mot-de-passe");
+const formSuppression = document.getElementById("form-suppression");
 const formNouveauCode = document.getElementById("form-nouveau-code");
 remplirListeClasses(formClasse.elements.classe);
 
@@ -115,8 +127,27 @@ function afficherInfos(utilisateur) {
   document.getElementById("ligne-classe").hidden = !aUneClasse;
   // La classe ne concerne que les élèves
   document.getElementById("section-classe").hidden = utilisateur.role !== "eleve";
+  // Le compte admin ne se supprime pas d'ici
+  document.getElementById("section-suppression").hidden = utilisateur.role === "admin";
   formClasse.elements.classe.value = utilisateur.classe ?? "";
+  document.getElementById("menu-profil").textContent = utilisateur.prenom.charAt(0).toUpperCase();
+  remplirIdentite(utilisateur);
 }
+
+// Le formulaire reprend les valeurs du compte ; le mot de passe n'apparaît que si l'e-mail change
+function remplirIdentite(utilisateur) {
+  formIdentite.elements.prenom.value = utilisateur.prenom;
+  formIdentite.elements.nom.value = utilisateur.nom;
+  formIdentite.elements.email.value = utilisateur.email ?? "";
+  formIdentite.elements.mot_de_passe.value = "";
+  montrerMotDePasseIdentite();
+}
+
+function montrerMotDePasseIdentite() {
+  const change = formIdentite.elements.email.value.trim().toLowerCase() !== (utilisateur.email ?? "").toLowerCase();
+  document.getElementById("ligne-mdp-identite").hidden = !change;
+}
+formIdentite.elements.email.addEventListener("input", montrerMotDePasseIdentite);
 
 const { utilisateur: depart } = await quiEstConnecte();
 if (!depart) {
@@ -131,6 +162,53 @@ function revenirALaConnexion() {
   definirCompteCourant(null);
   location.assign(ACCUEIL);
 }
+
+surEnvoi(formIdentite, async (champs) => {
+  const resultat = await modifierProfil(utilisateur.id, champs);
+  if (resultat.ok) {
+    utilisateur = resultat.utilisateur;
+    afficherInfos(utilisateur);
+    afficherMessage("Informations enregistrées.");
+  } else if (resultat.autreCompte) {
+    location.reload();
+  } else if (resultat.deconnecte) {
+    revenirALaConnexion();
+  } else if (!afficherErreurs(formIdentite, resultat.erreurs)) {
+    afficherMessage(resultat.erreur);
+  }
+});
+
+surEnvoi(formMotDePasse, async ({ ancien_mot_de_passe, nouveau_mot_de_passe, confirmation }) => {
+  const differences = verifierConfirmation(nouveau_mot_de_passe, confirmation);
+  if (differences.confirmation) {
+    afficherErreurs(formMotDePasse, differences);
+    return;
+  }
+  const resultat = await changerMotDePasse(utilisateur.id, ancien_mot_de_passe, nouveau_mot_de_passe);
+  if (resultat.ok) {
+    formMotDePasse.reset();
+    afficherMessage("Mot de passe changé.");
+  } else if (resultat.autreCompte) {
+    location.reload();
+  } else if (resultat.deconnecte) {
+    revenirALaConnexion();
+  } else if (!afficherErreurs(formMotDePasse, resultat.erreurs)) {
+    afficherMessage(resultat.erreur);
+  }
+});
+
+surEnvoi(formSuppression, async ({ confirmation, mot_de_passe }) => {
+  const resultat = await supprimerMonCompte(utilisateur.id, mot_de_passe, confirmation);
+  if (resultat.ok) {
+    revenirALaConnexion();
+  } else if (resultat.autreCompte) {
+    location.reload();
+  } else if (resultat.deconnecte) {
+    revenirALaConnexion();
+  } else if (!afficherErreurs(formSuppression, resultat.erreurs)) {
+    afficherMessage(resultat.erreur);
+  }
+});
 
 surEnvoi(formClasse, async ({ classe }) => {
   const resultat = await changerClasse(utilisateur.id, classe);

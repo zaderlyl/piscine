@@ -104,6 +104,52 @@ export async function changerClasse(utilisateur, classe, fetcher) {
   return { ...echec(reponse), deconnecte: reponse?.statut === 401, autreCompte: reponse?.statut === 409 };
 }
 
+// Modifie le prénom, le nom et l'e-mail du compte « utilisateur » : { ok: true, utilisateur } ou un échec.
+// Le mot de passe n'est nécessaire que si l'e-mail change. Mêmes « deconnecte » et « autreCompte »
+// que changerClasse.
+export async function modifierProfil(utilisateur, { prenom, nom, email, mot_de_passe }, fetcher) {
+  const reponse = await appelerApi(
+    "profil.php",
+    { methode: "POST", corps: { utilisateur, prenom, nom, email, mot_de_passe } },
+    fetcher,
+  );
+  if (reponse?.statut === 200 && reponse.donnees.utilisateur) {
+    return { ok: true, utilisateur: reponse.donnees.utilisateur };
+  }
+  return { ...echec(reponse), deconnecte: reponse?.statut === 401, autreCompte: reponse?.statut === 409 && !reponse.donnees.erreurs };
+}
+
+// Change le mot de passe du compte « utilisateur » : { ok: true } ou un échec, avec les mêmes
+// « deconnecte » et « autreCompte » que changerClasse.
+export async function changerMotDePasse(utilisateur, ancienMotDePasse, nouveauMotDePasse, fetcher) {
+  const reponse = await appelerApi(
+    "mot-de-passe.php",
+    {
+      methode: "POST",
+      corps: {
+        utilisateur,
+        ancien_mot_de_passe: ancienMotDePasse,
+        nouveau_mot_de_passe: nouveauMotDePasse,
+      },
+    },
+    fetcher,
+  );
+  if (reponse?.statut === 200 && reponse.donnees.ok === true) return { ok: true };
+  return { ...echec(reponse), deconnecte: reponse?.statut === 401, autreCompte: reponse?.statut === 409 };
+}
+
+// Supprime le compte « utilisateur » et ses données : { ok: true } ou un échec, avec les mêmes
+// « deconnecte » et « autreCompte » que changerClasse.
+export async function supprimerMonCompte(utilisateur, motDePasse, confirmation, fetcher) {
+  const reponse = await appelerApi(
+    "supprimer-compte.php",
+    { methode: "POST", corps: { utilisateur, mot_de_passe: motDePasse, confirmation } },
+    fetcher,
+  );
+  if (reponse?.statut === 200 && reponse.donnees.ok === true) return { ok: true };
+  return { ...echec(reponse), deconnecte: reponse?.statut === 401, autreCompte: reponse?.statut === 409 };
+}
+
 export async function seDeconnecter(fetcher) {
   const reponse = await appelerApi("deconnexion.php", { methode: "POST" }, fetcher);
   return reponse?.statut === 200 ? { ok: true } : echec(reponse);

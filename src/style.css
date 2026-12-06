@@ -2904,6 +2904,11 @@ a.secondaire {
   margin-top: 0;
 }
 
+#section-suppression button[type="submit"] {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
 #mon-compte #msg-progression,
 #mon-compte #msg-reglages {
   margin: 12px 0 0;
