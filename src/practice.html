@@ -41,12 +41,15 @@
     <h1>Practice</h1>
     <span id="pastille-session" hidden><span class="point"></span>Session ouverte</span>
   </header>
-  <main id="bientot">
-    <h2>Bientôt disponible</h2>
-    <p>Cette page proposera des exos d'entraînement pour t'exercer. Elle arrive après le pilote.</p>
+  <main id="practice">
+    <h2>Exos à refaire</h2>
+    <p class="aide-practice">Ces exos n'ont pas été validés après un échange. Tu peux les refaire en entraînement : ta progression ne change pas.</p>
+    <ul id="liste-a-refaire"></ul>
+    <p id="rien-a-refaire" hidden>Aucun exo à refaire pour le moment.</p>
   </main>
   <!-- compte-exos.js y écrit le compte connecté ; la page ne l'affiche pas -->
   <div id="zone-compte" class="cache"></div>
   <script type="module" src="compte-exos.js"></script>
+  <script type="module" src="practice.js"></script>
 </body>
 </html>

@@ -38,6 +38,17 @@ export function lireNonValides(compte) {
   return [];
 }
 
+// Les exos « non validés » déjà refaits avec succès en entraînement (même copie que ci-dessus).
+export function lireEntraines(compte) {
+  try {
+    const { entraines } = JSON.parse(localStorage.getItem(cleLocale("piscine-ptp-echecs", compte)));
+    if (Array.isArray(entraines)) return entraines;
+  } catch {
+    // rien d'enregistré ou stockage bloqué
+  }
+  return [];
+}
+
 // Le titre d'un exo, ou une chaîne vide si son fichier ne répond pas
 export async function chargerTitre(id, chemin = "../exos") {
   try {
