@@ -4,12 +4,65 @@ import { quiEstConnecte, changerClasse, demanderNouveauCode, seDeconnecter } fro
 import { definirCompteCourant } from "./espace-compte.js";
 import { libelleClasse, remplirListeClasses } from "./classes.js";
 import { monterProgressionUi } from "./progression-ui.js";
+import { retirerEmmet, effacerBrouillons } from "./progression.js";
 
 const ACCUEIL = "../index.html";
 const message = document.getElementById("message");
 const formClasse = document.getElementById("form-classe");
 const formNouveauCode = document.getElementById("form-nouveau-code");
 remplirListeClasses(formClasse.elements.classe);
+
+// Petite confirmation sous les réglages, qui disparaît seule
+const msgReglages = document.getElementById("msg-reglages");
+let minuteurReglages = null;
+function annoncerReglage(texte) {
+  msgReglages.textContent = texte;
+  msgReglages.classList.remove("cache");
+  clearTimeout(minuteurReglages);
+  minuteurReglages = setTimeout(() => msgReglages.classList.add("cache"), 4000);
+}
+
+document.getElementById("btn-retirer-emmet").addEventListener("click", () => {
+  if (!confirm("Retirer les raccourcis Emmet débloqués ?")) return;
+  const nombre = retirerEmmet();
+  annoncerReglage(nombre ? `${nombre} raccourci(s) Emmet retiré(s).` : "Aucun raccourci Emmet n'était débloqué.");
+});
+
+document.getElementById("btn-effacer-brouillons").addEventListener("click", () => {
+  if (!confirm("Effacer tous tes brouillons ? Cette action est définitive. Ta progression est gardée.")) return;
+  const nombre = effacerBrouillons();
+  annoncerReglage(nombre ? `${nombre} brouillon(s) effacé(s).` : "Aucun brouillon à effacer.");
+});
+
+// Thème : « auto » suit le système ; sinon « sombre » ou « clair » (appliqué par theme-init.js)
+const choixTheme = document.getElementById("choix-theme");
+choixTheme.value = document.documentElement.dataset.theme ?? "auto";
+choixTheme.addEventListener("change", () => {
+  const theme = choixTheme.value;
+  try {
+    if (theme === "auto") localStorage.removeItem("piscine-theme");
+    else localStorage.setItem("piscine-theme", theme);
+  } catch {
+    // stockage bloqué : le choix vaut pour cette page seulement
+  }
+  if (theme === "auto") delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = theme;
+});
+
+// Taille du texte de l'éditeur : « normale » (celle de la page), « petite », « grande » ou « tres-grande »
+const choixTaille = document.getElementById("choix-taille-code");
+choixTaille.value = document.documentElement.dataset.tailleCode ?? "normale";
+choixTaille.addEventListener("change", () => {
+  const taille = choixTaille.value;
+  try {
+    if (taille === "normale") localStorage.removeItem("piscine-taille-code");
+    else localStorage.setItem("piscine-taille-code", taille);
+  } catch {
+    // stockage bloqué : le choix ne sera pas gardé
+  }
+  if (taille === "normale") delete document.documentElement.dataset.tailleCode;
+  else document.documentElement.dataset.tailleCode = taille;
+});
 
 // Les messages sont toujours écrits avec textContent : jamais de HTML venant du serveur ou du compte.
 function afficherMessage(texte = "") {

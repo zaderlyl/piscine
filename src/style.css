@@ -22,7 +22,7 @@
 
 /* ---- Thèmes sombre et clair ----
    Mêmes noms et mêmes valeurs que la collection « Thème » de la maquette Figma. Sombre par défaut ;
-   le thème clair s'applique quand le système est en mode clair (prefers-color-scheme). */
+   le thème clair s'applique quand le système est en mode clair (prefers-color-scheme) ou si l'élève le choisit. */
 :root {
   /* Sombre : « Thème Noir » de la maquette */
   --fond-app: #0a0a0a;
@@ -58,9 +58,35 @@
   --rayon-carte: 16px;
 }
 
-/* Clair : « Page d'exo – Piscine (clair) » de la maquette, quand le système est en mode clair */
+/* Clair : « Page d'exo – Piscine (clair) » de la maquette. Il s'applique quand le système est en mode
+   clair, sauf si l'élève a choisi le thème sombre (page Compte : data-theme sur <html>, voir theme-init.js).
+   Les deux blocs ci-dessous ont les mêmes valeurs : à garder identiques. */
+:root[data-theme="clair"] {
+  --fond-app: #e4edee;
+  --fond-menu: #e4edee;
+  --fond-panneau: #fbfaf6;
+  --fond-releve: #eef3f3;
+  --fond-editeur: #fbfaf6;
+  --fond-barre-code: #e4edee;
+  --bordure: #c3d5d8;
+  --texte: #10303a;
+  --texte-secondaire: #4f6e78;
+  --texte-discret: #86a0a6;
+  --accent: #0e7c9b;
+  --sur-accent: #ffffff;
+  --accent-doux: #cfe8ef;
+  --succes: #2e8b57;
+  --danger: #c2412d;
+  --ombre: rgba(16, 48, 58, 0.18);
+  --code-balise: #0e7c9b;
+  --code-chaine: #2e8b57;
+  --code-nombre: #b4541c;
+  --code-fonction: #1d6fa5;
+  --schema-couleurs: light;
+}
+
 @media (prefers-color-scheme: light) {
-  :root {
+  :root:not([data-theme]) {
     --fond-app: #e4edee;
     --fond-menu: #e4edee;
     --fond-panneau: #fbfaf6;
@@ -84,6 +110,11 @@
     --schema-couleurs: light;
   }
 }
+
+/* Taille du texte de l'éditeur (page Compte) ; sans choix, celle de la page */
+:root[data-taille-code="petite"] { --taille-code: 13px; }
+:root[data-taille-code="grande"] { --taille-code: 18px; }
+:root[data-taille-code="tres-grande"] { --taille-code: 22px; }
 
 body {
   margin: 0;
@@ -272,6 +303,7 @@ body {
 
 .cm-editor {
   height: 100%;
+  font-size: var(--taille-code, 1em); /* réglage de la page Compte */
 }
 
 .cm-gutters {
@@ -2872,7 +2904,8 @@ a.secondaire {
   margin-top: 0;
 }
 
-#mon-compte #msg-progression {
+#mon-compte #msg-progression,
+#mon-compte #msg-reglages {
   margin: 12px 0 0;
   font-size: 14px;
 }
