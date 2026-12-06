@@ -131,6 +131,21 @@
       <p id="msg-progression" class="cache" role="status"></p>
     </section>
 
+    <!-- Rempli par mes-echanges.js ; caché pour les comptes qui ne sont pas des élèves -->
+    <section id="section-echanges" class="carte-compte" hidden>
+      <h2>Mes échanges</h2>
+      <p class="aide">Les corrections faites avec tes camarades : celles de tes exos, et celles que tu as faites. L'autre personne n'est jamais nommée.</p>
+      <p id="echanges-chargement" role="status">Chargement…</p>
+      <ul id="liste-echanges" class="liste-echanges" hidden></ul>
+      <div id="echanges-vide" class="echanges-vide" hidden>
+        <p>Aucun échange pour l'instant. Ils apparaîtront ici après une correction avec un camarade.</p>
+      </div>
+      <div id="echanges-erreur" class="echanges-erreur" role="alert" hidden>
+        <p id="echanges-erreur-texte"></p>
+        <button id="btn-echanges-reessayer" type="button" class="secondaire">Réessayer</button>
+      </div>
+    </section>
+
     <section id="section-mot-de-passe" class="carte-compte">
       <h2>Mot de passe</h2>
       <form id="form-mot-de-passe" method="post" novalidate>

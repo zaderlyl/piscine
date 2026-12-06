@@ -14,6 +14,7 @@ import { definirCompteCourant } from "./espace-compte.js";
 import { libelleClasse, remplirListeClasses } from "./classes.js";
 import { monterProgressionUi } from "./progression-ui.js";
 import { retirerEmmet, effacerBrouillons } from "./progression.js";
+import { monterEchanges } from "./mes-echanges.js";
 
 const ACCUEIL = "../index.html";
 const message = document.getElementById("message");
@@ -162,6 +163,8 @@ function revenirALaConnexion() {
   definirCompteCourant(null);
   location.assign(ACCUEIL);
 }
+
+monterEchanges({ utilisateur, quandDeconnecte: revenirALaConnexion });
 
 surEnvoi(formIdentite, async (champs) => {
   const resultat = await modifierProfil(utilisateur.id, champs);
