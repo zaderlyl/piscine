@@ -134,15 +134,16 @@ test("fusionnerProgression : accepte un tableau d'identifiants d'exercices", () 
   assert.equal(estReussi("html/vanilla/01", stockage), true);
 });
 
-test("Intégration DOM : le vrai index.html contient les éléments d'export et d'import", () => {
-  const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
+test("Intégration DOM : le vrai compte.html contient les éléments d'export et d'import", () => {
+  // L'export et l'import sont sur la page Compte (section « Ma progression »)
+  const html = readFileSync(new URL("./compte.html", import.meta.url), "utf8");
   const doc = new JSDOM(html).window.document;
-  assert.ok(doc.querySelector("#barre-progression #btn-exporter"));
-  assert.ok(doc.querySelector("#barre-progression #btn-importer"));
-  const input = doc.querySelector("#barre-progression #input-importer[type=file]");
+  assert.ok(doc.querySelector("#section-progression #btn-exporter"));
+  assert.ok(doc.querySelector("#section-progression #btn-importer"));
+  const input = doc.querySelector("#section-progression #input-importer[type=file]");
   assert.ok(input);
   assert.match(input.getAttribute("accept"), /json/);
-  assert.ok(doc.querySelector("#barre-progression #msg-progression"));
+  assert.ok(doc.querySelector("#section-progression #msg-progression"));
 });
 
 test("fusionnerProgression : un brouillon local existant n'est jamais écrasé", () => {
