@@ -2,6 +2,7 @@ import { cleLocale, lireCompteCourant } from "./espace-compte.js";
 import { appelerPtp } from "./compte-api.js";
 import { chargerExo } from "./exo.js";
 import { creerMenuNavigation, determinerEtatExo } from "./navigation.js";
+import { creerListeParcours } from "./liste-parcours.js";
 import { chargerTitre } from "./parcours-commun.js";
 import { demarrerChrono } from "./chrono.js";
 import { attendrePremiereSynchro } from "./premiere-synchro.js";
@@ -130,6 +131,23 @@ const menuNavigation = creerMenuNavigation({
   chargerTitreFn: (id) => chargerTitre(id),
 });
 
+// Liste du parcours (colonne de gauche) : elle suit le menu du haut
+const listeParcours = creerListeParcours({
+  conteneur: document.getElementById("liste-parcours"),
+  exoCourant: EXO,
+  listeExos,
+  lireProgressionFn: lireProgression,
+  lireEchecsFn: () => echecs,
+  entrainement: ENTRAINEMENT,
+  estAuteur: new URLSearchParams(location.search).has("auteur"),
+  chargerTitreFn: (id) => chargerTitre(id),
+});
+
+function mettreAJourNavigation() {
+  menuNavigation.mettreAJour();
+  listeParcours?.mettreAJour();
+}
+
 // Échanges PTP (src/ptp.js) : seulement avec un compte. Sans serveur, rien ne s'affiche.
 const compte = lireCompteCourant();
 let ptpUi = null;
@@ -160,7 +178,7 @@ function suivrePtp() {
     if (!estReussi(nom)) marquerReussi(nom);
   }
   ptpUi?.afficher();
-  menuNavigation.mettreAJour();
+  mettreAJourNavigation();
   afficherSuivant();
   afficherValider();
 }
@@ -218,7 +236,7 @@ boutonValider.addEventListener("click", async () => {
 
 // Des réussites sont arrivées du serveur (compte-exos.js)
 window.addEventListener("piscine:progression-recue", () => {
-  menuNavigation.mettreAJour();
+  mettreAJourNavigation();
   afficherSuivant();
   afficherValider();
 });
@@ -276,7 +294,7 @@ document.getElementById("titre-exo").textContent = /^\d+$/.test(numeroExo)
 function validerExo() {
   marquerReussi(EXO);
   afficherSuivant();
-  menuNavigation.mettreAJour();
+  mettreAJourNavigation();
   afficherValider();
 }
 
@@ -315,7 +333,7 @@ if (exo.type === "cours") {
     zones,
     onOuvert: () => {
       afficherSuivant();
-      menuNavigation.mettreAJour();
+      mettreAJourNavigation();
     },
   });
 } else if (panneaux.includes("depot")) {
