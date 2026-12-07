@@ -25,6 +25,15 @@
       <a class="bouton" href="../index.html">Retour à l'accueil</a>
     </section>
 
+    <!-- Trois groupes, un seul affiché à la fois (onglets-compte.js, comme la page Compte). La page décide de
+         montrer la barre : elle reste cachée tant que le panneau est refusé ou en chargement. -->
+    <nav id="onglets-compte" class="onglets-compte" role="tablist" aria-label="Rubriques du panneau" data-barre-geree-par-la-page hidden>
+      <button type="button" role="tab" id="onglet-session" data-groupe="session" aria-controls="groupe-session">Session</button>
+      <button type="button" role="tab" id="onglet-seance" data-groupe="seance" aria-controls="groupe-seance">En séance</button>
+      <button type="button" role="tab" id="onglet-comptes" data-groupe="comptes" aria-controls="groupe-comptes">Comptes</button>
+    </nav>
+
+    <div id="groupe-session" class="groupe-compte" role="tabpanel" aria-labelledby="onglet-session">
     <section id="sans-session" hidden>
       <p>Aucune session ouverte.</p>
       <label>Salle (facultatif)
@@ -40,14 +49,6 @@
       <p id="seance-code"></p>
       <p id="seance-infos" class="aide"></p>
 
-      <h2>Échanges PTP en cours</h2>
-      <p id="aucun-echange" class="aide">Aucun échange en cours.</p>
-      <ul id="liste-echanges" class="liste-admin"></ul>
-
-      <h2>Entrés dans la session</h2>
-      <p id="aucun-entre" class="aide">Personne pour le moment.</p>
-      <ul id="liste-entres" class="liste-admin"></ul>
-
       <button id="btn-fermer" class="secondaire" type="button">Fermer la session</button>
       <div id="confirmer-fermeture" hidden>
         <p>Fermer la session ? Ce code ne fonctionnera plus.</p>
@@ -55,13 +56,32 @@
         <button id="btn-annuler-fermeture" class="secondaire" type="button">Annuler</button>
       </div>
     </section>
+    </div>
 
+    <div id="groupe-seance" class="groupe-compte" role="tabpanel" aria-labelledby="onglet-seance">
+    <section id="seance-vide" hidden>
+      <p>Aucune session ouverte. Ouvre une session (onglet Session) pour voir les élèves entrés et les échanges PTP en cours.</p>
+    </section>
+
+    <section id="seance-contenu" hidden>
+      <h2>Échanges PTP en cours</h2>
+      <p id="aucun-echange" class="aide">Aucun échange en cours.</p>
+      <ul id="liste-echanges" class="liste-admin"></ul>
+
+      <h2>Entrés dans la session</h2>
+      <p id="aucun-entre" class="aide">Personne pour le moment.</p>
+      <ul id="liste-entres" class="liste-admin"></ul>
+    </section>
+    </div>
+
+    <div id="groupe-comptes" class="groupe-compte" role="tabpanel" aria-labelledby="onglet-comptes">
     <section id="comptes" hidden>
       <h2>Comptes</h2>
       <button id="btn-comptes" class="secondaire" type="button" aria-expanded="false">Voir les comptes</button>
       <p id="comptes-retour" role="status"></p>
       <ul id="liste-comptes" class="liste-admin" hidden></ul>
     </section>
+    </div>
 
     <footer id="pied" hidden>
       <a href="index.html">Voir les exos</a>
@@ -69,5 +89,6 @@
     </footer>
   </main>
   <script type="module" src="admin.js"></script>
+  <script type="module" src="onglets-compte.js"></script>
 </body>
 </html>

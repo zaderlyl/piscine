@@ -2572,7 +2572,7 @@ body.page-compte {
 
 /* Carte : l'accueil, et chaque section du panneau admin */
 .page-acces main > section,
-.page-admin main > section {
+.page-admin main section {
   padding: 32px;
   border: 1px solid var(--bordure);
   border-radius: var(--rayon-carte);
@@ -2926,8 +2926,15 @@ a.secondaire {
   max-width: 720px;
 }
 
-.page-admin main > section {
+.page-admin main > section,
+.page-admin main > .groupe-compte,
+.page-admin main > .onglets-compte {
   margin-top: 16px;
+}
+
+/* Sections d'un même onglet : un petit espace entre les cartes */
+.page-admin .groupe-compte > section {
+  margin: 0;
 }
 
 /* Panneau admin : les listes */
@@ -2980,10 +2987,6 @@ a.secondaire {
 #session-ouverte .consigne-code {
   margin: 0;
   color: var(--texte-secondaire);
-}
-
-#liste-entres + button {
-  margin-top: 24px;
 }
 
 .page-compte .lien {

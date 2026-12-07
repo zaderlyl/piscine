@@ -36,6 +36,10 @@ function afficherMessage(texte = "") {
 function afficherEtat(etat) {
   document.getElementById("chargement").hidden = true;
   for (const id of ["refus", "sans-session", "session-ouverte"]) document.getElementById(id).hidden = id !== etat;
+  // L'onglet « En séance » n'a rien à montrer tant qu'aucune session n'est ouverte
+  document.getElementById("seance-vide").hidden = etat !== "sans-session";
+  document.getElementById("seance-contenu").hidden = etat !== "session-ouverte";
+  document.getElementById("onglets-compte").hidden = etat === "refus";
   document.getElementById("pied").hidden = etat === "refus";
   document.getElementById("comptes").hidden = etat === "refus";
 }
