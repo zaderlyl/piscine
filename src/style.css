@@ -71,8 +71,8 @@
   --largeur-menu: 88px;
   --police-code: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-  --rayon-champ: 10px;
-  --rayon-carte: 16px;
+  --rayon-champ: 6px;
+  --rayon-carte: 8px;
 }
 
 /* Clair : « Page d'exo – Piscine (clair) » de la maquette. Il s'applique quand le système est en mode
@@ -1314,16 +1314,16 @@ body.page-parcours {
   display: flex;
   align-items: center;
   gap: 16px;
-  min-height: 64px;
+  min-height: 56px;
   padding: 0 32px;
-  background: var(--fond-menu);
+  background: var(--fond-app);
   border-bottom: 1px solid var(--bordure);
   font-family: var(--police);
 }
 
 #barre-parcours h1 {
   margin: 0;
-  font-size: 20px;
+  font-size: 18px;
 }
 
 #barre-parcours #pastille-session {
