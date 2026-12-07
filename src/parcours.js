@@ -1,10 +1,10 @@
-// Page Exos : la frise de cartes du parcours. Une carte par exo du module en cours, avec son numéro,
+// Page Exos : la grille du parcours. Une case par exo, groupées par module, avec son numéro,
 // son titre et son état. Les titres viennent de l'en-tête de chaque exo.
 import { determinerEtatExo } from "./navigation.js";
 import { chargerTitre, groupe, lireNonValides, nomGroupe } from "./parcours-commun.js";
 import { chargerListeExos, exoParDefaut, lireProgression } from "./progression.js";
 
-const frise = document.getElementById("frise");
+const grille = document.getElementById("grille");
 const recherche = document.getElementById("recherche-exo");
 const resumeModule = document.getElementById("resume-module");
 const messageVide = document.getElementById("aucun-resultat");
@@ -64,7 +64,7 @@ function creerCarte(id, titre, etat, accessible) {
   return element;
 }
 
-// Séparateur entre deux modules : un trait vertical et son étiquette
+// Titre d'un module : une ligne pleine largeur avant ses cases
 function creerSeparateur(cle) {
   const element = document.createElement("li");
   element.className = "separateur-module";
@@ -84,22 +84,16 @@ function afficherResume(cle, exos, progression) {
   resumeModule.hidden = false;
 }
 
-// Ce que la frise affichée utilise pour recalculer la pastille (liste des exos et progression)
+// Ce que la grille affichée utilise pour recalculer la pastille (liste des exos, progression, exo courant)
 let contexte = null;
 
-// La pastille suit le module au centre de la frise ; elle disparaît pendant une recherche
+// La pastille montre le module de l'exo en cours ; elle disparaît pendant une recherche
 function majResume() {
-  const ligne = frise.querySelector(".ligne-exos");
-  if (!contexte || !ligne || recherche.value.trim()) {
+  if (!contexte || recherche.value.trim()) {
     resumeModule.hidden = true;
     return;
   }
-  const rect = ligne.getBoundingClientRect();
-  const centre = rect.left + rect.width / 2;
-  const cartes = [...ligne.querySelectorAll(".carte-exo")];
-  const carte = cartes.find((c) => c.getBoundingClientRect().right >= centre) ?? cartes.at(-1);
-  if (!carte) return;
-  const cle = carte.dataset.groupe;
+  const cle = groupe(contexte.courant);
   afficherResume(cle, contexte.liste.filter((id) => groupe(id) === cle), contexte.progression);
 }
 
@@ -107,14 +101,14 @@ function majResume() {
 function filtrer() {
   const requete = simplifier(recherche.value.trim());
   let trouves = 0;
-  for (const carte of frise.querySelectorAll(".carte-exo")) {
+  for (const carte of grille.querySelectorAll(".carte-exo")) {
     const visible = !requete || carte.dataset.recherche.includes(requete);
     carte.hidden = !visible;
     if (visible) trouves += 1;
   }
-  for (const separateur of frise.querySelectorAll(".separateur-module")) separateur.hidden = Boolean(requete);
+  for (const separateur of grille.querySelectorAll(".separateur-module")) separateur.hidden = Boolean(requete);
   messageVide.hidden = trouves > 0;
-  frise.classList.toggle("en-recherche", Boolean(requete));
+  grille.classList.toggle("en-recherche", Boolean(requete));
   majResume();
 }
 recherche.addEventListener("input", filtrer);
@@ -124,7 +118,7 @@ let titres = null;
 async function afficher() {
   const liste = await chargerListeExos();
   if (!liste.length) {
-    frise.textContent = "La liste des exos est introuvable.";
+    grille.textContent = "La liste des exos est introuvable.";
     return;
   }
   const progression = lireProgression();
@@ -141,37 +135,11 @@ async function afficher() {
     const { etat, accessible } = determinerEtatExo({ id, exoCourant: courant, listeExos: liste, progression, nonValides });
     ligne.append(creerCarte(id, titres[i], etat, accessible));
   });
-  frise.replaceChildren(ligne);
-  contexte = { liste, progression };
-  let attente = false;
-  ligne.addEventListener("scroll", () => {
-    if (attente) return;
-    attente = true;
-    requestAnimationFrame(() => {
-      attente = false;
-      majResume();
-    });
-  });
+  grille.replaceChildren(ligne);
+  contexte = { liste, progression, courant };
   filtrer();
-  // Centre la carte courante en réglant scrollLeft : scrollIntoView déplacerait le point de départ de
-  // Tab sur la carte, et le menu serait sauté. Pas de défilement fluide non plus à l'ouverture.
-  const courante = ligne.querySelector(".etat-courant");
-  if (courante) {
-    const boite = courante.getBoundingClientRect();
-    const cadre = ligne.getBoundingClientRect();
-    ligne.scrollLeft += boite.left - cadre.left - (cadre.width - boite.width) / 2;
-  }
-}
-
-// Flèches ‹ › : une page de cartes à la fois
-for (const bouton of document.querySelectorAll(".fleche-frise")) {
-  bouton.addEventListener("click", () => {
-    const ligne = frise.querySelector(".ligne-exos");
-    const sens = bouton.dataset.sens === "suivant" ? 1 : -1;
-    ligne?.scrollBy({ left: sens * ligne.clientWidth * 0.7, behavior: "smooth" });
-  });
 }
 
 afficher();
-// Des réussites arrivent du serveur (compte-exos.js) : la frise se met à jour
+// Des réussites arrivent du serveur (compte-exos.js) : la grille se met à jour
 window.addEventListener("piscine:progression-recue", afficher);

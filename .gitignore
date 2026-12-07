@@ -13,3 +13,7 @@ dist/
 *.log
 .env
 api/config.local.php
+
+# Polices Fontshare (licence FFL : interdit de les redistribuer, même dans un dépôt)
+assets/polices/excon/
+assets/polices/alpino/
