@@ -31,7 +31,7 @@
     <a id="menu-profil" class="profil" href="compte.html" aria-label="Mon compte"></a>
   </nav>
   <header id="barre-parcours">
-    <h1>Admin</h1>
+    <h1 id="titre-barre">Admin</h1>
     <span id="pastille-session" hidden><span class="point"></span>Session ouverte</span>
     <button id="btn-deconnexion" class="secondaire" type="button">Se déconnecter</button>
   </header>
@@ -58,7 +58,7 @@
       <span id="admin-initiale" class="initiale-compte" aria-hidden="true"></span>
       <div>
         <h2 id="admin-nom"></h2>
-        <p>Panneau admin</p>
+        <p id="admin-role">Panneau admin</p>
       </div>
       <span id="admin-code" class="etiquette-classe" hidden></span>
     </header>
@@ -66,7 +66,7 @@
     <nav id="onglets-compte" class="onglets-compte" role="tablist" aria-label="Rubriques du panneau" data-barre-geree-par-la-page hidden>
       <button type="button" role="tab" id="onglet-session" data-groupe="session" aria-controls="groupe-session">Session</button>
       <button type="button" role="tab" id="onglet-seance" data-groupe="seance" aria-controls="groupe-seance">En séance</button>
-      <button type="button" role="tab" id="onglet-comptes" data-groupe="comptes" aria-controls="groupe-comptes">Comptes</button>
+      <button type="button" role="tab" id="onglet-comptes" data-groupe="comptes" aria-controls="groupe-comptes" hidden>Comptes</button>
     </nav>
 
     <div id="groupe-session" class="groupe-compte" role="tabpanel" aria-labelledby="onglet-session">
