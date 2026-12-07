@@ -135,6 +135,7 @@ function seanceAttente(PDO $pdo, int $compte): ?int
 // « entree » : l'heure d'entrée dans la session (ms).
 // « present » : la page des exos a donné signe de vie depuis moins de $delaiPresenceMs.
 // « dernier_exo » : le dernier exo réussi enregistré sur le serveur, ou null.
+// « reussis » : le nombre d'exos réussis enregistrés sur le serveur.
 function seanceEntres(PDO $pdo, int $now, int $delaiPresenceMs, int $seance): array
 {
     $requete = $pdo->prepare(
@@ -143,7 +144,8 @@ function seanceEntres(PDO $pdo, int $now, int $delaiPresenceMs, int $seance): ar
                  WHERE i2.user_id = u.id AND i2.seance_id = ?) AS entree,
                 COALESCE(p.dernier_signal >= ?, 0) AS present,
                 (SELECT g.exo FROM progression g WHERE g.user_id = u.id AND g.reussi = 1
-                 ORDER BY g.date_reussite DESC, g.exo DESC LIMIT 1) AS dernier_exo
+                 ORDER BY g.date_reussite DESC, g.exo DESC LIMIT 1) AS dernier_exo,
+                (SELECT COUNT(*) FROM progression r WHERE r.user_id = u.id AND r.reussi = 1) AS reussis
          FROM users u LEFT JOIN ptp_eleves p ON p.user_id = u.id
          WHERE EXISTS (SELECT 1 FROM seance_participants i WHERE i.user_id = u.id AND i.seance_id = ?)
          ORDER BY u.classe, u.nom, u.prenom, u.id'
@@ -152,7 +154,7 @@ function seanceEntres(PDO $pdo, int $now, int $delaiPresenceMs, int $seance): ar
     return array_map(fn (array $l): array => [
         'prenom' => $l['prenom'], 'nom' => $l['nom'], 'classe' => $l['classe'], 'role' => $l['role'],
         'entree' => (int) $l['entree'] * 1000,
-        'present' => (bool) $l['present'], 'dernier_exo' => $l['dernier_exo'],
+        'present' => (bool) $l['present'], 'dernier_exo' => $l['dernier_exo'], 'reussis' => (int) $l['reussis'],
     ], $requete->fetchAll());
 }
 
