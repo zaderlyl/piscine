@@ -2,26 +2,26 @@
 declare(strict_types=1);
 
 // Les sessions de cours (« séances » dans le code : « session » désigne déjà la connexion PHP).
-// L'admin ouvre une session, qui a un code ; les autres comptes entrent avec ce code.
+// Un prof (rôle « prof » ou « admin ») ouvre une session, qui a un code ; les autres comptes entrent avec ce code.
 // Requête : POST avec un corps JSON { utilisateur, action, ... }
 //   « utilisateur » : le compte de la page (voir progression.php). Actions :
 //     etat                       où en est ce compte
 //     rejoindre { code }         entrer dans la session ouverte
-//     ouvrir { salle }           admin : ouvre sa session (ou redonne celle qu'il a déjà ouverte) ; salle : texte libre, facultatif (20 caractères)
-//     fermer                     admin : ferme SA session et annule les échanges PTP en cours de cette session
-//     annuler_echange { echange }  admin : arrête un échange en cours ; l'exo reste en attente
-// Plusieurs sessions peuvent être ouvertes en même temps : une par admin. Chaque admin voit les autres
+//     ouvrir { salle }           prof : ouvre sa session (ou redonne celle qu'il a déjà ouverte) ; salle : texte libre, facultatif (20 caractères)
+//     fermer                     prof : ferme SA session et annule les échanges PTP en cours de cette session
+//     annuler_echange { echange }  prof : arrête un échange en cours ; l'exo reste en attente
+// Plusieurs sessions peuvent être ouvertes en même temps : une par prof. Chaque prof voit les autres
 // (réponse « autres », sans leur code) mais ne gère que la sienne. Un élève est dans une seule session
 // à la fois : entrer avec un autre code le fait quitter la précédente.
 // Réponses : 200 { ok, acces, ouverte, salle, seance, autres }. « acces » : ce compte peut utiliser la
-//            plateforme (toujours vrai pour l'admin). « ouverte » : au moins une session est ouverte sur le
-//            serveur. « salle » : celle de la session de ce compte (l'admin : la sienne), donnée seulement
-//            à un compte qui a accès (sinon null). « seance » : null, sauf pour l'admin quand il a une
+//            plateforme (toujours vrai pour un prof ou un admin). « ouverte » : au moins une session est ouverte sur le
+//            serveur. « salle » : celle de la session de ce compte (un prof : la sienne), donnée seulement
+//            à un compte qui a accès (sinon null). « seance » : null, sauf pour un prof quand il a une
 //            session ouverte : { code, salle, ouverte_le (ms), participants, entres, echanges } (voir
-//            seances.php). « autres » : pour l'admin, les sessions ouvertes par les autres profs
+//            seances.php). « autres » : pour un prof, les sessions ouvertes par les autres profs
 //            [{ prof, salle, ouverte_le (ms), participants }] ; absent pour un élève.
 //            400 demande mal formée ou code refusé, 401 personne n'est connecté,
-//            403 action réservée à l'admin, 405 mauvaise méthode, 409 la page est à un autre compte,
+//            403 action réservée aux profs, 405 mauvaise méthode, 409 la page est à un autre compte,
 //            429 trop de codes faux, 500 erreur du serveur.
 
 require_once __DIR__ . '/outils.php';
@@ -57,9 +57,10 @@ try {
     if (($donnees['utilisateur'] ?? null) !== $moi) {
         repondreJson(409, ['erreur' => "Cette page est ouverte pour un autre compte."]);
     }
-    $admin = $compte['role'] === 'admin';
-    if (!$admin && in_array($action, SEANCE_ACTIONS_ADMIN, true)) {
-        repondreJson(403, ['erreur' => "Réservé à l'admin."]);
+    // Les rôles « prof » et « admin » gèrent chacun leur session ; seul « admin » gère aussi les comptes.
+    $prof = in_array($compte['role'], ['prof', 'admin'], true);
+    if (!$prof && in_array($action, SEANCE_ACTIONS_ADMIN, true)) {
+        repondreJson(403, ['erreur' => "Réservé aux profs."]);
     }
 
     // Une seule écriture à la fois : deux ouvertures ne peuvent pas se croiser, et les codes faux
@@ -73,7 +74,7 @@ try {
         }
     }
 
-    $maSeance = $admin ? seanceDuProf($pdo, $moi) : null;
+    $maSeance = $prof ? seanceDuProf($pdo, $moi) : null;
     if ($action === 'ouvrir' && $maSeance === null) {
         $salle = seanceNormaliserSalle($donnees['salle'] ?? null);
         if ($salle === false) {
@@ -156,11 +157,11 @@ try {
         $pdo->prepare('DELETE FROM tentatives_seance WHERE user_id = ?')->execute([$moi]);
     }
 
-    // La session de ce compte : celle qu'il a ouverte (admin) ou celle où il est entré (élève)
-    $idSeance = $admin ? $maSeance : seanceDeCompte($pdo, $moi);
+    // La session de ce compte : celle qu'il a ouverte (prof) ou celle où il est entré (élève)
+    $idSeance = $prof ? $maSeance : seanceDeCompte($pdo, $moi);
     $seance = $idSeance === null ? null : seanceParId($pdo, $idSeance);
     $detail = null;
-    if ($admin && $seance !== null) {
+    if ($prof && $seance !== null) {
         $detail = [
             'code' => $seance['code'], 'salle' => $seance['salle'], 'ouverte_le' => $seance['ouverte_le'],
             'participants' => $seance['participants'],
@@ -168,7 +169,7 @@ try {
             'echanges' => seanceEchanges($pdo, PTP_ETATS_ACTIFS, $seance['id']),
         ];
     }
-    $acces = $admin || $seance !== null;
+    $acces = $prof || $seance !== null;
     $reponse = [
         'ok' => true,
         'acces' => $acces,
@@ -176,7 +177,7 @@ try {
         'salle' => $acces && $seance !== null ? $seance['salle'] : null,
         'seance' => $detail,
     ];
-    if ($admin) {
+    if ($prof) {
         $reponse['autres'] = seancesDesAutres($pdo, $moi);
     }
     repondreJson(200, $reponse);

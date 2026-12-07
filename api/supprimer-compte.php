@@ -6,7 +6,7 @@ declare(strict_types=1);
 //   « utilisateur » : le compte de la page (voir progression.php).
 //   « confirmation » : le mot « SUPPRIMER », écrit par l'élève.
 // Réponses : 200 { ok } (la session est fermée), 400 mot de passe absent ou confirmation incorrecte
-//            (avec « erreurs »), 401 personne n'est connecté, 403 mot de passe incorrect ou compte admin,
+//            (avec « erreurs »), 401 personne n'est connecté, 403 mot de passe incorrect ou compte prof ou admin,
 //            405 mauvaise méthode, 409 la page est à un autre compte, 429 trop d'essais,
 //            500 erreur du serveur.
 
@@ -37,9 +37,10 @@ try {
     if (($donnees['utilisateur'] ?? null) !== $compte['id']) {
         repondreJson(409, ['erreur' => "Cette page est ouverte pour un autre compte."]);
     }
-    // Le compte admin se supprime depuis la base, pas d'ici : on ne veut pas se retrouver sans admin.
-    if ($compte['role'] === 'admin') {
-        repondreJson(403, ['erreur' => "Le compte admin ne peut pas être supprimé depuis cette page."]);
+    // Les comptes prof et admin ne se suppriment pas d'ici : on ne veut ni se retrouver sans admin, ni laisser
+    // une session sans prof. L'admin supprime un prof depuis le panneau ou la base.
+    if ($compte['role'] !== 'eleve') {
+        repondreJson(403, ['erreur' => "Seul un compte élève peut être supprimé depuis cette page."]);
     }
     if ($confirmation !== MOT_CONFIRMATION) {
         $message = "Écris " . MOT_CONFIRMATION . " pour confirmer.";
