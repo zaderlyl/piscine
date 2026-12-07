@@ -2932,9 +2932,10 @@ a.secondaire {
   margin-top: 16px;
 }
 
-/* Sections d'un même onglet : un petit espace entre les cartes */
+/* Sections d'un même onglet : un petit espace entre les cartes ; même marge intérieure que la page Compte */
 .page-admin .groupe-compte > section {
   margin: 0;
+  padding: 28px;
 }
 
 /* Panneau admin : même mise en page que le reste de l'application une fois l'admin vérifié (menu, barre du
@@ -2967,14 +2968,17 @@ body.app-connectee.page-admin main {
   background: var(--danger);
 }
 
-#session-ouverte h2,
+/* Titres des cartes, de la même taille que ceux de la page Compte */
+#seance-contenu h2,
 #comptes h2 {
-  margin: 24px 0 4px;
-  font-size: 18px;
+  margin: 28px 0 8px;
+  font-size: 20px;
 }
 
-/* Le titre « Comptes » ouvre sa carte : pas d'espace au-dessus */
-#comptes h2 {
+/* Le premier élément d'une carte colle à son bord : pas d'espace en trop au-dessus */
+.page-admin .groupe-compte > section > :first-child,
+#seance-contenu h2:first-child,
+#comptes h2:first-child {
   margin-top: 0;
 }
 
@@ -2985,8 +2989,8 @@ body.app-connectee.page-admin main {
 }
 
 .liste-admin li {
-  margin-top: 8px;
-  padding: 10px 12px;
+  margin-top: 10px;
+  padding: 12px 16px;
   border: 1px solid var(--bordure);
   border-radius: var(--rayon-champ);
   background: var(--fond-releve);
@@ -3573,7 +3577,8 @@ body.app-connectee.page-admin main {
     padding: 16px;
   }
 
-  .page-admin main section {
+  .page-admin main section,
+  .page-admin .groupe-compte > section {
     padding: 20px;
   }
 
