@@ -8,6 +8,7 @@ import { brancherComptes } from "./admin-comptes.js";
 import { brancherExos } from "./admin-exos.js";
 import { afficherPastilleSession } from "./pastille-session.js";
 import { construireCsv, nomFichier } from "./feuille-appel.js";
+import { libelleProgression, pourcentage } from "./suivi-eleves.js";
 import { estPersonnel, estAdmin, libelleRole } from "./roles.js";
 
 const DELAI = 5000; // la page se remet à jour : nombre d'entrés, session changée depuis un autre onglet
@@ -133,6 +134,22 @@ function afficherEchanges(echanges) {
   dessinerListe("liste-echanges", "aucun-echange", { elements: echanges, aConfirmer }, ligneEchange);
 }
 
+// Le nombre d'exos réussis (enregistrés sur le serveur) sur le total, avec une barre si le total est connu
+let totalExos = null;
+function blocProgression(reussis) {
+  const bloc = el("div", "", "progression-eleve");
+  bloc.append(el("span", libelleProgression(reussis, totalExos)));
+  const pct = pourcentage(reussis, totalExos);
+  if (pct !== null) {
+    const barre = document.createElement("progress");
+    barre.max = 100;
+    barre.value = pct;
+    barre.setAttribute("aria-label", `${pct} % des exos réussis`);
+    bloc.append(barre);
+  }
+  return bloc;
+}
+
 function ligneEntre(compteEntre) {
   const eleve = compteEntre.role === "eleve";
   const ligne = el("li");
@@ -146,6 +163,7 @@ function ligneEntre(compteEntre) {
     el("p", details.filter(Boolean).join(" · "), "aide"),
     el("p", compteEntre.dernier_exo ? `Dernier exo réussi : ${compteEntre.dernier_exo}` : "Aucun exo réussi", "aide"),
   );
+  if (eleve) ligne.append(blocProgression(compteEntre.reussis));
   return ligne;
 }
 
@@ -175,6 +193,19 @@ function afficherEtatDansLEntete(seance) {
   code.hidden = !seance;
 }
 
+function afficherEntres(seance) {
+  dessinerListe("liste-entres", "aucun-entre", { elements: seance.entres ?? [] }, ligneEntre);
+}
+
+// Le total d'exos : lu une fois dans exos/index.json (petit fichier) ; les élèves déjà affichés sont redessinés
+fetch("../exos/index.json")
+  .then((reponse) => (reponse.ok ? reponse.json() : []))
+  .then((ids) => {
+    totalExos = Array.isArray(ids) && ids.length > 0 ? ids.length : null;
+    if (seanceAffichee) afficherEntres(seanceAffichee);
+  })
+  .catch(() => {});
+
 function afficherSeance(seance, autres = []) {
   seanceAffichee = seance;
   afficherEtatDansLEntete(seance);
@@ -191,7 +222,7 @@ function afficherSeance(seance, autres = []) {
   // « ?? [] » : tant que api/seance.php n'est pas à jour sur le serveur
   if (!(seance.echanges ?? []).some((e) => e.id === aConfirmer)) aConfirmer = null;
   afficherEchanges(seance.echanges ?? []);
-  dessinerListe("liste-entres", "aucun-entre", { elements: seance.entres ?? [] }, ligneEntre);
+  afficherEntres(seance);
   document.getElementById("btn-appel").disabled = !(seance.entres ?? []).some((e) => e.role === "eleve");
   afficherEtat("session-ouverte");
 }
