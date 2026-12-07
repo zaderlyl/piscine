@@ -44,6 +44,16 @@
   <main id="mon-compte">
     <p id="message" role="alert" hidden></p>
 
+    <!-- Rempli par page-compte.js : l'initiale, le nom, l'e-mail et la classe -->
+    <header id="en-tete-compte" class="en-tete-compte">
+      <span id="compte-initiale" class="initiale-compte" aria-hidden="true"></span>
+      <div>
+        <h2 id="compte-nom-complet"></h2>
+        <p id="compte-email"></p>
+      </div>
+      <span id="compte-classe" class="etiquette-classe" hidden></span>
+    </header>
+
     <!-- Quatre groupes, un seul affiché à la fois (voir onglets-compte.js). Sans JavaScript, tout reste visible. -->
     <nav id="onglets-compte" class="onglets-compte" role="tablist" aria-label="Rubriques du compte" hidden>
       <button type="button" role="tab" id="onglet-profil" data-groupe="profil" aria-controls="groupe-profil">Profil</button>
@@ -53,16 +63,6 @@
     </nav>
 
     <div id="groupe-profil" class="groupe-compte" role="tabpanel" aria-labelledby="onglet-profil">
-    <section id="infos-compte" class="carte-compte">
-      <h2>Mon compte</h2>
-      <dl>
-        <div><dt>Prénom</dt><dd id="compte-prenom"></dd></div>
-        <div><dt>Nom</dt><dd id="compte-nom"></dd></div>
-        <div id="ligne-email"><dt>E-mail</dt><dd id="compte-email"></dd></div>
-        <div id="ligne-classe"><dt>Classe</dt><dd id="compte-classe"></dd></div>
-      </dl>
-    </section>
-
     <section id="section-identite" class="carte-compte">
       <h2>Modifier mes informations</h2>
       <form id="form-identite" method="post" novalidate>

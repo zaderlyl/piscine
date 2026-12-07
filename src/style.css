@@ -3200,6 +3200,57 @@ a.secondaire {
   background: var(--fond-releve);
 }
 
+/* En-tête de la page Compte : l'initiale, le nom, l'e-mail et la classe */
+.en-tete-compte {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.initiale-compte {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--accent-doux);
+  color: var(--accent);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.en-tete-compte > div {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.en-tete-compte h2 {
+  margin: 0;
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+
+.en-tete-compte p {
+  margin: 2px 0 0;
+  color: var(--texte-secondaire);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.etiquette-classe {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--fond-releve);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.etiquette-classe[hidden] {
+  display: none;
+}
+
 /* Onglets de la page Compte : un groupe de cartes à la fois (voir onglets-compte.js) */
 .onglets-compte {
   display: flex;
@@ -3338,26 +3389,6 @@ a.secondaire {
   font-size: 14px;
 }
 
-.carte-compte dl {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-}
-
-.carte-compte dl div {
-  display: flex;
-  gap: 16px;
-}
-
-.carte-compte dt {
-  width: 80px;
-  color: var(--texte-secondaire);
-}
-
-.carte-compte dd {
-  margin: 0;
-  font-weight: 600;
-}
 
 .carte-compte label {
   display: block;
