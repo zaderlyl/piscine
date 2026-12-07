@@ -3,6 +3,7 @@ import { appelerPtp } from "./compte-api.js";
 import { chargerExo } from "./exo.js";
 import { creerMenuNavigation, determinerEtatExo } from "./navigation.js";
 import { creerListeParcours } from "./liste-parcours.js";
+import { brancherBoutonParcours } from "./parcours-replie.js";
 import { chargerTitre } from "./parcours-commun.js";
 import { demarrerChrono } from "./chrono.js";
 import { attendrePremiereSynchro } from "./premiere-synchro.js";
@@ -142,6 +143,8 @@ const listeParcours = creerListeParcours({
   estAuteur: new URLSearchParams(location.search).has("auteur"),
   chargerTitreFn: (id) => chargerTitre(id),
 });
+
+brancherBoutonParcours({ bouton: document.getElementById("btn-parcours"), corps: document.body });
 
 function mettreAJourNavigation() {
   menuNavigation.mettreAJour();

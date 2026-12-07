@@ -264,6 +264,52 @@ a.lien-parcours:focus-visible {
   color: var(--texte-discret);
 }
 
+/* Liste du parcours repliée : sa colonne fait 0 px (l'élément reste dans la grille, mais n'est plus ni vu ni atteignable) */
+body.parcours-replie {
+  --largeur-parcours: 0px;
+}
+
+body.parcours-replie #liste-parcours {
+  visibility: hidden;
+  padding: 0;
+  border-right: 0;
+}
+
+/* Bouton Parcours, à gauche de la barre du haut */
+#btn-parcours {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-champ);
+  background: transparent;
+  color: var(--texte-secondaire);
+  cursor: pointer;
+}
+
+#btn-parcours:hover {
+  background: var(--fond-releve);
+  color: var(--texte);
+}
+
+#btn-parcours:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#btn-parcours svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* Les trois colonnes sont des panneaux plats, séparés par des traits fins */
 #colonne-enonce,
 #editeur,
@@ -3078,7 +3124,8 @@ body.app-connectee.page-admin main {
 }
 
 @media (max-width: 600px) {
-  #liste-parcours {
+  #liste-parcours,
+  #btn-parcours {
     display: none;
   }
 
