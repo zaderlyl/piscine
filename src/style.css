@@ -2970,6 +2970,7 @@ body.app-connectee.page-admin main {
 
 /* Titres des cartes, de la même taille que ceux de la page Compte */
 #seance-contenu h2,
+#autres-seances h2,
 #comptes h2 {
   margin: 28px 0 8px;
   font-size: 20px;
@@ -2978,6 +2979,7 @@ body.app-connectee.page-admin main {
 /* Le premier élément d'une carte colle à son bord : pas d'espace en trop au-dessus */
 .page-admin .groupe-compte > section > :first-child,
 #seance-contenu h2:first-child,
+#autres-seances h2:first-child,
 #comptes h2:first-child {
   margin-top: 0;
 }

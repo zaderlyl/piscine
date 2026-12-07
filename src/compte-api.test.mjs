@@ -193,10 +193,19 @@ test("changerClasse : envoie le compte et la classe, signale la session perdue o
 test("appelerSeance : état reçu, et les refus sont distingués", async () => {
   const etat = { ok: true, acces: true, ouverte: true, salle: "A102", seance: null };
   const serveur = fauxServeur([200, etat]);
-  assert.deepEqual(await appelerSeance(1, "rejoindre", { code: "ABC234" }, serveur.fetcher), etat);
-  // Un serveur pas encore à jour ne donne pas de salle : null, sans erreur
+  // Un élève n'a pas de liste d'autres sessions : tableau vide
+  assert.deepEqual(await appelerSeance(1, "rejoindre", { code: "ABC234" }, serveur.fetcher), { ...etat, autres: [] });
+  // Un serveur pas encore à jour ne donne pas de salle ni d'autres sessions : null et [], sans erreur
   const ancien = await appelerSeance(1, "etat", {}, fauxServeur([200, { ok: true, acces: true, ouverte: true, seance: null }]).fetcher);
   assert.equal(ancien.salle, null);
+  assert.deepEqual(ancien.autres, []);
+  // Un admin reçoit les sessions des autres profs
+  const autres = [{ prof: "Alice Martin", salle: "B201", ouverte_le: 1000, participants: 3 }];
+  const admin = await appelerSeance(1, "etat", {}, fauxServeur([200, { ok: true, acces: true, ouverte: true, seance: null, autres }]).fetcher);
+  assert.deepEqual(admin.autres, autres);
+  // Une valeur qui n'est pas une liste est écartée
+  const bizarre = await appelerSeance(1, "etat", {}, fauxServeur([200, { ok: true, acces: true, ouverte: true, seance: null, autres: "non" }]).fetcher);
+  assert.deepEqual(bizarre.autres, []);
   assert.equal(serveur.appels[0].url, adresseApi("seance.php"));
   assert.deepEqual(JSON.parse(serveur.appels[0].options.body), { utilisateur: 1, action: "rejoindre", code: "ABC234" });
 

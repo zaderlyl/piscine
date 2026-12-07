@@ -184,10 +184,18 @@ export async function appelerSeance(utilisateur, action, extra = {}, fetcher = f
     { methode: "POST", corps: { utilisateur, action, ...extra } },
     fetcher,
   );
-  const { acces, ouverte, salle, seance } = reponse?.donnees ?? {};
-  // « salle » : absente tant que api/seance.php n'est pas à jour sur le serveur
+  const { acces, ouverte, salle, seance, autres } = reponse?.donnees ?? {};
+  // « salle » et « autres » : absents tant que api/seance.php n'est pas à jour sur le serveur
+  // (« autres » : les sessions des autres profs, seulement donné à un admin)
   if (reponse?.statut === 200 && typeof acces === "boolean") {
-    return { ok: true, acces, ouverte, salle: typeof salle === "string" ? salle : null, seance };
+    return {
+      ok: true,
+      acces,
+      ouverte,
+      salle: typeof salle === "string" ? salle : null,
+      seance,
+      autres: Array.isArray(autres) ? autres : [],
+    };
   }
   return {
     ...echec(reponse),
