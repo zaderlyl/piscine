@@ -3200,16 +3200,116 @@ a.secondaire {
   background: var(--fond-releve);
 }
 
+/* En-tête de la page Compte : l'initiale, le nom, l'e-mail et la classe */
+.en-tete-compte {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.initiale-compte {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--accent-doux);
+  color: var(--accent);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.en-tete-compte > div {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.en-tete-compte h2 {
+  margin: 0;
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+
+.en-tete-compte p {
+  margin: 2px 0 0;
+  color: var(--texte-secondaire);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.etiquette-classe {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--fond-releve);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.etiquette-classe[hidden] {
+  display: none;
+}
+
+/* Onglets de la page Compte : un groupe de cartes à la fois (voir onglets-compte.js) */
+.onglets-compte {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-carte);
+  background: var(--fond-panneau);
+}
+
+.onglets-compte[hidden],
+.groupe-compte[hidden] {
+  display: none;
+}
+
+.onglets-compte {
+  overflow-x: auto;
+}
+
+.onglets-compte button {
+  flex: 1;
+  white-space: nowrap;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--rayon-champ);
+  background: transparent;
+  color: var(--texte-secondaire);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.onglets-compte button[aria-selected="true"] {
+  background: var(--accent-doux);
+  color: var(--accent);
+}
+
+.onglets-compte button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.groupe-compte {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
 .carte-compte {
-  padding: 24px;
+  padding: 28px;
   background: var(--fond-panneau);
   border: 1px solid var(--bordure);
   border-radius: var(--rayon-carte);
 }
 
 .carte-compte h2 {
-  margin: 0 0 12px;
-  font-size: 18px;
+  margin: 0 0 16px;
+  font-size: 20px;
 }
 
 .carte-compte .aide {
@@ -3217,6 +3317,11 @@ a.secondaire {
   color: var(--texte-secondaire);
   font-size: 14px;
   line-height: 1.5;
+}
+
+.carte-compte label + .aide,
+.carte-compte .actions-carte + .aide {
+  margin-top: 16px;
 }
 
 /* Section « Mes échanges » de la page Compte (voir mes-echanges.js) */
@@ -3294,30 +3399,20 @@ a.secondaire {
   font-size: 14px;
 }
 
-.carte-compte dl {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-}
-
-.carte-compte dl div {
-  display: flex;
-  gap: 16px;
-}
-
-.carte-compte dt {
-  width: 80px;
-  color: var(--texte-secondaire);
-}
-
-.carte-compte dd {
-  margin: 0;
-  font-weight: 600;
-}
 
 .carte-compte label {
   display: block;
-  font-size: 14px;
+  margin-top: 16px;
+  color: var(--texte-secondaire);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Le premier champ d'une carte colle à son titre ou à son texte d'aide */
+.carte-compte form > label:first-child,
+.carte-compte h2 + label,
+.carte-compte .aide + label {
+  margin-top: 0;
 }
 
 .carte-compte input,
@@ -3325,13 +3420,15 @@ a.secondaire {
   display: block;
   width: 100%;
   box-sizing: border-box;
-  margin-top: 6px;
+  min-height: 44px;
+  margin-top: 8px;
   padding: 10px 14px;
   background: var(--fond-editeur);
   border: 1px solid var(--bordure);
   border-radius: var(--rayon-champ);
   color: var(--texte);
   font: inherit;
+  font-weight: 400;
 }
 
 .carte-compte input:focus-visible,
@@ -3368,6 +3465,13 @@ a.secondaire {
   border: 0;
   background: var(--accent);
   color: var(--sur-accent);
+}
+
+/* Bouton d'envoi d'un formulaire : pleine largeur, comme sur la maquette de connexion */
+.carte-compte form > button[type="submit"] {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 24px;
 }
 
 .carte-compte button:disabled {
@@ -3416,13 +3520,26 @@ a.secondaire {
   margin-top: 0;
 }
 
+/* Action destructive : contour rouge, pas de fond plein */
 #section-suppression button[type="submit"] {
+  border: 1px solid var(--danger);
+  background: transparent;
   color: var(--danger);
-  border-color: var(--danger);
 }
 
 #mon-compte #msg-progression,
 #mon-compte #msg-reglages {
   margin: 12px 0 0;
   font-size: 14px;
+}
+
+/* Page Compte sur téléphone : moins de marges, pour garder la place aux champs */
+@media (max-width: 600px) {
+  #mon-compte {
+    padding: 16px;
+  }
+
+  .carte-compte {
+    padding: 20px;
+  }
 }

@@ -119,14 +119,14 @@ function surEnvoi(formulaire, envoyer) {
 }
 
 function afficherInfos(utilisateur) {
-  document.getElementById("compte-prenom").textContent = utilisateur.prenom;
-  document.getElementById("compte-nom").textContent = utilisateur.nom;
-  // Sans e-mail dans la réponse (serveur pas encore à jour), la ligne reste cachée
+  // textContent : un nom ne peut jamais être interprété comme du HTML
+  document.getElementById("compte-initiale").textContent = utilisateur.prenom.charAt(0).toUpperCase();
+  document.getElementById("compte-nom-complet").textContent = `${utilisateur.prenom} ${utilisateur.nom}`;
+  // Sans e-mail dans la réponse (serveur pas encore à jour), la ligne reste vide
   document.getElementById("compte-email").textContent = utilisateur.email ?? "";
-  document.getElementById("ligne-email").hidden = !utilisateur.email;
-  const aUneClasse = Boolean(utilisateur.classe);
-  document.getElementById("compte-classe").textContent = aUneClasse ? libelleClasse(utilisateur.classe) : "";
-  document.getElementById("ligne-classe").hidden = !aUneClasse;
+  const etiquetteClasse = document.getElementById("compte-classe");
+  etiquetteClasse.textContent = utilisateur.classe ? libelleClasse(utilisateur.classe) : "";
+  etiquetteClasse.hidden = !utilisateur.classe;
   // La classe ne concerne que les élèves
   document.getElementById("section-classe").hidden = utilisateur.role !== "eleve";
   // Le compte admin ne se supprime pas d'ici

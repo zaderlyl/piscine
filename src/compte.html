@@ -44,16 +44,25 @@
   <main id="mon-compte">
     <p id="message" role="alert" hidden></p>
 
-    <section id="infos-compte" class="carte-compte">
-      <h2>Mon compte</h2>
-      <dl>
-        <div><dt>Prénom</dt><dd id="compte-prenom"></dd></div>
-        <div><dt>Nom</dt><dd id="compte-nom"></dd></div>
-        <div id="ligne-email"><dt>E-mail</dt><dd id="compte-email"></dd></div>
-        <div id="ligne-classe"><dt>Classe</dt><dd id="compte-classe"></dd></div>
-      </dl>
-    </section>
+    <!-- Rempli par page-compte.js : l'initiale, le nom, l'e-mail et la classe -->
+    <header id="en-tete-compte" class="en-tete-compte">
+      <span id="compte-initiale" class="initiale-compte" aria-hidden="true"></span>
+      <div>
+        <h2 id="compte-nom-complet"></h2>
+        <p id="compte-email"></p>
+      </div>
+      <span id="compte-classe" class="etiquette-classe" hidden></span>
+    </header>
 
+    <!-- Quatre groupes, un seul affiché à la fois (voir onglets-compte.js). Sans JavaScript, tout reste visible. -->
+    <nav id="onglets-compte" class="onglets-compte" role="tablist" aria-label="Rubriques du compte" hidden>
+      <button type="button" role="tab" id="onglet-profil" data-groupe="profil" aria-controls="groupe-profil">Profil</button>
+      <button type="button" role="tab" id="onglet-reglages" data-groupe="reglages" aria-controls="groupe-reglages">Réglages</button>
+      <button type="button" role="tab" id="onglet-donnees" data-groupe="donnees" aria-controls="groupe-donnees">Données</button>
+      <button type="button" role="tab" id="onglet-securite" data-groupe="securite" aria-controls="groupe-securite">Sécurité</button>
+    </nav>
+
+    <div id="groupe-profil" class="groupe-compte" role="tabpanel" aria-labelledby="onglet-profil">
     <section id="section-identite" class="carte-compte">
       <h2>Modifier mes informations</h2>
       <form id="form-identite" method="post" novalidate>
@@ -109,6 +118,9 @@
       </form>
     </section>
 
+    </div>
+
+    <div id="groupe-reglages" class="groupe-compte" role="tabpanel" aria-labelledby="onglet-reglages">
     <section id="section-reglages" class="carte-compte">
       <h2>Réglages</h2>
       <p class="aide">Ces réglages restent sur ce navigateur.</p>
@@ -138,6 +150,9 @@
       <p id="msg-reglages" class="cache" role="status"></p>
     </section>
 
+    </div>
+
+    <div id="groupe-donnees" class="groupe-compte" role="tabpanel" aria-labelledby="onglet-donnees">
     <section id="section-progression" class="carte-compte">
       <h2>Ma progression</h2>
       <p class="aide">Ta progression et tes brouillons sont gardés dans ce navigateur. Exporte-les pour en faire une copie, ou importe une copie faite ailleurs (un autre poste, par exemple).</p>
@@ -164,6 +179,9 @@
       </div>
     </section>
 
+    </div>
+
+    <div id="groupe-securite" class="groupe-compte" role="tabpanel" aria-labelledby="onglet-securite">
     <section id="section-mot-de-passe" class="carte-compte">
       <h2>Mot de passe</h2>
       <form id="form-mot-de-passe" method="post" novalidate>
@@ -222,10 +240,12 @@
       <p class="aide">Sur un poste partagé, déconnecte-toi en partant.</p>
       <button id="btn-deconnexion" type="button">Se déconnecter</button>
     </section>
+    </div>
   </main>
   <!-- compte-exos.js y écrit le compte connecté ; la page ne l'affiche pas -->
   <div id="zone-compte" class="cache"></div>
   <script type="module" src="compte-exos.js"></script>
   <script type="module" src="page-compte.js"></script>
+  <script type="module" src="onglets-compte.js"></script>
 </body>
 </html>
