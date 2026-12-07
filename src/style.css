@@ -13,6 +13,22 @@
   font-display: swap;
 }
 
+/* Polices Fontshare : les fichiers sont en local (assets/polices/), jamais dans le dépôt (licence FFL).
+   Sans eux, le navigateur retombe sur les polices de repli de --police et --police-titre. */
+@font-face {
+  font-family: "Alpino";
+  src: url("../assets/polices/alpino/Alpino-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Excon";
+  src: url("../assets/polices/excon/Excon-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 @font-face {
   font-family: "JetBrains Mono";
   src: url("../assets/polices/jetbrains-mono.woff2") format("woff2");
@@ -50,8 +66,9 @@
   --schema-couleurs: dark;
 
   /* Polices de la maquette, avec repli sur celles du système */
-  --police: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --police-titre: "Fraunces", Georgia, "Times New Roman", serif;
+  --police: "Alpino", "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --police-titre: "Excon", "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --largeur-menu: 88px;
   --police-code: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   --rayon-champ: 10px;
@@ -220,6 +237,11 @@ body {
   color: var(--texte-secondaire);
   font-size: 12px;
   font-weight: 500;
+}
+
+/* Titres en Excon partout (la couleur et le poids restent ceux de chaque page) */
+h1, h2, h3 {
+  font-family: var(--police-titre);
 }
 
 #enonce h1, #enonce h2, #enonce h3 {
@@ -1175,13 +1197,13 @@ body.sans-console #apercu {
   top: 0;
   left: 0;
   bottom: 0;
-  width: 96px;
+  width: var(--largeur-menu);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
-  padding: 24px 0;
+  gap: 14px;
+  padding: 20px 0;
   background: var(--fond-menu);
   border-right: 1px solid var(--bordure);
   font-family: var(--police);
@@ -1201,22 +1223,22 @@ body.sans-console #apercu {
   align-items: center;
   gap: 6px;
   color: var(--texte-secondaire);
-  font-size: 11px;
+  font-size: 12px;
   text-decoration: none;
 }
 
 #menu-lateral .icone {
-  width: 48px;
-  height: 48px;
+  width: 56px;
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 14px;
+  border-radius: 8px;
 }
 
 #menu-lateral svg {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.6;
@@ -1285,7 +1307,7 @@ body.page-parcours {
   display: block;
   height: auto;
   min-height: 100vh;
-  padding: 0 0 0 96px;
+  padding: 0 0 0 var(--largeur-menu);
 }
 
 #barre-parcours {
@@ -1809,7 +1831,7 @@ body.page-acces:not(.app-connectee) #barre-parcours {
 /* Accueil connecté : la bannière, les tuiles et les modules ont la même largeur (celle de la page, au plus ceci) */
 body.app-connectee {
   --largeur-accueil: 1600px;
-  padding: 0 0 0 96px;
+  padding: 0 0 0 var(--largeur-menu);
 }
 
 .app-connectee .marque {
