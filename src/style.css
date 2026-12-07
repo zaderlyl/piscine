@@ -137,12 +137,12 @@ body {
   margin: 0;
   height: 100vh;
   box-sizing: border-box;
-  padding: 16px 16px 16px 112px; /* 96 px de menu latéral à gauche */
+  padding: 0 0 0 var(--largeur-menu); /* la place du menu latéral à gauche */
   display: grid;
   /* énoncé | éditeur | barre à glisser | résultat (la barre fait 12 px : l'espace entre les deux cartes) */
   grid-template-columns: minmax(0, 0.8fr) var(--largeur-gauche, minmax(0, 1.4fr)) 12px minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
-  row-gap: 12px;
+  row-gap: 0;
   background: var(--fond-app);
   color: var(--texte);
   color-scheme: var(--schema-couleurs);
@@ -159,7 +159,11 @@ body {
   background: transparent;
 }
 
-/* Entre deux cartes : un filet orange au survol, au milieu de l'espace */
+/* Entre l'éditeur et le résultat : un trait fin, orange au survol */
+.barre-v {
+  background: linear-gradient(to right, transparent 5px, var(--bordure) 5px, var(--bordure) 6px, transparent 6px);
+}
+
 .barre-v:hover {
   background: linear-gradient(to right, transparent 5px, var(--accent) 5px, var(--accent) 7px, transparent 7px);
 }
@@ -179,18 +183,17 @@ body {
   outline: none;
 }
 
-/* Les trois colonnes sont des cartes arrondies, comme dans la maquette */
+/* Les trois colonnes sont des panneaux plats, séparés par des traits fins */
 #colonne-enonce,
 #editeur,
 #droite {
   background: var(--fond-panneau);
-  border: 1px solid var(--bordure);
-  border-radius: var(--rayon-carte);
+  border: 0;
   overflow: hidden;
 }
 
 #colonne-enonce {
-  margin-right: 12px;
+  border-right: 1px solid var(--bordure);
 }
 
 /* Exo Git : l'énoncé est dans le panneau du milieu, il ne reste que Précédent / Suivant, en bas */
@@ -417,7 +420,7 @@ h1, h2, h3 {
   min-height: 0;
   margin: 16px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--rayon-carte);
   background: white;
 }
 
@@ -2034,8 +2037,10 @@ body.app-connectee footer {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 40px;
-  padding: 0 8px;
+  min-height: 48px;
+  padding: 0 16px;
+  background: var(--fond-app);
+  border-bottom: 1px solid var(--bordure);
   font-family: var(--police);
 }
 
