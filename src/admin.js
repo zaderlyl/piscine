@@ -5,6 +5,7 @@ import { quiEstConnecte, seDeconnecter, appelerSeance } from "./compte-api.js";
 import { definirCompteCourant } from "./espace-compte.js";
 import { libelleClasse } from "./classes.js";
 import { brancherComptes } from "./admin-comptes.js";
+import { brancherExos } from "./admin-exos.js";
 import { afficherPastilleSession } from "./pastille-session.js";
 import { construireCsv, nomFichier } from "./feuille-appel.js";
 import { estPersonnel, estAdmin, libelleRole } from "./roles.js";
@@ -69,6 +70,7 @@ function surRefus(resultat) {
 }
 
 const comptes = brancherComptes({ moi: () => compte, surRefus });
+brancherExos();
 
 // Le bouton « Fermer la session » et sa confirmation prennent la place l'un de l'autre
 function demanderConfirmation(demandee) {
@@ -276,6 +278,7 @@ else {
   document.getElementById("titre-barre").textContent = libelleRole(utilisateur);
   document.getElementById("admin-role").textContent = `Panneau ${libelleRole(utilisateur).toLowerCase()}`;
   document.getElementById("onglet-comptes").hidden = !estAdmin(utilisateur);
+  document.getElementById("onglet-exos").hidden = !estAdmin(utilisateur);
   window.dispatchEvent(new Event("onglets-modifies"));
   envoyer("etat");
 }

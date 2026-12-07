@@ -67,6 +67,7 @@
       <button type="button" role="tab" id="onglet-session" data-groupe="session" aria-controls="groupe-session">Session</button>
       <button type="button" role="tab" id="onglet-seance" data-groupe="seance" aria-controls="groupe-seance">En séance</button>
       <button type="button" role="tab" id="onglet-comptes" data-groupe="comptes" aria-controls="groupe-comptes" hidden>Comptes</button>
+      <button type="button" role="tab" id="onglet-exos" data-groupe="exos" aria-controls="groupe-exos" hidden>Exos</button>
     </nav>
 
     <div id="groupe-session" class="groupe-compte" role="tabpanel" aria-labelledby="onglet-session">
@@ -124,6 +125,15 @@
       <button id="btn-comptes" class="secondaire" type="button" aria-expanded="false">Voir les comptes</button>
       <p id="comptes-retour" role="status"></p>
       <ul id="liste-comptes" class="liste-admin" hidden></ul>
+    </section>
+    </div>
+
+    <!-- Les exos (admin seulement) : la liste, lue dans exos/index.json ; rien n'est modifié d'ici -->
+    <div id="groupe-exos" class="groupe-compte" role="tabpanel" aria-labelledby="onglet-exos">
+    <section id="exos">
+      <h2>Exos</h2>
+      <p id="exos-retour" class="aide" role="status"></p>
+      <div id="liste-exos-admin"></div>
     </section>
     </div>
   </main>
