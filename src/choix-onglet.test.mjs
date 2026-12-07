@@ -46,7 +46,7 @@ test("chaque onglet du panneau admin a son groupe, et inversement", () => {
   const html = readFileSync(new URL("./admin.html", import.meta.url), "utf8");
   const onglets = [...html.matchAll(/data-groupe="([^"]+)"/g)].map((m) => m[1]);
   const groupes = [...html.matchAll(/id="groupe-([^"]+)" class="groupe-compte"/g)].map((m) => m[1]);
-  assert.deepEqual(onglets, ["session", "seance", "comptes"]);
+  assert.deepEqual(onglets, ["session", "seance", "comptes", "exos"]);
   assert.deepEqual(groupes, onglets);
 });
 
