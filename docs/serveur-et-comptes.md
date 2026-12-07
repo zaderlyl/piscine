@@ -103,6 +103,20 @@ Ces règles sont des **choix faits sans l'avis de l'équipe : ils pourront être
 - Un élève **sans classe** (compte créé avant cet ajout) doit la choisir sur l'accueil avant d'accéder aux exos. Un prof n'en a pas.
 - Le panneau admin l'affiche. Le site ne s'en sert pas encore pour le reste : ni feuille d'appel, ni choix du correcteur.
 
+### La page Compte
+
+[src/compte.html](../src/compte.html), ouverte par le rond avec l'initiale en bas du menu (code dans `src/page-compte.js` ; les appels à l'API sont dans `src/compte-api.js`). Ces choix sont **faits sans l'avis de l'équipe : ils pourront être modifiés**.
+
+- Un **en-tête** rappelle l'initiale, le nom, l'e-mail et la classe. Dessous, **quatre onglets**, un seul groupe de cartes affiché à la fois :
+  - **Profil** : modifier ses informations (le mot de passe est redemandé seulement si l'e-mail change), la classe (élèves), le pseudo GitHub facultatif ;
+  - **Réglages** : thème, taille du texte de l'éditeur, retrait des raccourcis Emmet, effacement des brouillons (tout reste dans le navigateur) ;
+  - **Données** : exporter et importer sa progression, historique de ses échanges PTP (élèves) ;
+  - **Sécurité** : changer son mot de passe, nouveau code de récupération, supprimer son compte (pas pour l'admin), se déconnecter.
+- L'onglet ouvert est dans l'adresse (`compte.html#securite`) : un rechargement ou un lien direct retombe dessus, et une ancre inconnue ouvre Profil. Le choix se fait aussi aux flèches, à Début et à Fin. La logique est dans `src/choix-onglet.js` (testée), l'affichage dans `src/onglets-compte.js`.
+- Sans JavaScript, la barre d'onglets reste cachée et toutes les cartes restent visibles.
+- Pour **ajouter une carte**, la placer dans le `div.groupe-compte` voulu de `compte.html` : aucun autre fichier à changer. Pour un **nouvel onglet**, ajouter son bouton (`data-groupe="nom"`, `id="onglet-nom"`) et un `div.groupe-compte#groupe-nom`.
+- Le Figma n'a pas de frame pour cette page : l'habillage reprend celui de la maquette de connexion (champs de 44 px, bouton d'envoi pleine largeur).
+
 ### La page Confidentialité
 
 [confidentialite.html](../confidentialite.html) dit aux élèves ce qui est enregistré, qui le voit, combien de temps et qui contacter. Elle est liée depuis le bas de l'accueil et le formulaire d'inscription. **Quand on enregistre une nouvelle donnée, qu'on ajoute un site extérieur ou qu'on change qui y accède, il faut la mettre à jour.** Elle suffit pour le prototype et devra être complétée ensuite (#179).
