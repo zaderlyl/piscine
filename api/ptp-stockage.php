@@ -44,15 +44,20 @@ function ptpDebutDeSession(PDO $pdo, int $now): int
     return $debut === null || $debut === false ? $now : (int) $debut * 1000;
 }
 
-// Arrête les échanges en cours (tous, ou le seul « $echange ») et libère les deux élèves.
+// Arrête les échanges en cours (tous, ceux d'une session « $seance », ou le seul « $echange ») et libère
+// les deux élèves. Un échange est « d'une session » quand un de ses deux élèves y est entré.
 // « exo_en_attente » ne change pas : l'élève corrigé devra relancer la recherche.
 // L'état est « expire » et non « annule » : l'élève n'a rien annulé lui-même.
 // Un échange déjà fini n'est pas modifié.
 function ptpInterrompre(
-    PDO $pdo, int $now, string $messageEleve, string $messageCorrecteur, ?int $echange = null
+    PDO $pdo, int $now, string $messageEleve, string $messageCorrecteur, ?int $echange = null, ?int $seance = null
 ): void {
     $actifs = "'" . implode("','", PTP_ETATS_ACTIFS) . "'";
     $seul = $echange === null ? '' : ' AND e.id = ' . $echange;
+    if ($seance !== null) {
+        $membres = 'SELECT user_id FROM seance_participants WHERE seance_id = ' . $seance;
+        $seul .= " AND (e.eleve_id IN ($membres) OR e.correcteur_id IN ($membres))";
+    }
     $pdo->prepare(
         "UPDATE ptp_eleves p JOIN ptp_echanges e ON e.id = p.echange_id
          SET p.message = IF(e.eleve_id = p.user_id, ?, ?), p.etat = 'libre', p.echange_id = NULL

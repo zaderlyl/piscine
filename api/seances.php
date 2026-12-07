@@ -47,20 +47,61 @@ function seanceNormaliserSalle(mixed $saisie): string|false|null
     return $salle === '' ? null : $salle;
 }
 
-// La session ouverte ({ code, salle, ouverte_le, participants }), ou null.
-function seanceOuverte(PDO $pdo): ?array
+// Plusieurs sessions peuvent être ouvertes en même temps : chaque prof (compte admin) a la sienne
+// (colonne « ouverte_par »), une seule à la fois. Il voit les autres sans pouvoir les gérer.
+
+// Une session ouverte, par son identifiant : { id, code, salle, ouverte_le (ms), participants }, ou null.
+function seanceParId(PDO $pdo, int $id): ?array
 {
-    $ligne = $pdo->query(
-        'SELECT code, salle, UNIX_TIMESTAMP(ouverte_le) AS ouverte_le,
+    $requete = $pdo->prepare(
+        'SELECT s.id, s.code, s.salle, UNIX_TIMESTAMP(s.ouverte_le) AS ouverte_le,
                 (SELECT COUNT(*) FROM seance_participants p WHERE p.seance_id = s.id) AS participants
-         FROM seances s WHERE fermee_le IS NULL ORDER BY id DESC LIMIT 1'
-    )->fetch();
+         FROM seances s WHERE s.id = ? AND s.fermee_le IS NULL'
+    );
+    $requete->execute([$id]);
+    $ligne = $requete->fetch();
     return $ligne ? [
+        'id' => (int) $ligne['id'],
         'code' => $ligne['code'],
         'salle' => $ligne['salle'],
         'ouverte_le' => (int) $ligne['ouverte_le'] * 1000,
         'participants' => (int) $ligne['participants'],
     ] : null;
+}
+
+// L'identifiant de la session ouverte par ce prof, ou null.
+function seanceDuProf(PDO $pdo, int $prof): ?int
+{
+    $requete = $pdo->prepare(
+        'SELECT id FROM seances WHERE ouverte_par = ? AND fermee_le IS NULL ORDER BY id DESC LIMIT 1'
+    );
+    $requete->execute([$prof]);
+    $id = $requete->fetchColumn();
+    return $id === false ? null : (int) $id;
+}
+
+// Y a-t-il au moins une session ouverte sur le serveur ?
+function uneSeanceEstOuverte(PDO $pdo): bool
+{
+    return $pdo->query('SELECT 1 FROM seances WHERE fermee_le IS NULL LIMIT 1')->fetchColumn() !== false;
+}
+
+// Les sessions ouvertes par les autres profs, en lecture seule : ni code ni liste d'élèves.
+// « prof » : null si le compte du prof a été supprimé.
+function seancesDesAutres(PDO $pdo, int $prof): array
+{
+    $requete = $pdo->prepare(
+        "SELECT CONCAT(u.prenom, ' ', u.nom) AS prof, s.salle, UNIX_TIMESTAMP(s.ouverte_le) AS ouverte_le,
+                (SELECT COUNT(*) FROM seance_participants p WHERE p.seance_id = s.id) AS participants
+         FROM seances s LEFT JOIN users u ON u.id = s.ouverte_par
+         WHERE s.fermee_le IS NULL AND (s.ouverte_par IS NULL OR s.ouverte_par <> ?)
+         ORDER BY s.id"
+    );
+    $requete->execute([$prof]);
+    return array_map(fn (array $l): array => [
+        'prof' => $l['prof'], 'salle' => $l['salle'],
+        'ouverte_le' => (int) $l['ouverte_le'] * 1000, 'participants' => (int) $l['participants'],
+    ], $requete->fetchAll());
 }
 
 // L'identifiant de la session ouverte où ce compte est entré, ou null.
@@ -90,10 +131,10 @@ function seanceAttente(PDO $pdo, int $compte): ?int
     return (int) $essais['nombre'] >= SEANCE_ESSAIS_MAX ? max(1, (int) $essais['attente']) : null;
 }
 
-// Les comptes entrés dans la session ouverte, rangés par classe puis par nom.
+// Les comptes entrés dans une session, rangés par classe puis par nom.
 // « present » : la page des exos a donné signe de vie depuis moins de $delaiPresenceMs.
 // « dernier_exo » : le dernier exo réussi enregistré sur le serveur, ou null.
-function seanceEntres(PDO $pdo, int $now, int $delaiPresenceMs): array
+function seanceEntres(PDO $pdo, int $now, int $delaiPresenceMs, int $seance): array
 {
     $requete = $pdo->prepare(
         'SELECT u.prenom, u.nom, u.classe, u.role,
@@ -101,28 +142,32 @@ function seanceEntres(PDO $pdo, int $now, int $delaiPresenceMs): array
                 (SELECT g.exo FROM progression g WHERE g.user_id = u.id AND g.reussi = 1
                  ORDER BY g.date_reussite DESC, g.exo DESC LIMIT 1) AS dernier_exo
          FROM users u LEFT JOIN ptp_eleves p ON p.user_id = u.id
-         WHERE EXISTS (SELECT 1 FROM seance_participants i JOIN seances s ON s.id = i.seance_id
-                       WHERE i.user_id = u.id AND s.fermee_le IS NULL)
+         WHERE EXISTS (SELECT 1 FROM seance_participants i WHERE i.user_id = u.id AND i.seance_id = ?)
          ORDER BY u.classe, u.nom, u.prenom, u.id'
     );
-    $requete->execute([$now - $delaiPresenceMs]);
+    $requete->execute([$now - $delaiPresenceMs, $seance]);
     return array_map(fn (array $l): array => [
         'prenom' => $l['prenom'], 'nom' => $l['nom'], 'classe' => $l['classe'], 'role' => $l['role'],
         'present' => (bool) $l['present'], 'dernier_exo' => $l['dernier_exo'],
     ], $requete->fetchAll());
 }
 
-// Les échanges PTP en cours. Le code à 6 chiffres n'est pas lu : seul le correcteur le reçoit.
-function seanceEchanges(PDO $pdo, array $etatsActifs): array
+// Les échanges PTP en cours d'une session (un des deux élèves y est entré). Le code à 6 chiffres n'est
+// pas lu : seul le correcteur le reçoit.
+function seanceEchanges(PDO $pdo, array $etatsActifs, int $seance): array
 {
     $actifs = "'" . implode("','", $etatsActifs) . "'";
-    $requete = $pdo->query(
+    $requete = $pdo->prepare(
         "SELECT x.id, x.etat, x.exo, x.cree_le,
                 CONCAT(e.prenom, ' ', e.nom) AS eleve, CONCAT(c.prenom, ' ', c.nom) AS correcteur
          FROM ptp_echanges x
          LEFT JOIN users e ON e.id = x.eleve_id LEFT JOIN users c ON c.id = x.correcteur_id
-         WHERE x.etat IN ($actifs) ORDER BY x.id"
+         WHERE x.etat IN ($actifs)
+           AND (x.eleve_id IN (SELECT user_id FROM seance_participants WHERE seance_id = :seance_e)
+                OR x.correcteur_id IN (SELECT user_id FROM seance_participants WHERE seance_id = :seance_c))
+         ORDER BY x.id"
     );
+    $requete->execute([':seance_e' => $seance, ':seance_c' => $seance]);
     return array_map(fn (array $l): array => [
         'id' => (int) $l['id'], 'etat' => $l['etat'], 'exo' => $l['exo'], 'depuis' => (int) $l['cree_le'],
         'eleve' => $l['eleve'], 'correcteur' => $l['correcteur'],
