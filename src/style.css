@@ -69,6 +69,7 @@
   --police: "Alpino", "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --police-titre: "Excon", "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --largeur-menu: 88px;
+  --largeur-parcours: 220px;
   --police-code: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   --rayon-champ: 6px;
@@ -140,7 +141,7 @@ body {
   padding: 0 0 0 var(--largeur-menu); /* la place du menu latéral à gauche */
   display: grid;
   /* énoncé | éditeur | barre à glisser | résultat (la barre fait 12 px : l'espace entre les deux cartes) */
-  grid-template-columns: minmax(0, 0.8fr) var(--largeur-gauche, minmax(0, 1.4fr)) 12px minmax(0, 1fr);
+  grid-template-columns: var(--largeur-parcours) minmax(0, 0.8fr) var(--largeur-gauche, minmax(0, 1.4fr)) 12px minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   row-gap: 0;
   background: var(--fond-app);
@@ -181,6 +182,132 @@ body {
 .barre:focus-visible {
   background: var(--accent);
   outline: none;
+}
+
+/* Liste du parcours : les exos du module, une ligne chacun */
+#liste-parcours {
+  min-width: 0;
+  overflow-y: auto;
+  padding: 12px 8px;
+  background: var(--fond-menu);
+  border-right: 1px solid var(--bordure);
+  font-family: var(--police);
+}
+
+#liste-parcours[hidden] {
+  display: none;
+}
+
+#liste-parcours h2 {
+  margin: 0 0 8px 8px;
+  color: var(--texte-secondaire);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+#liste-parcours ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lien-parcours {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 8px;
+  padding: 6px 8px;
+  border-radius: var(--rayon-champ);
+  color: var(--texte-secondaire);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+a.lien-parcours:hover {
+  background: var(--fond-releve);
+  color: var(--texte);
+}
+
+a.lien-parcours:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.numero-parcours {
+  font-family: var(--police-code);
+  font-size: 12px;
+}
+
+.nom-parcours {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.etat-parcours {
+  grid-column: 2;
+  color: var(--texte-discret);
+  font-size: 11px;
+}
+
+.ligne-parcours.etat-valide .etat-parcours {
+  color: var(--succes);
+}
+
+.ligne-parcours.actif .lien-parcours {
+  background: var(--accent-doux);
+  color: var(--texte);
+  font-weight: 600;
+}
+
+.ligne-parcours.etat-verrouille .lien-parcours {
+  color: var(--texte-discret);
+}
+
+/* Liste du parcours repliée : sa colonne fait 0 px (l'élément reste dans la grille, mais n'est plus ni vu ni atteignable) */
+body.parcours-replie {
+  --largeur-parcours: 0px;
+}
+
+body.parcours-replie #liste-parcours {
+  visibility: hidden;
+  padding: 0;
+  border-right: 0;
+}
+
+/* Bouton Parcours, à gauche de la barre du haut */
+#btn-parcours {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-champ);
+  background: transparent;
+  color: var(--texte-secondaire);
+  cursor: pointer;
+}
+
+#btn-parcours:hover {
+  background: var(--fond-releve);
+  color: var(--texte);
+}
+
+#btn-parcours:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#btn-parcours svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* Les trois colonnes sont des panneaux plats, séparés par des traits fins */
@@ -2407,7 +2534,7 @@ body.exo-verrouille #exo-verrouille {
 
 /* Cours seul : le cours occupe toute la page, sans éditeur ni colonne de droite */
 body.cours-seul {
-  grid-template-columns: 1fr;
+  grid-template-columns: var(--largeur-parcours) 1fr;
 }
 
 body.cours-seul #separateur-v,
@@ -2997,6 +3124,11 @@ body.app-connectee.page-admin main {
 }
 
 @media (max-width: 600px) {
+  #liste-parcours,
+  #btn-parcours {
+    display: none;
+  }
+
   body {
     display: flex;
     flex-direction: column;
