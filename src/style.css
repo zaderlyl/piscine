@@ -3628,3 +3628,44 @@ body.app-connectee.page-admin main {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* Suivi des élèves (onglet En séance) : « 12 / 151 » et une barre fine */
+.progression-eleve {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  color: var(--texte-secondaire);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Largeur fixe : les barres de tous les élèves commencent au même endroit */
+.progression-eleve span {
+  min-width: 9ch;
+  font-variant-numeric: tabular-nums;
+}
+
+.progression-eleve progress {
+  flex: 1;
+  min-width: 60px;
+  height: 8px;
+  appearance: none;
+  border: 0;
+  border-radius: 4px;
+  background: var(--bordure);
+  overflow: hidden;
+}
+
+.progression-eleve progress::-webkit-progress-bar {
+  background: var(--bordure);
+}
+
+.progression-eleve progress::-webkit-progress-value {
+  background: var(--accent);
+}
+
+.progression-eleve progress::-moz-progress-bar {
+  background: var(--accent);
+}
