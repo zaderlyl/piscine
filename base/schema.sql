@@ -161,8 +161,8 @@ CREATE TABLE IF NOT EXISTS ptp_entrainement (
         ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- Une session de cours. « fermee_le » NULL : elle est ouverte. L'API n'en ouvre qu'une à la fois,
--- mais la table en accepte plusieurs (pour fusionner plus tard les TD, TP et promos dans le PTP).
+-- Une session de cours. « fermee_le » NULL : elle est ouverte. Plusieurs sessions peuvent être ouvertes en même
+-- temps : une par prof (« ouverte_par »). Le tirage du PTP puise dans toutes les sessions ouvertes.
 CREATE TABLE IF NOT EXISTS seances (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     code CHAR(6) NOT NULL,

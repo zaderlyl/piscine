@@ -41,7 +41,7 @@ Les blocages font partie du critère de fiabilité : il faut respecter les deux 
 | 50 à 55 min | Annoncer la fin, puis attendre qu'il n'y ait plus d'échange en cours dans le panneau. **Fermer la session seulement ensuite** : la fermeture interrompt les échanges, qui comptent alors comme non terminés. |
 | 55 à 60 min | Questionnaire, ramassé avant le départ. |
 
-S'il y a plus d'une heure, allonger l'étape des exercices. Garder une **seule session** du début à la fin : les requêtes portent sur une session.
+S'il y a plus d'une heure, allonger l'étape des exercices. Garder une **seule session ouverte** du début à la fin : le panneau en accepte plusieurs (une par prof), mais les requêtes de mesure ci-dessous portent sur une session.
 
 Pour chaque blocage, noter : l'heure, ce que l'élève faisait, ce qui s'est affiché, et comment on s'en est sorti (relance, bouton « Annuler » du panneau, autre). Ne pas noter de nom dans ce qui sera publié : le dépôt est public.
 
