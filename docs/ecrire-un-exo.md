@@ -2,6 +2,8 @@
 
 Un exo = **un fichier Markdown**, rangé dans `exos/<langage>/<famille>/<numéro>.md` (exemple : `exos/html/vanilla/04.md`). Le cadrage pédagogique complet est dans le [README](../README.md), sections 2, 3 et 11.
 
+Pour **relire** un exo ou **le modifier** sans cloner le dépôt : l'onglet Exos du panneau admin (`src/admin.html#exos`) liste tous les exos, affiche leur Markdown et ouvre le fichier dans l'éditeur de GitHub. GitHub propose alors de créer une branche et une PR : la modification est relue comme les autres, et la CI valide l'exo (`node scripts/valider-exos.js`).
+
 ## Modèle
 
 ````markdown

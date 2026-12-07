@@ -172,12 +172,13 @@ Pour le prototype, **les exos ne sont accessibles qu'avec le code** (le reste du
 
 `src/admin.html`, réservé aux rôles `prof` et `admin`. Le serveur vérifie ce rôle à chaque demande : la page ne protège rien à elle seule.
 
-La page a le même cadre que le reste du site (menu latéral, barre du haut avec la pastille de session et « Se déconnecter », en-tête avec l'initiale et le nom). Ce cadre n'apparaît qu'une fois l'admin vérifié ; sinon la page garde son logo centré et le message de refus. Le **code de la session** reste affiché dans l'en-tête quel que soit l'onglet. Trois onglets, comme sur la page Compte (l'onglet est dans l'adresse, par exemple `admin.html#seance`, et la logique est dans `src/onglets-compte.js`) :
+La page a le même cadre que le reste du site (menu latéral, barre du haut avec la pastille de session et « Se déconnecter », en-tête avec l'initiale et le nom). Ce cadre n'apparaît qu'une fois l'admin vérifié ; sinon la page garde son logo centré et le message de refus. Le **code de la session** reste affiché dans l'en-tête quel que soit l'onglet. Quatre onglets (trois pour un prof), comme sur la page Compte (l'onglet est dans l'adresse, par exemple `admin.html#seance`, et la logique est dans `src/onglets-compte.js`) :
 
 - **Session** : ouvrir et fermer **sa** session (la salle est facultative), et voir son code. Dessous, la liste « Autres sessions ouvertes » des autres profs (en lecture seule, sans code).
 - **En séance** : voir les comptes entrés dans sa session (nom, classe, dernier exo réussi, « sur les exos » si la page des exos a communiqué avec le serveur depuis moins de 2 minutes), et les échanges en cours, dont on peut **annuler** un : les deux élèves sont libérés, l'exo reste en attente. Sans session ouverte, l'onglet le dit.
   - **Feuille d'appel** : le bouton « Télécharger la feuille d'appel (CSV) » (désactivé tant qu'aucun élève n'est entré) donne un fichier `appel-AAAA-MM-JJ-salle.csv` avec nom, prénom, classe et **heure d'entrée** dans la session (les profs n'y figurent pas). Séparateur `;` et BOM pour qu'Excel en français l'ouvre bien ; les cellules qui commencent par `=`, `+`, `-` ou `@` sont précédées d'une apostrophe (pas de formule). Le fichier est fabriqué dans le navigateur à partir de ce que le panneau affiche (`src/feuille-appel.js`, testé) : l'heure vient de `seance_participants.rejointe_le`, donnée par `api/seance.php` (`entres[].entree`, en ms). C'est l'état au moment du clic, pas un historique : le fichier d'une session fermée ne peut plus être refait. Choix **fait sans l'avis de l'équipe : modifiable**.
 - **Comptes** (rôle `admin` seulement, l'onglet est caché pour un prof) : voir tous les comptes et en **supprimer** un (voir « Supprimer des données »).
+- **Exos** (rôle `admin` seulement) : la liste des exos, groupés par ressource avec leur titre, lue dans `exos/index.json` et dans l'en-tête de chaque fichier (`src/admin-exos.js`, testé ; les fichiers ne sont chargés qu'à la première ouverture de l'onglet, une centaine de petites requêtes). « Voir » déplie le Markdown en **lecture seule**, « Ouvrir l'exo » mène à sa page côté élève, « Modifier sur GitHub » ouvre le fichier dans l'éditeur de GitHub, qui propose ensuite une PR. **Rien n'est écrit depuis le site** : les exos restent des fichiers relus par PR (Git est la source de vérité), et ils sont publics, donc l'onglet caché pour un prof n'est pas une protection. Écrire dans Git depuis le panneau (PR automatique avec un jeton GitHub sur le serveur) n'est pas fait : à décider plus tard, voir #173.
 
 Pour **ajouter une carte**, la ranger dans le `div.groupe-compte` voulu de `admin.html`. Pour un **nouvel onglet**, ajouter son bouton (`data-groupe="nom"`, `id="onglet-nom"`) et un `div.groupe-compte#groupe-nom`. Les blocs d'une session ouverte ou fermée sont montrés par `afficherEtat` dans `src/admin.js`.
 
@@ -187,7 +188,7 @@ Pour **ajouter une carte**, la ranger dans le `div.groupe-compte` voulu de `admi
 |---|---|---|---|
 | `eleve` | entre avec le code | non | oui |
 | `prof` | ouvre, ferme et suit **sa** session, voit celles des autres | non (onglet caché, `403` du serveur) | non |
-| `admin` | comme un prof | voir et supprimer les comptes | non |
+| `admin` | comme un prof | voir et supprimer les comptes ; onglet Exos (lecture) | non |
 
 Le serveur vérifie le rôle à chaque demande (`api/seance.php`, `api/comptes.php`, `api/supprimer-compte.php`) ; côté pages, `src/roles.js` (testé) dit qui est « personnel » (prof ou admin) et qui est admin. Choix **fait sans l'avis de l'équipe : modifiable** : un prof ne gère pas les comptes. Un compte prof ou admin se supprime dans le panneau (admin) ou dans phpMyAdmin, pas depuis la page Compte.
 
