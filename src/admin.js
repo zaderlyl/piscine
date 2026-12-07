@@ -41,6 +41,7 @@ function afficherEtat(etat) {
   document.getElementById("seance-vide").hidden = etat !== "sans-session";
   document.getElementById("seance-contenu").hidden = etat !== "session-ouverte";
   document.getElementById("onglets-compte").hidden = etat === "refus";
+  document.getElementById("autres-seances").hidden = etat === "refus";
   // Menu, barre du haut et en-tête : seulement quand l'admin est vérifié
   document.body.classList.toggle("app-connectee", etat !== "refus");
   document.getElementById("comptes").hidden = etat === "refus";
@@ -143,6 +144,24 @@ function ligneEntre(compteEntre) {
   return ligne;
 }
 
+// Une session d'un autre prof : en lecture seule, sans code ni liste d'élèves
+function ligneAutre(autre) {
+  const ligne = el("li");
+  ligne.append(
+    el("strong", autre.prof ?? "Compte supprimé"),
+    el(
+      "p",
+      [
+        autre.salle ? `Salle ${autre.salle}` : "Sans salle",
+        `ouverte à ${heureDe(autre.ouverte_le)}`,
+        `${autre.participants} entré${autre.participants > 1 ? "s" : ""}`,
+      ].join(" · "),
+      "aide",
+    ),
+  );
+  return ligne;
+}
+
 // La pastille de la barre et le code de l'en-tête restent visibles quel que soit l'onglet
 function afficherEtatDansLEntete(seance) {
   afficherPastilleSession(Boolean(seance), seance?.salle ?? null);
@@ -151,8 +170,9 @@ function afficherEtatDansLEntete(seance) {
   code.hidden = !seance;
 }
 
-function afficherSeance(seance) {
+function afficherSeance(seance, autres = []) {
   afficherEtatDansLEntete(seance);
+  dessinerListe("liste-autres", "aucune-autre", { elements: autres }, ligneAutre);
   if (!seance) {
     demanderConfirmation(false);
     afficherEtat("sans-session");
@@ -177,7 +197,7 @@ function envoyer(action, extra = {}) {
     if (!compte) return;
     if (resultat.ok) {
       afficherMessage();
-      afficherSeance(resultat.seance);
+      afficherSeance(resultat.seance, resultat.autres);
     } else if (surRefus(resultat)) {
       return;
     } else {

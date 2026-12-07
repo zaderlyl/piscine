@@ -71,7 +71,7 @@
 
     <div id="groupe-session" class="groupe-compte" role="tabpanel" aria-labelledby="onglet-session">
     <section id="sans-session" hidden>
-      <p>Aucune session ouverte.</p>
+      <p>Tu n'as pas de session ouverte.</p>
       <label>Salle (facultatif)
         <input id="champ-salle" type="text" maxlength="20" autocomplete="off" placeholder="A102">
       </label>
@@ -91,6 +91,13 @@
         <button id="btn-confirmer-fermeture" class="bouton" type="button">Oui, fermer la session</button>
         <button id="btn-annuler-fermeture" class="secondaire" type="button">Annuler</button>
       </div>
+    </section>
+
+    <!-- Les sessions des autres profs : en lecture seule, sans leur code -->
+    <section id="autres-seances" hidden>
+      <h2>Autres sessions ouvertes</h2>
+      <p id="aucune-autre" class="aide">Aucune autre session ouverte pour le moment.</p>
+      <ul id="liste-autres" class="liste-admin"></ul>
     </section>
     </div>
 

@@ -149,17 +149,20 @@ Ces règles sont des **choix faits sans l'avis de l'équipe : ils pourront être
 
 ### La session et son code
 
-- L'admin ouvre une session depuis le panneau. Elle a un **code de 6 caractères**, sans O, 0, I ni 1. Une seule session est ouverte à la fois ; la base en accepte plusieurs, pour fusionner plus tard des groupes dans le PTP.
-- Les élèves **et les profs** saisissent le code après la connexion. Il n'est pas redemandé tant que la session reste ouverte. L'admin n'en a pas besoin.
+- L'admin (le prof) ouvre une session depuis le panneau. Elle a un **code de 6 caractères**, sans O, 0, I ni 1.
+- **Plusieurs sessions peuvent être ouvertes en même temps : une par prof.** Chaque prof ne gère que la sienne (la fermer, voir ses élèves, annuler un échange de sa session). Il voit les sessions des autres profs, en lecture seule, **sans leur code** : prof, salle, heure d'ouverture, nombre d'élèves entrés. Ouvrir deux fois redonne sa session. Une session dont le prof a été supprimé reste ouverte et se ferme dans phpMyAdmin (`UPDATE seances SET fermee_le = NOW() WHERE id = …`).
+- Les élèves **et les profs** saisissent le code après la connexion. Il n'est pas redemandé tant que leur session reste ouverte. L'admin n'en a pas besoin. **Un élève n'est que dans une session à la fois** : entrer avec le code d'une autre session lui fait quitter la précédente.
 - L'admin peut saisir une **salle** (texte libre, facultatif, 20 caractères, par exemple « A102 ») en ouvrant la session. Elle s'affiche dans la pastille : « Session ouverte · Salle A102 ». Elle ne se change pas en cours de session : pour la modifier, fermer puis rouvrir. L'API ne la donne qu'à un compte qui a accès à la session. Ce choix est **fait sans l'avis de l'équipe : il pourra être modifié** (une liste de salles prédéfinies reste possible plus tard).
 - Après **10 codes faux en 5 minutes**, un compte doit attendre.
 - À la fermeture, la page d'un exo renvoie à l'accueil (en une dizaine de secondes) et la bannière demande le code d'une prochaine session. Les autres pages restent ouvertes. Les brouillons restent dans le navigateur.
 
 ### Le PTP pendant une session
 
-- Seuls les élèves entrés avec le code peuvent être tirés comme correcteurs, et seuls eux peuvent demander un échange.
-- La limite de **3 corrections** par correcteur est comptée par session. Elle tombe si aucun autre correcteur n'est disponible.
-- La fermeture **annule les échanges en cours**. L'exo concerné n'est pas validé : l'élève relance la recherche à une session suivante. À la relance, les règles habituelles s'appliquent : sans autre élève connecté, l'échange est reporté et l'élève continue.
+- Seuls les élèves entrés avec le code d'une session peuvent être tirés comme correcteurs, et seuls eux peuvent demander un échange.
+- **Le tirage puise dans toutes les sessions ouvertes** : un élève peut être corrigé par un élève d'une autre session. C'est ce qui permet de tester entre sessions.
+- La limite de **3 corrections** par correcteur est comptée depuis l'ouverture de **sa** session. Elle tombe si aucun autre correcteur n'est disponible.
+- La fermeture d'une session **annule les échanges en cours où un des deux élèves est entré dans cette session**, et libère aussi l'autre élève, même s'il est dans une autre session. L'exo concerné n'est pas validé : l'élève relance la recherche à une session suivante. À la relance, les règles habituelles s'appliquent : sans autre élève connecté, l'échange est reporté et l'élève continue.
+- Un prof ne peut annuler qu'un échange où un des deux élèves est dans sa session.
 
 ### Le verrou : à supprimer après le prototype
 
@@ -171,8 +174,8 @@ Pour le prototype, **les exos ne sont accessibles qu'avec le code** (le reste du
 
 La page a le même cadre que le reste du site (menu latéral, barre du haut avec la pastille de session et « Se déconnecter », en-tête avec l'initiale et le nom). Ce cadre n'apparaît qu'une fois l'admin vérifié ; sinon la page garde son logo centré et le message de refus. Le **code de la session** reste affiché dans l'en-tête quel que soit l'onglet. Trois onglets, comme sur la page Compte (l'onglet est dans l'adresse, par exemple `admin.html#seance`, et la logique est dans `src/onglets-compte.js`) :
 
-- **Session** : ouvrir et fermer la session (la salle est facultative), et voir son code.
-- **En séance** : voir les comptes entrés (nom, classe, dernier exo réussi, « sur les exos » si la page des exos a communiqué avec le serveur depuis moins de 2 minutes), et les échanges en cours, dont on peut **annuler** un : les deux élèves sont libérés, l'exo reste en attente. Sans session ouverte, l'onglet le dit.
+- **Session** : ouvrir et fermer **sa** session (la salle est facultative), et voir son code. Dessous, la liste « Autres sessions ouvertes » des autres profs (en lecture seule, sans code).
+- **En séance** : voir les comptes entrés dans sa session (nom, classe, dernier exo réussi, « sur les exos » si la page des exos a communiqué avec le serveur depuis moins de 2 minutes), et les échanges en cours, dont on peut **annuler** un : les deux élèves sont libérés, l'exo reste en attente. Sans session ouverte, l'onglet le dit.
 - **Comptes** : voir tous les comptes et en **supprimer** un (voir « Supprimer des données »).
 
 Pour **ajouter une carte**, la ranger dans le `div.groupe-compte` voulu de `admin.html`. Pour un **nouvel onglet**, ajouter son bouton (`data-groupe="nom"`, `id="onglet-nom"`) et un `div.groupe-compte#groupe-nom`. Les blocs d'une session ouverte ou fermée sont montrés par `afficherEtat` dans `src/admin.js`.
@@ -283,7 +286,7 @@ Toutes les réponses sont en JSON. En cas d'échec, `erreur` contient un message
 | `api/classe.php` | `POST` `{ utilisateur, classe }` | `200` `{ ok, utilisateur }` | `400` classe hors de la liste, `401` personne n'est connecté, `403` compte prof, `409` page ouverte pour un autre compte |
 | `api/progression.php` | `GET` | `200` `{ utilisateur, progression }` | `401` personne n'est connecté |
 | `api/progression.php` | `POST` `{ utilisateur?, progression }` | `200` `{ ok, ignorees, utilisateur, progression }` | `400` liste absente ou trop longue, `401` personne n'est connecté, `409` liste destinée à un autre compte |
-| `api/seance.php` | `POST` `{ utilisateur, action }` : `etat`, `rejoindre` (`code`), et pour l'admin `ouvrir` (`salle`, facultative), `fermer`, `annuler_echange` (`echange`) | `200` `{ ok, acces, ouverte, salle, seance }` | `400` code refusé, `401`, `403` réservé à l'admin, `409` autre compte, `429` trop d'essais |
+| `api/seance.php` | `POST` `{ utilisateur, action }` : `etat`, `rejoindre` (`code`), et pour l'admin `ouvrir` (`salle`, facultative), `fermer`, `annuler_echange` (`echange`) ; `ouvrir`, `fermer` et `annuler_echange` ne concernent que la session de ce prof | `200` `{ ok, acces, ouverte, salle, seance, autres }` (`ouverte` : au moins une session est ouverte ; `seance` : la session du prof ; `autres` : les sessions des autres profs, pour un admin seulement) | `400` code refusé, `401`, `403` réservé à l'admin, `409` autre compte, `429` trop d'essais |
 | `api/comptes.php` | `POST` `{ utilisateur, action }` : `liste`, `supprimer` (`compte`, `mot_de_passe`) | `200` `{ ok, comptes }` | `400`, `401`, `403` pas admin ou mot de passe incorrect, `404` compte déjà supprimé, `409` autre compte, `429` trop d'essais |
 | `api/ptp-historique.php` | `GET` (`?utilisateur=` facultatif) | `200` `{ utilisateur, echanges: [{ exo, role, verdict, termine_le }] }` (échanges terminés, du plus récent au plus ancien, 50 au maximum ; `role` : `corrige` ou `correcteur` ; jamais de nom d'un autre élève) | `400` identifiant invalide, `401` personne n'est connecté, `409` liste destinée à un autre compte |
 | `api/github.php` | `GET` (`?utilisateur=` facultatif) ; `POST` `{ utilisateur, pseudo }` (pseudo vide : le retire) | `200` `{ utilisateur, pseudo }` (`pseudo` : texte ou `null`) | `400` identifiant invalide ou pseudo incorrect (`erreurs.pseudo`), `401` personne n'est connecté, `409` page ouverte pour un autre compte |

@@ -35,24 +35,20 @@ function ptpVerrouiller(PDO $pdo): void
     }
 }
 
-// Ouverture de la session en cours, en millisecondes : le plafond de corrections est compté
-// par session. Sans session ouverte, rien n'est compté.
-function ptpDebutDeSession(PDO $pdo, int $now): int
-{
-    $debut = $pdo->query('SELECT UNIX_TIMESTAMP(MIN(ouverte_le)) FROM seances WHERE fermee_le IS NULL')
-        ->fetchColumn();
-    return $debut === null || $debut === false ? $now : (int) $debut * 1000;
-}
-
-// Arrête les échanges en cours (tous, ou le seul « $echange ») et libère les deux élèves.
+// Arrête les échanges en cours (tous, ceux d'une session « $seance », ou le seul « $echange ») et libère
+// les deux élèves. Un échange est « d'une session » quand un de ses deux élèves y est entré.
 // « exo_en_attente » ne change pas : l'élève corrigé devra relancer la recherche.
 // L'état est « expire » et non « annule » : l'élève n'a rien annulé lui-même.
 // Un échange déjà fini n'est pas modifié.
 function ptpInterrompre(
-    PDO $pdo, int $now, string $messageEleve, string $messageCorrecteur, ?int $echange = null
+    PDO $pdo, int $now, string $messageEleve, string $messageCorrecteur, ?int $echange = null, ?int $seance = null
 ): void {
     $actifs = "'" . implode("','", PTP_ETATS_ACTIFS) . "'";
     $seul = $echange === null ? '' : ' AND e.id = ' . $echange;
+    if ($seance !== null) {
+        $membres = 'SELECT user_id FROM seance_participants WHERE seance_id = ' . $seance;
+        $seul .= " AND (e.eleve_id IN ($membres) OR e.correcteur_id IN ($membres))";
+    }
     $pdo->prepare(
         "UPDATE ptp_eleves p JOIN ptp_echanges e ON e.id = p.echange_id
          SET p.message = IF(e.eleve_id = p.user_id, ?, ?), p.etat = 'libre', p.echange_id = NULL
@@ -62,8 +58,9 @@ function ptpInterrompre(
         ->execute([$now]);
 }
 
-// Charge les élèves présents dans la session ouverte, ceux en échange (et $moi), et les
-// échanges en cours. Seuls les élèves entrés avec le code peuvent donc être tirés.
+// Charge les élèves présents dans une session ouverte (n'importe laquelle : le tirage puise dans toutes les
+// sessions ouvertes), ceux en échange (et $moi), et les échanges en cours. Seuls les élèves entrés avec
+// le code d'une session peuvent donc être tirés.
 function ptpCharger(PDO $pdo, int $moi, int $now, bool $toujours): array
 {
     $s = ptpNouvelEtat();
@@ -93,12 +90,19 @@ function ptpCharger(PDO $pdo, int $moi, int $now, bool $toujours): array
         ]);
     }
 
-    // Corrections de la session et dernière correction de chacun
+    // Corrections de la session et dernière correction de chacun. Plusieurs sessions peuvent être ouvertes :
+    // les corrections d'un correcteur sont comptées depuis l'ouverture de SA session (sans session
+    // ouverte, rien n'est compté).
     $requete = $pdo->prepare(
-        "SELECT correcteur_id, MAX(termine_le) AS derniere, SUM(termine_le >= :debut) AS cette_session
-         FROM ptp_echanges WHERE etat = 'termine' AND correcteur_id IS NOT NULL GROUP BY correcteur_id"
+        "SELECT x.correcteur_id, MAX(x.termine_le) AS derniere,
+                SUM(x.termine_le >= COALESCE(
+                    (SELECT UNIX_TIMESTAMP(MAX(s.ouverte_le)) * 1000
+                     FROM seance_participants i JOIN seances s ON s.id = i.seance_id
+                     WHERE i.user_id = x.correcteur_id AND s.fermee_le IS NULL),
+                    :maintenant)) AS cette_session
+         FROM ptp_echanges x WHERE x.etat = 'termine' AND x.correcteur_id IS NOT NULL GROUP BY x.correcteur_id"
     );
-    $requete->execute([':debut' => ptpDebutDeSession($pdo, $now)]);
+    $requete->execute([':maintenant' => $now]);
     foreach ($requete as $ligne) {
         $id = (int) $ligne['correcteur_id'];
         if (isset($s['eleves'][$id])) {
