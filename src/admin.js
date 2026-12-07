@@ -6,6 +6,7 @@ import { definirCompteCourant } from "./espace-compte.js";
 import { libelleClasse } from "./classes.js";
 import { brancherComptes } from "./admin-comptes.js";
 import { afficherPastilleSession } from "./pastille-session.js";
+import { construireCsv, nomFichier } from "./feuille-appel.js";
 import { estPersonnel, estAdmin, libelleRole } from "./roles.js";
 
 const DELAI = 5000; // la page se remet à jour : nombre d'entrés, session changée depuis un autre onglet
@@ -15,6 +16,7 @@ const confirmation = document.getElementById("confirmer-fermeture");
 const btnFermer = document.getElementById("btn-fermer");
 
 let compte = null;
+let seanceAffichee = null; // la session dont les élèves sont à l'écran, pour la feuille d'appel
 let minuteur = null;
 let file = Promise.resolve(); // les appels se suivent : une vieille réponse n'écrase pas la nouvelle
 let aConfirmer = null; // l'échange dont l'annulation attend une confirmation
@@ -172,6 +174,7 @@ function afficherEtatDansLEntete(seance) {
 }
 
 function afficherSeance(seance, autres = []) {
+  seanceAffichee = seance;
   afficherEtatDansLEntete(seance);
   dessinerListe("liste-autres", "aucune-autre", { elements: autres }, ligneAutre);
   if (!seance) {
@@ -187,6 +190,7 @@ function afficherSeance(seance, autres = []) {
   if (!(seance.echanges ?? []).some((e) => e.id === aConfirmer)) aConfirmer = null;
   afficherEchanges(seance.echanges ?? []);
   dessinerListe("liste-entres", "aucun-entre", { elements: seance.entres ?? [] }, ligneEntre);
+  document.getElementById("btn-appel").disabled = !(seance.entres ?? []).some((e) => e.role === "eleve");
   afficherEtat("session-ouverte");
 }
 
@@ -232,6 +236,17 @@ btnOuvrir.addEventListener("click", async () => {
   btnOuvrir.disabled = false;
 });
 surClic("btn-confirmer-fermeture", "fermer");
+// La feuille d'appel est fabriquée dans le navigateur, à partir de ce que le panneau affiche
+document.getElementById("btn-appel").addEventListener("click", () => {
+  if (!seanceAffichee) return;
+  const fichier = new Blob([construireCsv(seanceAffichee.entres ?? [])], { type: "text/csv;charset=utf-8" });
+  const lien = document.createElement("a");
+  lien.href = URL.createObjectURL(fichier);
+  lien.download = nomFichier(new Date(), seanceAffichee.salle);
+  lien.click();
+  URL.revokeObjectURL(lien.href);
+});
+
 btnFermer.addEventListener("click", () => demanderConfirmation(true));
 document.getElementById("btn-annuler-fermeture").addEventListener("click", () => demanderConfirmation(false));
 

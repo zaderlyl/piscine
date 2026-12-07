@@ -101,7 +101,7 @@ Ces règles sont des **choix faits sans l'avis de l'équipe : ils pourront être
 - La liste est écrite deux fois : [api/classes.php](../api/classes.php) (le serveur vérifie) et [src/classes.js](../src/classes.js) (l'affichage). Un test vérifie qu'elles sont identiques : **modifier les deux**.
 - Elle est demandée à l'inscription et modifiable depuis l'accueil (« Modifier ma classe »).
 - Un élève **sans classe** (compte créé avant cet ajout) doit la choisir sur l'accueil avant d'accéder aux exos. Un prof n'en a pas.
-- Le panneau admin l'affiche. Le site ne s'en sert pas encore pour le reste : ni feuille d'appel, ni choix du correcteur.
+- Le panneau l'affiche et la feuille d'appel la reprend. Le site ne s'en sert pas encore pour le reste : pas de choix du correcteur selon la classe.
 
 ### La page Compte
 
@@ -176,6 +176,7 @@ La page a le même cadre que le reste du site (menu latéral, barre du haut avec
 
 - **Session** : ouvrir et fermer **sa** session (la salle est facultative), et voir son code. Dessous, la liste « Autres sessions ouvertes » des autres profs (en lecture seule, sans code).
 - **En séance** : voir les comptes entrés dans sa session (nom, classe, dernier exo réussi, « sur les exos » si la page des exos a communiqué avec le serveur depuis moins de 2 minutes), et les échanges en cours, dont on peut **annuler** un : les deux élèves sont libérés, l'exo reste en attente. Sans session ouverte, l'onglet le dit.
+  - **Feuille d'appel** : le bouton « Télécharger la feuille d'appel (CSV) » (désactivé tant qu'aucun élève n'est entré) donne un fichier `appel-AAAA-MM-JJ-salle.csv` avec nom, prénom, classe et **heure d'entrée** dans la session (les profs n'y figurent pas). Séparateur `;` et BOM pour qu'Excel en français l'ouvre bien ; les cellules qui commencent par `=`, `+`, `-` ou `@` sont précédées d'une apostrophe (pas de formule). Le fichier est fabriqué dans le navigateur à partir de ce que le panneau affiche (`src/feuille-appel.js`, testé) : l'heure vient de `seance_participants.rejointe_le`, donnée par `api/seance.php` (`entres[].entree`, en ms). C'est l'état au moment du clic, pas un historique : le fichier d'une session fermée ne peut plus être refait. Choix **fait sans l'avis de l'équipe : modifiable**.
 - **Comptes** (rôle `admin` seulement, l'onglet est caché pour un prof) : voir tous les comptes et en **supprimer** un (voir « Supprimer des données »).
 
 Pour **ajouter une carte**, la ranger dans le `div.groupe-compte` voulu de `admin.html`. Pour un **nouvel onglet**, ajouter son bouton (`data-groupe="nom"`, `id="onglet-nom"`) et un `div.groupe-compte#groupe-nom`. Les blocs d'une session ouverte ou fermée sont montrés par `afficherEtat` dans `src/admin.js`.

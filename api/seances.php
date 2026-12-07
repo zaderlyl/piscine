@@ -132,12 +132,15 @@ function seanceAttente(PDO $pdo, int $compte): ?int
 }
 
 // Les comptes entrés dans une session, rangés par classe puis par nom.
+// « entree » : l'heure d'entrée dans la session (ms).
 // « present » : la page des exos a donné signe de vie depuis moins de $delaiPresenceMs.
 // « dernier_exo » : le dernier exo réussi enregistré sur le serveur, ou null.
 function seanceEntres(PDO $pdo, int $now, int $delaiPresenceMs, int $seance): array
 {
     $requete = $pdo->prepare(
         'SELECT u.prenom, u.nom, u.classe, u.role,
+                (SELECT UNIX_TIMESTAMP(i2.rejointe_le) FROM seance_participants i2
+                 WHERE i2.user_id = u.id AND i2.seance_id = ?) AS entree,
                 COALESCE(p.dernier_signal >= ?, 0) AS present,
                 (SELECT g.exo FROM progression g WHERE g.user_id = u.id AND g.reussi = 1
                  ORDER BY g.date_reussite DESC, g.exo DESC LIMIT 1) AS dernier_exo
@@ -145,9 +148,10 @@ function seanceEntres(PDO $pdo, int $now, int $delaiPresenceMs, int $seance): ar
          WHERE EXISTS (SELECT 1 FROM seance_participants i WHERE i.user_id = u.id AND i.seance_id = ?)
          ORDER BY u.classe, u.nom, u.prenom, u.id'
     );
-    $requete->execute([$now - $delaiPresenceMs, $seance]);
+    $requete->execute([$seance, $now - $delaiPresenceMs, $seance]);
     return array_map(fn (array $l): array => [
         'prenom' => $l['prenom'], 'nom' => $l['nom'], 'classe' => $l['classe'], 'role' => $l['role'],
+        'entree' => (int) $l['entree'] * 1000,
         'present' => (bool) $l['present'], 'dernier_exo' => $l['dernier_exo'],
     ], $requete->fetchAll());
 }

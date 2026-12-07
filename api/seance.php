@@ -17,7 +17,7 @@ declare(strict_types=1);
 //            plateforme (toujours vrai pour un prof ou un admin). « ouverte » : au moins une session est ouverte sur le
 //            serveur. « salle » : celle de la session de ce compte (un prof : la sienne), donnée seulement
 //            à un compte qui a accès (sinon null). « seance » : null, sauf pour un prof quand il a une
-//            session ouverte : { code, salle, ouverte_le (ms), participants, entres, echanges } (voir
+//            session ouverte : { code, salle, ouverte_le (ms), participants, entres (avec entree, ms), echanges } (voir
 //            seances.php). « autres » : pour un prof, les sessions ouvertes par les autres profs
 //            [{ prof, salle, ouverte_le (ms), participants }] ; absent pour un élève.
 //            400 demande mal formée ou code refusé, 401 personne n'est connecté,
