@@ -2937,6 +2937,26 @@ a.secondaire {
   margin: 0;
 }
 
+/* Panneau admin : même mise en page que le reste de l'application une fois l'admin vérifié (menu, barre du
+   haut, en-tête). Avant, ou si l'accès est refusé, la page garde son logo centré. */
+body.page-admin:not(.app-connectee) #menu-lateral,
+body.page-admin:not(.app-connectee) #barre-parcours,
+body.page-admin:not(.app-connectee) #en-tete-admin {
+  display: none;
+}
+
+body.app-connectee.page-admin main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 32px;
+}
+
+#barre-parcours #btn-deconnexion {
+  width: auto;
+  margin: 0 0 0 auto;
+  padding: 8px 14px;
+}
+
 /* Panneau admin : les listes */
 
 .page-compte #comptes-retour:empty {
@@ -3544,5 +3564,27 @@ a.secondaire {
 
   .carte-compte {
     padding: 20px;
+  }
+}
+
+/* Panneau admin sur téléphone : moins de marges */
+@media (max-width: 600px) {
+  body.app-connectee.page-admin main {
+    padding: 16px;
+  }
+
+  .page-admin main section {
+    padding: 20px;
+  }
+
+  #barre-parcours {
+    gap: 8px;
+    padding: 0 16px;
+  }
+
+  #barre-parcours #btn-deconnexion {
+    padding: 6px 10px;
+    font-size: 13px;
+    white-space: nowrap;
   }
 }

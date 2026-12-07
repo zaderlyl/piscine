@@ -9,6 +9,32 @@
   <title>Piscine · Admin</title>
 </head>
 <body class="page-compte page-admin">
+  <!-- Menu latéral et barre du haut : visibles seulement une fois l'admin vérifié (body.app-connectee, mis par admin.js) -->
+  <nav id="menu-lateral" aria-label="Menu principal">
+    <a class="logo" href="../index.html" aria-label="Piscine, accueil"><img src="../assets/favicon.svg" alt=""></a>
+    <a class="entree" href="../index.html">
+      <span class="icone"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9.5 10 3.5l7 6M5 8.5V16h10V8.5"/></svg></span>
+      Accueil
+    </a>
+    <a class="entree" href="exos.html">
+      <span class="icone"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 6-4 4 4 4M13 6l4 4-4 4"/></svg></span>
+      Exos
+    </a>
+    <a class="entree" href="practice.html">
+      <span class="icone"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 16V9M8.5 16V4M14 16v-5M17 16H3"/></svg></span>
+      Practice
+    </a>
+    <a class="entree" href="aide.html">
+      <span class="icone"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M8 8a2 2 0 1 1 3 1.7c-.7.4-1 .8-1 1.5M10 14v.01"/></svg></span>
+      Aide
+    </a>
+    <a id="menu-profil" class="profil" href="compte.html" aria-label="Mon compte"></a>
+  </nav>
+  <header id="barre-parcours">
+    <h1>Admin</h1>
+    <span id="pastille-session" hidden><span class="point"></span>Session ouverte</span>
+    <button id="btn-deconnexion" class="secondaire" type="button">Se déconnecter</button>
+  </header>
   <main>
     <header class="marque">
       <div class="logo" aria-hidden="true"><img src="../assets/favicon.svg" alt=""></div>
@@ -27,6 +53,16 @@
 
     <!-- Trois groupes, un seul affiché à la fois (onglets-compte.js, comme la page Compte). La page décide de
          montrer la barre : elle reste cachée tant que le panneau est refusé ou en chargement. -->
+    <!-- Rempli par admin.js : l'initiale, le nom et, tant qu'une session est ouverte, son code -->
+    <header id="en-tete-admin" class="en-tete-compte">
+      <span id="admin-initiale" class="initiale-compte" aria-hidden="true"></span>
+      <div>
+        <h2 id="admin-nom"></h2>
+        <p>Panneau admin</p>
+      </div>
+      <span id="admin-code" class="etiquette-classe" hidden></span>
+    </header>
+
     <nav id="onglets-compte" class="onglets-compte" role="tablist" aria-label="Rubriques du panneau" data-barre-geree-par-la-page hidden>
       <button type="button" role="tab" id="onglet-session" data-groupe="session" aria-controls="groupe-session">Session</button>
       <button type="button" role="tab" id="onglet-seance" data-groupe="seance" aria-controls="groupe-seance">En séance</button>
@@ -82,11 +118,6 @@
       <ul id="liste-comptes" class="liste-admin" hidden></ul>
     </section>
     </div>
-
-    <footer id="pied" hidden>
-      <a href="index.html">Voir les exos</a>
-      <button id="btn-deconnexion" class="lien" type="button">Se déconnecter</button>
-    </footer>
   </main>
   <script type="module" src="admin.js"></script>
   <script type="module" src="onglets-compte.js"></script>
