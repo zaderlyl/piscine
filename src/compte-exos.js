@@ -11,6 +11,7 @@ import { definirCompteCourant, estChangementDeCompte } from "./espace-compte.js"
 import { creerSynchro } from "./synchro.js";
 import { signalerPremiereSynchro } from "./premiere-synchro.js";
 import { doitChoisirClasse } from "./classes.js";
+import { estPersonnel } from "./roles.js";
 import { monterBanniere } from "./banniere-session.js";
 import { afficherPastilleSession } from "./pastille-session.js";
 import { creerIllustration } from "./illustration.js";
@@ -80,7 +81,7 @@ async function ouvrirSiDansLaSession(utilisateur) {
 // La page Exos rappelle l'état de la session et laisse entrer le code (les autres pages n'ont pas de bannière)
 function monterBanniereDeLaPage(utilisateur) {
   const conteneur = document.getElementById("banniere-session");
-  if (!conteneur || utilisateur.role === "admin") return;
+  if (!conteneur || estPersonnel(utilisateur)) return;
   monterBanniere({
     conteneur,
     utilisateur,

@@ -15,6 +15,7 @@ import { libelleClasse, remplirListeClasses } from "./classes.js";
 import { monterProgressionUi } from "./progression-ui.js";
 import { retirerEmmet, effacerBrouillons } from "./progression.js";
 import { monterEchanges } from "./mes-echanges.js";
+import { estPersonnel } from "./roles.js";
 import { monterPseudoGithub } from "./mon-pseudo-github.js";
 
 const ACCUEIL = "../index.html";
@@ -129,8 +130,8 @@ function afficherInfos(utilisateur) {
   etiquetteClasse.hidden = !utilisateur.classe;
   // La classe ne concerne que les élèves
   document.getElementById("section-classe").hidden = utilisateur.role !== "eleve";
-  // Le compte admin ne se supprime pas d'ici
-  document.getElementById("section-suppression").hidden = utilisateur.role === "admin";
+  // Les comptes prof et admin ne se suppriment pas d'ici
+  document.getElementById("section-suppression").hidden = estPersonnel(utilisateur);
   formClasse.elements.classe.value = utilisateur.classe ?? "";
   document.getElementById("menu-profil").textContent = utilisateur.prenom.charAt(0).toUpperCase();
   remplirIdentite(utilisateur);

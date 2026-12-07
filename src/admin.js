@@ -6,6 +6,7 @@ import { definirCompteCourant } from "./espace-compte.js";
 import { libelleClasse } from "./classes.js";
 import { brancherComptes } from "./admin-comptes.js";
 import { afficherPastilleSession } from "./pastille-session.js";
+import { estPersonnel, estAdmin, libelleRole } from "./roles.js";
 
 const DELAI = 5000; // la page se remet à jour : nombre d'entrés, session changée depuis un autre onglet
 const ACCUEIL = "../index.html";
@@ -247,7 +248,7 @@ document.getElementById("btn-deconnexion").addEventListener("click", async () =>
 const { disponible, utilisateur } = await quiEstConnecte();
 if (!disponible) refuser("Les comptes ne répondent pas. Recharge la page dans un instant.");
 else if (!utilisateur) refuser("Connecte-toi d'abord sur l'accueil.");
-else if (utilisateur.role !== "admin") refuser("Cette page est réservée à l'admin.");
+else if (!estPersonnel(utilisateur)) refuser("Cette page est réservée aux profs.");
 else {
   compte = utilisateur;
   definirCompteCourant(utilisateur.id);
@@ -256,5 +257,10 @@ else {
   document.getElementById("admin-initiale").textContent = initiale;
   document.getElementById("menu-profil").textContent = initiale;
   document.getElementById("admin-nom").textContent = `${utilisateur.prenom} ${utilisateur.nom}`;
+  // Le titre et le sous-titre suivent le rôle ; seul l'admin a l'onglet Comptes
+  document.getElementById("titre-barre").textContent = libelleRole(utilisateur);
+  document.getElementById("admin-role").textContent = `Panneau ${libelleRole(utilisateur).toLowerCase()}`;
+  document.getElementById("onglet-comptes").hidden = !estAdmin(utilisateur);
+  window.dispatchEvent(new Event("onglets-modifies"));
   envoyer("etat");
 }

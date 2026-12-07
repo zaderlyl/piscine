@@ -14,6 +14,7 @@ import { definirCompteCourant } from "./espace-compte.js";
 import { repriseAProposer, reprendre, refuserReprise } from "./reprise.js";
 import { libelleAnnee, doitChoisirClasse, remplirListeClasses } from "./classes.js";
 import { estLocal } from "./verrou.js";
+import { estPersonnel } from "./roles.js";
 import { afficherReprise } from "./accueil-parcours.js";
 import { monterBanniere } from "./banniere-session.js";
 import { afficherPastilleSession } from "./pastille-session.js";
@@ -69,8 +70,8 @@ function monterBanniereAccueil(utilisateur) {
   afficherPastille(false);
   const conteneur = document.getElementById("banniere-session");
   conteneur.hidden = true;
-  // L'admin n'a pas de session à rejoindre
-  if (utilisateur.role === "admin") return;
+  // Un prof ou l'admin n'a pas de session à rejoindre
+  if (estPersonnel(utilisateur)) return;
   banniere = monterBanniere({
     conteneur,
     utilisateur,
@@ -98,7 +99,7 @@ function afficherConnecte(utilisateur) {
   // « 1re année · Piscine MMI » (la classe complète est sur la page Compte)
   ligne.textContent = [libelleAnnee(utilisateur.classe), "Piscine MMI"].filter(Boolean).join(" · ");
   ligne.hidden = false;
-  document.getElementById("lien-admin").hidden = utilisateur.role !== "admin";
+  document.getElementById("lien-admin").hidden = !estPersonnel(utilisateur);
   afficherEtat("connecte");
   monterBanniereAccueil(utilisateur);
 }
@@ -135,8 +136,8 @@ const pluriel = (nombre, un, plusieurs) => `${nombre} ${nombre > 1 ? plusieurs :
 // Après la connexion : on va aux exos, après avoir demandé quoi faire du travail sans compte.
 function entrer(utilisateur) {
   definirCompteCourant(utilisateur.id);
-  // L'admin arrive sur son panneau
-  if (utilisateur.role === "admin") {
+  // Un prof ou l'admin arrive sur son panneau
+  if (estPersonnel(utilisateur)) {
     location.assign("src/admin.html");
     return;
   }
@@ -340,7 +341,6 @@ if (!disponible) {
   definirCompteCourant(utilisateur?.id ?? null);
   // Un élève déjà connecté mais sans classe la choisit, puis continue vers les exos
   if (doitChoisirClasse(utilisateur)) entrer(utilisateur);
-  else if (utilisateur?.role === "admin") afficherConnecte(utilisateur);
   else if (utilisateur) afficherConnecte(utilisateur);
   else afficherEtat("formulaires");
 }

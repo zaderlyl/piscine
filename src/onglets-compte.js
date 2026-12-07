@@ -5,14 +5,15 @@ import { groupeDepuisAncre, groupeVoisin } from "./choix-onglet.js";
 
 const barre = document.getElementById("onglets-compte");
 const onglets = [...barre.querySelectorAll("[data-groupe]")];
-const groupes = onglets.map((onglet) => onglet.dataset.groupe);
+// Un onglet caché (ex. « Comptes » pour un prof) n'est ni affiché ni atteignable au clavier
+const groupes = () => onglets.filter((onglet) => !onglet.hidden).map((onglet) => onglet.dataset.groupe);
 
 function afficher(nom) {
   for (const onglet of onglets) {
     const actif = onglet.dataset.groupe === nom;
     onglet.setAttribute("aria-selected", String(actif));
     onglet.tabIndex = actif ? 0 : -1;
-    document.getElementById(`groupe-${onglet.dataset.groupe}`).hidden = !actif;
+    document.getElementById(`groupe-${onglet.dataset.groupe}`).hidden = !actif || onglet.hidden;
   }
 }
 
@@ -30,15 +31,20 @@ barre.addEventListener("click", (evenement) => {
 
 barre.addEventListener("keydown", (evenement) => {
   const courant = evenement.target.closest("[data-groupe]")?.dataset.groupe;
-  const voisin = groupeVoisin(evenement.key, courant, groupes);
+  const voisin = groupeVoisin(evenement.key, courant, groupes());
   if (!voisin) return;
   evenement.preventDefault();
   choisir(voisin, { focus: true });
 });
 
 // Un lien vers un autre onglet, ou « Précédent » après un changement d'ancre à la main
-window.addEventListener("hashchange", () => afficher(groupeDepuisAncre(location.hash, groupes)));
+function afficherSelonAncre() {
+  afficher(groupeDepuisAncre(location.hash, groupes()));
+}
+window.addEventListener("hashchange", afficherSelonAncre);
+// Le panneau admin montre ou cache l'onglet Comptes une fois le rôle connu
+window.addEventListener("onglets-modifies", afficherSelonAncre);
 
 // Le panneau admin décide lui-même quand montrer la barre (pas avant d'avoir vérifié l'accès)
 if (!("barreGereeParLaPage" in barre.dataset)) barre.hidden = false;
-afficher(groupeDepuisAncre(location.hash, groupes));
+afficherSelonAncre();
