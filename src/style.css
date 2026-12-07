@@ -3595,3 +3595,36 @@ body.app-connectee.page-admin main {
     white-space: nowrap;
   }
 }
+
+/* Onglet Exos du panneau admin : le Markdown d'un exo, en lecture seule */
+.detail-exo[hidden] {
+  display: none;
+}
+
+.detail-exo {
+  margin-top: 10px;
+}
+
+/* Boutons compacts, côte à côte (le style « secondaire » est sinon en pleine largeur) */
+.liste-admin li > button.secondaire,
+.detail-exo a.secondaire {
+  display: inline-block;
+  width: auto;
+  margin: 6px 8px 0 0;
+  padding: 6px 14px;
+  font-size: 14px;
+}
+
+.source-exo {
+  max-height: 360px;
+  margin: 10px 0 0;
+  padding: 12px;
+  overflow: auto;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-champ);
+  background: var(--fond-panneau);
+  color: var(--texte);
+  font-size: 13px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
