@@ -35,12 +35,13 @@ function ptpVerrouiller(PDO $pdo): void
     }
 }
 
-// Ouverture de la session en cours, en millisecondes : le plafond de corrections est compté
+// Ouverture de la session « $seance », en millisecondes : le plafond de corrections est compté
 // par session. Sans session ouverte, rien n'est compté.
-function ptpDebutDeSession(PDO $pdo, int $now): int
+function ptpDebutDeSession(PDO $pdo, int $now, ?int $seance): int
 {
-    $debut = $pdo->query('SELECT UNIX_TIMESTAMP(MIN(ouverte_le)) FROM seances WHERE fermee_le IS NULL')
-        ->fetchColumn();
+    $requete = $pdo->prepare('SELECT UNIX_TIMESTAMP(ouverte_le) FROM seances WHERE id = ? AND fermee_le IS NULL');
+    $requete->execute([$seance ?? 0]);
+    $debut = $requete->fetchColumn();
     return $debut === null || $debut === false ? $now : (int) $debut * 1000;
 }
 
@@ -67,19 +68,39 @@ function ptpInterrompre(
         ->execute([$now]);
 }
 
-// Charge les élèves présents dans la session ouverte, ceux en échange (et $moi), et les
-// échanges en cours. Seuls les élèves entrés avec le code peuvent donc être tirés.
+// Charge l'état d'UNE session : celle où $moi est entré. Les élèves présents de cette session, ceux de
+// ses échanges en cours (et $moi), et ces échanges. Seuls les élèves entrés avec le même code peuvent
+// donc être tirés, et un appel ne fait avancer que les échanges de sa session.
 function ptpCharger(PDO $pdo, int $moi, int $now, bool $toujours): array
 {
     $s = ptpNouvelEtat();
     $s['config']['toujours'] = $toujours;
+    $seance = seanceDeCompte($pdo, $moi);
+    $membres = 'SELECT user_id FROM seance_participants WHERE seance_id = ' . (int) $seance;
+
+    // Les échanges en cours de la session : un des deux élèves y est entré
+    $actifs = "'" . implode("','", PTP_ETATS_ACTIFS) . "'";
+    $colonnes = 'id, eleve_id, correcteur_id, exo, etat, code, code_expire, essais, tentatives,
+                 deadline, recherche_deadline, cree_le, ' . PTP_APRES_ANNULATION;
+    $echanges = $pdo->query(
+        "SELECT $colonnes FROM ptp_echanges p
+         WHERE etat IN ($actifs) AND (eleve_id IN ($membres) OR correcteur_id IN ($membres)) ORDER BY id"
+    )->fetchAll();
+    // Leurs deux élèves sont chargés même s'ils ont changé de session depuis (un échange reste lisible)
+    $dansEchange = [];
+    foreach ($echanges as $ligne) {
+        foreach (['eleve_id', 'correcteur_id'] as $colonne) {
+            if ($ligne[$colonne] !== null) {
+                $dansEchange[] = (int) $ligne[$colonne];
+            }
+        }
+    }
+    $liste = $dansEchange === [] ? '0' : implode(',', $dansEchange);
 
     $requete = $pdo->prepare(
         "SELECT p.*, u.prenom FROM ptp_eleves p JOIN users u ON u.id = p.user_id
-         WHERE (u.actif = 1 AND u.role = 'eleve' AND p.dernier_signal >= :limite
-                AND EXISTS (SELECT 1 FROM seance_participants i JOIN seances s ON s.id = i.seance_id
-                            WHERE i.user_id = p.user_id AND s.fermee_le IS NULL))
-            OR p.echange_id IS NOT NULL OR p.user_id = :moi
+         WHERE (u.actif = 1 AND u.role = 'eleve' AND p.dernier_signal >= :limite AND p.user_id IN ($membres))
+            OR p.user_id IN ($liste) OR p.user_id = :moi
          ORDER BY p.user_id"
     );
     $requete->execute([':limite' => $now - $s['config']['signalMs'], ':moi' => $moi]);
@@ -103,7 +124,7 @@ function ptpCharger(PDO $pdo, int $moi, int $now, bool $toujours): array
         "SELECT correcteur_id, MAX(termine_le) AS derniere, SUM(termine_le >= :debut) AS cette_session
          FROM ptp_echanges WHERE etat = 'termine' AND correcteur_id IS NOT NULL GROUP BY correcteur_id"
     );
-    $requete->execute([':debut' => ptpDebutDeSession($pdo, $now)]);
+    $requete->execute([':debut' => ptpDebutDeSession($pdo, $now, $seance)]);
     foreach ($requete as $ligne) {
         $id = (int) $ligne['correcteur_id'];
         if (isset($s['eleves'][$id])) {
@@ -123,10 +144,7 @@ function ptpCharger(PDO $pdo, int $moi, int $now, bool $toujours): array
     }
     $s['paires'] = array_keys($s['pairesDernier']);
 
-    $actifs = "'" . implode("','", PTP_ETATS_ACTIFS) . "'";
-    $colonnes = 'id, eleve_id, correcteur_id, exo, etat, code, code_expire, essais, tentatives,
-                 deadline, recherche_deadline, cree_le, ' . PTP_APRES_ANNULATION;
-    foreach ($pdo->query("SELECT $colonnes FROM ptp_echanges p WHERE etat IN ($actifs) ORDER BY id") as $ligne) {
+    foreach ($echanges as $ligne) {
         $s['echanges']['D' . $ligne['id']] = [
             'id' => 'D' . $ligne['id'],
             'eleve' => ptpNombreOuNul($ligne['eleve_id']),

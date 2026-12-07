@@ -109,13 +109,23 @@ try {
         if (!is_int($echange) || $echange < 1) {
             repondreJson(400, ['erreur' => "Échange inconnu."]);
         }
+        // Seulement un échange de sa propre session
+        $membres = 'SELECT user_id FROM seance_participants WHERE seance_id = ' . (int) $maSeance;
+        $requete = $pdo->prepare(
+            "SELECT 1 FROM ptp_echanges WHERE id = ? AND (eleve_id IN ($membres) OR correcteur_id IN ($membres))"
+        );
+        $requete->execute([$echange]);
+        if ($maSeance === null || $requete->fetchColumn() === false) {
+            repondreJson(400, ['erreur' => "Échange introuvable dans ta session."]);
+        }
         ptpVerrouiller($pdo);
         $pdo->beginTransaction();
         ptpInterrompre(
             $pdo, (int) floor(microtime(true) * 1000),
             "La personne qui gère la session a annulé ton échange. Relance la recherche.",
             "La personne qui gère la session a annulé l'échange.",
-            $echange
+            $echange,
+            $maSeance
         );
         $pdo->commit();
     }
