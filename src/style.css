@@ -3200,6 +3200,50 @@ a.secondaire {
   background: var(--fond-releve);
 }
 
+/* Onglets de la page Compte : un groupe de cartes à la fois (voir onglets-compte.js) */
+.onglets-compte {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-carte);
+  background: var(--fond-panneau);
+}
+
+.onglets-compte[hidden],
+.groupe-compte[hidden] {
+  display: none;
+}
+
+.onglets-compte button {
+  flex: 1;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--rayon-champ);
+  background: transparent;
+  color: var(--texte-secondaire);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.onglets-compte button[aria-selected="true"] {
+  background: var(--accent-doux);
+  color: var(--accent);
+}
+
+.onglets-compte button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.groupe-compte {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
 .carte-compte {
   padding: 24px;
   background: var(--fond-panneau);
