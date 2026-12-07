@@ -39,5 +39,6 @@ barre.addEventListener("keydown", (evenement) => {
 // Un lien vers un autre onglet, ou « Précédent » après un changement d'ancre à la main
 window.addEventListener("hashchange", () => afficher(groupeDepuisAncre(location.hash, groupes)));
 
-barre.hidden = false;
+// Le panneau admin décide lui-même quand montrer la barre (pas avant d'avoir vérifié l'accès)
+if (!("barreGereeParLaPage" in barre.dataset)) barre.hidden = false;
 afficher(groupeDepuisAncre(location.hash, groupes));

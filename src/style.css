@@ -2572,7 +2572,7 @@ body.page-compte {
 
 /* Carte : l'accueil, et chaque section du panneau admin */
 .page-acces main > section,
-.page-admin main > section {
+.page-admin main section {
   padding: 32px;
   border: 1px solid var(--bordure);
   border-radius: var(--rayon-carte);
@@ -2926,8 +2926,36 @@ a.secondaire {
   max-width: 720px;
 }
 
-.page-admin main > section {
+.page-admin main > section,
+.page-admin main > .groupe-compte,
+.page-admin main > .onglets-compte {
   margin-top: 16px;
+}
+
+/* Sections d'un même onglet : un petit espace entre les cartes ; même marge intérieure que la page Compte */
+.page-admin .groupe-compte > section {
+  margin: 0;
+  padding: 28px;
+}
+
+/* Panneau admin : même mise en page que le reste de l'application une fois l'admin vérifié (menu, barre du
+   haut, en-tête). Avant, ou si l'accès est refusé, la page garde son logo centré. */
+body.page-admin:not(.app-connectee) #menu-lateral,
+body.page-admin:not(.app-connectee) #barre-parcours,
+body.page-admin:not(.app-connectee) #en-tete-admin {
+  display: none;
+}
+
+body.app-connectee.page-admin main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 32px;
+}
+
+#barre-parcours #btn-deconnexion {
+  width: auto;
+  margin: 0 0 0 auto;
+  padding: 8px 14px;
 }
 
 /* Panneau admin : les listes */
@@ -2940,14 +2968,17 @@ a.secondaire {
   background: var(--danger);
 }
 
-#session-ouverte h2,
+/* Titres des cartes, de la même taille que ceux de la page Compte */
+#seance-contenu h2,
 #comptes h2 {
-  margin: 24px 0 4px;
-  font-size: 18px;
+  margin: 28px 0 8px;
+  font-size: 20px;
 }
 
-/* Le titre « Comptes » ouvre sa carte : pas d'espace au-dessus */
-#comptes h2 {
+/* Le premier élément d'une carte colle à son bord : pas d'espace en trop au-dessus */
+.page-admin .groupe-compte > section > :first-child,
+#seance-contenu h2:first-child,
+#comptes h2:first-child {
   margin-top: 0;
 }
 
@@ -2958,8 +2989,8 @@ a.secondaire {
 }
 
 .liste-admin li {
-  margin-top: 8px;
-  padding: 10px 12px;
+  margin-top: 10px;
+  padding: 12px 16px;
   border: 1px solid var(--bordure);
   border-radius: var(--rayon-champ);
   background: var(--fond-releve);
@@ -2980,10 +3011,6 @@ a.secondaire {
 #session-ouverte .consigne-code {
   margin: 0;
   color: var(--texte-secondaire);
-}
-
-#liste-entres + button {
-  margin-top: 24px;
 }
 
 .page-compte .lien {
@@ -3541,5 +3568,28 @@ a.secondaire {
 
   .carte-compte {
     padding: 20px;
+  }
+}
+
+/* Panneau admin sur téléphone : moins de marges */
+@media (max-width: 600px) {
+  body.app-connectee.page-admin main {
+    padding: 16px;
+  }
+
+  .page-admin main section,
+  .page-admin .groupe-compte > section {
+    padding: 20px;
+  }
+
+  #barre-parcours {
+    gap: 8px;
+    padding: 0 16px;
+  }
+
+  #barre-parcours #btn-deconnexion {
+    padding: 6px 10px;
+    font-size: 13px;
+    white-space: nowrap;
   }
 }

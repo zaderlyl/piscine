@@ -5,6 +5,7 @@ import { quiEstConnecte, seDeconnecter, appelerSeance } from "./compte-api.js";
 import { definirCompteCourant } from "./espace-compte.js";
 import { libelleClasse } from "./classes.js";
 import { brancherComptes } from "./admin-comptes.js";
+import { afficherPastilleSession } from "./pastille-session.js";
 
 const DELAI = 5000; // la page se remet à jour : nombre d'entrés, session changée depuis un autre onglet
 const ACCUEIL = "../index.html";
@@ -36,7 +37,12 @@ function afficherMessage(texte = "") {
 function afficherEtat(etat) {
   document.getElementById("chargement").hidden = true;
   for (const id of ["refus", "sans-session", "session-ouverte"]) document.getElementById(id).hidden = id !== etat;
-  document.getElementById("pied").hidden = etat === "refus";
+  // L'onglet « En séance » n'a rien à montrer tant qu'aucune session n'est ouverte
+  document.getElementById("seance-vide").hidden = etat !== "sans-session";
+  document.getElementById("seance-contenu").hidden = etat !== "session-ouverte";
+  document.getElementById("onglets-compte").hidden = etat === "refus";
+  // Menu, barre du haut et en-tête : seulement quand l'admin est vérifié
+  document.body.classList.toggle("app-connectee", etat !== "refus");
   document.getElementById("comptes").hidden = etat === "refus";
 }
 
@@ -137,7 +143,16 @@ function ligneEntre(compteEntre) {
   return ligne;
 }
 
+// La pastille de la barre et le code de l'en-tête restent visibles quel que soit l'onglet
+function afficherEtatDansLEntete(seance) {
+  afficherPastilleSession(Boolean(seance), seance?.salle ?? null);
+  const code = document.getElementById("admin-code");
+  code.textContent = seance ? `Code ${seance.code}` : "";
+  code.hidden = !seance;
+}
+
 function afficherSeance(seance) {
+  afficherEtatDansLEntete(seance);
   if (!seance) {
     demanderConfirmation(false);
     afficherEtat("sans-session");
@@ -216,5 +231,10 @@ else if (utilisateur.role !== "admin") refuser("Cette page est réservée à l'a
 else {
   compte = utilisateur;
   definirCompteCourant(utilisateur.id);
+  // textContent : un nom ne peut jamais être interprété comme du HTML
+  const initiale = utilisateur.prenom.charAt(0).toUpperCase();
+  document.getElementById("admin-initiale").textContent = initiale;
+  document.getElementById("menu-profil").textContent = initiale;
+  document.getElementById("admin-nom").textContent = `${utilisateur.prenom} ${utilisateur.nom}`;
   envoyer("etat");
 }

@@ -169,10 +169,13 @@ Pour le prototype, **les exos ne sont accessibles qu'avec le code** (le reste du
 
 `src/admin.html`, réservé au rôle `admin`. Le serveur vérifie ce rôle à chaque demande : la page ne protège rien à elle seule.
 
-- Ouvrir et fermer la session, et voir son code.
-- Voir les comptes entrés (nom, classe, dernier exo réussi, « sur les exos » si la page des exos a communiqué avec le serveur depuis moins de 2 minutes).
-- Voir les échanges en cours et en **annuler** un : les deux élèves sont libérés, l'exo reste en attente.
-- Voir tous les comptes et en **supprimer** un (voir « Supprimer des données »).
+La page a le même cadre que le reste du site (menu latéral, barre du haut avec la pastille de session et « Se déconnecter », en-tête avec l'initiale et le nom). Ce cadre n'apparaît qu'une fois l'admin vérifié ; sinon la page garde son logo centré et le message de refus. Le **code de la session** reste affiché dans l'en-tête quel que soit l'onglet. Trois onglets, comme sur la page Compte (l'onglet est dans l'adresse, par exemple `admin.html#seance`, et la logique est dans `src/onglets-compte.js`) :
+
+- **Session** : ouvrir et fermer la session (la salle est facultative), et voir son code.
+- **En séance** : voir les comptes entrés (nom, classe, dernier exo réussi, « sur les exos » si la page des exos a communiqué avec le serveur depuis moins de 2 minutes), et les échanges en cours, dont on peut **annuler** un : les deux élèves sont libérés, l'exo reste en attente. Sans session ouverte, l'onglet le dit.
+- **Comptes** : voir tous les comptes et en **supprimer** un (voir « Supprimer des données »).
+
+Pour **ajouter une carte**, la ranger dans le `div.groupe-compte` voulu de `admin.html`. Pour un **nouvel onglet**, ajouter son bouton (`data-groupe="nom"`, `id="onglet-nom"`) et un `div.groupe-compte#groupe-nom`. Les blocs d'une session ouverte ou fermée sont montrés par `afficherEtat` dans `src/admin.js`.
 
 **Donner le rôle admin** : créer un compte normal, puis dans phpMyAdmin (zone SQL vidée), en remplaçant l'e-mail :
 

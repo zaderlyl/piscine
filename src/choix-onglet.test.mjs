@@ -41,3 +41,18 @@ test("chaque onglet de la page Compte a son groupe, et inversement", () => {
   assert.deepEqual(onglets, GROUPES);
   assert.deepEqual(groupes, GROUPES);
 });
+
+test("chaque onglet du panneau admin a son groupe, et inversement", () => {
+  const html = readFileSync(new URL("./admin.html", import.meta.url), "utf8");
+  const onglets = [...html.matchAll(/data-groupe="([^"]+)"/g)].map((m) => m[1]);
+  const groupes = [...html.matchAll(/id="groupe-([^"]+)" class="groupe-compte"/g)].map((m) => m[1]);
+  assert.deepEqual(onglets, ["session", "seance", "comptes"]);
+  assert.deepEqual(groupes, onglets);
+});
+
+test("le panneau admin laisse la page décider de montrer sa barre d'onglets", () => {
+  const html = readFileSync(new URL("./admin.html", import.meta.url), "utf8");
+  const js = readFileSync(new URL("./onglets-compte.js", import.meta.url), "utf8");
+  assert.match(html, /data-barre-geree-par-la-page/);
+  assert.match(js, /barreGereeParLaPage/);
+});
