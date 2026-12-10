@@ -9,6 +9,7 @@ import { brancherExos } from "./admin-exos.js";
 import { afficherPastilleSession } from "./pastille-session.js";
 import { construireCsv, nomFichier } from "./feuille-appel.js";
 import { libelleProgression, pourcentage } from "./suivi-eleves.js";
+import { elevesBloques, correcteursPossibles, phraseConfirmation } from "./echange-force.js";
 import { estPersonnel, estAdmin, libelleRole } from "./roles.js";
 
 const DELAI = 5000; // la page se remet à jour : nombre d'entrés, session changée depuis un autre onglet
@@ -23,6 +24,9 @@ let minuteur = null;
 let file = Promise.resolve(); // les appels se suivent : une vieille réponse n'écrase pas la nouvelle
 let aConfirmer = null; // l'échange dont l'annulation attend une confirmation
 let echangesAffiches = []; // gardés pour redessiner la liste au clic
+let entresAffiches = []; // idem, pour le choix d'un correcteur
+let choixEleve = null; // l'élève bloqué dont on choisit le correcteur
+let choixCorrecteur = null; // le correcteur choisi, avant la confirmation
 const signatures = {}; // une liste n'est redessinée que si elle change : un clic n'est pas perdu
 
 const ETATS_ECHANGE = {
@@ -129,6 +133,65 @@ function ligneEchange(echange) {
   return ligne;
 }
 
+// Les élèves bloqués faute d'échange : le prof choisit leur correcteur, puis confirme
+function ligneBloque(eleve) {
+  const ligne = el("li");
+  ligne.append(
+    el("strong", `${eleve.prenom} ${eleve.nom}`),
+    el("p", `${eleve.bloque} · ${eleve.present ? "sur les exos" : "pas sur les exos"}`, "aide"),
+  );
+  const redessiner = (choisiEleve, choisiCorrecteur) => {
+    choixEleve = choisiEleve;
+    choixCorrecteur = choisiCorrecteur;
+    afficherBloques(entresAffiches);
+  };
+  if (choixEleve !== eleve.id) {
+    const choisir = bouton("Choisir un correcteur", "secondaire", () => redessiner(eleve.id, null));
+    choisir.disabled = !eleve.present;
+    ligne.append(choisir);
+    return ligne;
+  }
+  const candidats = correcteursPossibles(entresAffiches, eleve);
+  const choisi = candidats.find((c) => c.id === choixCorrecteur);
+  if (choisi) {
+    ligne.append(
+      el("p", phraseConfirmation(eleve, choisi)),
+      bouton("Oui, lancer l'échange", "bouton", async (clique) => {
+        clique.disabled = true;
+        await envoyer("lancer_echange", { eleve: eleve.id, correcteur: choisi.id });
+        redessiner(null, null);
+      }),
+      bouton("Changer de correcteur", "secondaire", () => redessiner(eleve.id, null)),
+    );
+    return ligne;
+  }
+  ligne.append(
+    el(
+      "p",
+      candidats.length > 0
+        ? "Choisis le correcteur :"
+        : "Aucun correcteur disponible : il faut un autre élève libre, avec la page des exos ouverte.",
+    ),
+  );
+  for (const candidat of candidats) {
+    ligne.append(bouton(`${candidat.prenom} ${candidat.nom}`, "secondaire", () => redessiner(eleve.id, candidat.id)));
+  }
+  ligne.append(bouton("Annuler", "secondaire", () => redessiner(null, null)));
+  return ligne;
+}
+
+function afficherBloques(entres) {
+  entresAffiches = entres;
+  const bloques = elevesBloques(entres);
+  // L'élève n'est plus bloqué (il a relancé lui-même, ou il est parti) : le choix tombe
+  if (!bloques.some((e) => e.id === choixEleve)) {
+    choixEleve = null;
+    choixCorrecteur = null;
+  }
+  const choisis = choixEleve === null ? [] : correcteursPossibles(entres, bloques.find((e) => e.id === choixEleve)).map((c) => c.id);
+  dessinerListe("liste-bloques", "aucun-bloque", { elements: bloques, choixEleve, choixCorrecteur, choisis }, ligneBloque);
+}
+
 function afficherEchanges(echanges) {
   echangesAffiches = echanges;
   dessinerListe("liste-echanges", "aucun-echange", { elements: echanges, aConfirmer }, ligneEchange);
@@ -221,6 +284,7 @@ function afficherSeance(seance, autres = []) {
     `${seance.salle ? `Salle ${seance.salle} · ` : ""}Ouverte à ${heureDe(seance.ouverte_le)} · Entrés avec le code : ${seance.participants}`;
   // « ?? [] » : tant que api/seance.php n'est pas à jour sur le serveur
   if (!(seance.echanges ?? []).some((e) => e.id === aConfirmer)) aConfirmer = null;
+  afficherBloques(seance.entres ?? []);
   afficherEchanges(seance.echanges ?? []);
   afficherEntres(seance);
   document.getElementById("btn-appel").disabled = !(seance.entres ?? []).some((e) => e.role === "eleve");
