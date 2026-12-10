@@ -388,6 +388,51 @@ function ptpValiderExo(
     return ['ok' => true];
 }
 
+// Échange forcé par la personne qui gère la session : l'élève $eleve attend un échange (exo bloqué), et
+// $correcteur est choisi à la main. L'échange démarre à « verification » comme un tirage : le correcteur
+// confirme lui-même. Le plafond de corrections et le plafond d'échanges en cours sont ignorés ; les deux
+// élèves doivent être libres et connectés. Aucun tirage n'est enregistré.
+function ptpForcerEchange(array &$s, $eleve, $correcteur, int $now): array
+{
+    $e = $s['eleves'][$eleve] ?? null;
+    $c = $s['eleves'][$correcteur] ?? null;
+    if ($e === null || $c === null || $eleve === $correcteur) {
+        return ['ok' => false, 'raison' => "Choisis deux élèves différents."];
+    }
+    if ($e['etat'] !== 'libre' || !$e['exoEnAttente']) {
+        return ['ok' => false, 'raison' => "Cet élève n'attend pas d'échange."];
+    }
+    if (!ptpPresent($s, $e, $now)) {
+        return ['ok' => false, 'raison' => "L'élève corrigé n'est pas connecté."];
+    }
+    if ($c['etat'] !== 'libre' || !ptpPresent($s, $c, $now)) {
+        return ['ok' => false, 'raison' => "Ce correcteur n'est pas disponible."];
+    }
+    $dernier = null;
+    foreach ($s['echanges'] as $ancien) {    // le dernier de la liste est le plus récent
+        if ($ancien['eleve'] === $e['id'] && ($ancien['exo'] ?? null) === $e['exoPtp']) {
+            $dernier = $ancien;
+        }
+    }
+    $apresAnnulation = $dernier !== null
+        && ($dernier['etat'] === 'annule' || ($dernier['apresAnnulation'] ?? false));
+
+    $echId = 'E' . $s['suite']++;
+    $s['echanges'][$echId] = [
+        'id' => $echId, 'eleve' => $e['id'], 'correcteur' => $c['id'], 'etat' => 'verification',
+        'tentatives' => [], 'essais' => 0, 'code' => null, 'codeExpire' => null,
+        'deadline' => $now + $s['config']['verifMs'],
+        'rechercheDeadline' => $now + $s['config']['rechercheMs'], 'creeLe' => $now, 'avis' => null,
+        'apresAnnulation' => $apresAnnulation, 'exo' => $e['exoPtp'], 'copie' => $dernier['copie'] ?? null,
+    ];
+    $s['eleves'][$eleve]['etat'] = 'en_recherche';
+    $s['eleves'][$eleve]['echangeId'] = $echId;
+    $s['eleves'][$eleve]['message'] = '';
+    $s['eleves'][$correcteur]['etat'] = 'reserve';
+    $s['eleves'][$correcteur]['echangeId'] = $echId;
+    return ['ok' => true];
+}
+
 // Nouvelle recherche après une annulation ou un départ du correcteur, avec la même copie.
 function ptpRelancer(array &$s, $id, int $now, callable $rng): array
 {
