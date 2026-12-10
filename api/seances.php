@@ -136,10 +136,12 @@ function seanceAttente(PDO $pdo, int $compte): ?int
 // « present » : la page des exos a donné signe de vie depuis moins de $delaiPresenceMs.
 // « dernier_exo » : le dernier exo réussi enregistré sur le serveur, ou null.
 // « reussis » : le nombre d'exos réussis enregistrés sur le serveur.
+// « id » : le compte (pour désigner un élève au prof). « etat_ptp » : où en est son échange PTP (null sans
+// ligne PTP). « bloque » : l'exo qui attend un échange (il l'empêche d'avancer), ou null.
 function seanceEntres(PDO $pdo, int $now, int $delaiPresenceMs, int $seance): array
 {
     $requete = $pdo->prepare(
-        'SELECT u.prenom, u.nom, u.classe, u.role,
+        'SELECT u.id, u.prenom, u.nom, u.classe, u.role, p.etat AS etat_ptp, p.exo_en_attente,
                 (SELECT UNIX_TIMESTAMP(i2.rejointe_le) FROM seance_participants i2
                  WHERE i2.user_id = u.id AND i2.seance_id = ?) AS entree,
                 COALESCE(p.dernier_signal >= ?, 0) AS present,
@@ -152,7 +154,8 @@ function seanceEntres(PDO $pdo, int $now, int $delaiPresenceMs, int $seance): ar
     );
     $requete->execute([$seance, $now - $delaiPresenceMs, $seance]);
     return array_map(fn (array $l): array => [
-        'prenom' => $l['prenom'], 'nom' => $l['nom'], 'classe' => $l['classe'], 'role' => $l['role'],
+        'id' => (int) $l['id'], 'prenom' => $l['prenom'], 'nom' => $l['nom'], 'classe' => $l['classe'],
+        'role' => $l['role'], 'etat_ptp' => $l['etat_ptp'], 'bloque' => $l['exo_en_attente'],
         'entree' => (int) $l['entree'] * 1000,
         'present' => (bool) $l['present'], 'dernier_exo' => $l['dernier_exo'], 'reussis' => (int) $l['reussis'],
     ], $requete->fetchAll());

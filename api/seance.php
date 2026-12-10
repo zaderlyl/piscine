@@ -10,6 +10,9 @@ declare(strict_types=1);
 //     ouvrir { salle }           prof : ouvre sa session (ou redonne celle qu'il a déjà ouverte) ; salle : texte libre, facultatif (20 caractères)
 //     fermer                     prof : ferme SA session et annule les échanges PTP en cours de cette session
 //     annuler_echange { echange }  prof : arrête un échange en cours ; l'exo reste en attente
+//     lancer_echange { eleve, correcteur }  prof : lance un échange entre deux élèves de SA session (ids des
+//                                comptes) pour l'exo qui bloque l'élève corrigé ; le correcteur confirme comme
+//                                pour un tirage, et les plafonds de corrections sont ignorés
 // Plusieurs sessions peuvent être ouvertes en même temps : une par prof. Chaque prof voit les autres
 // (réponse « autres », sans leur code) mais ne gère que la sienne. Un élève est dans une seule session
 // à la fois : entrer avec un autre code le fait quitter la précédente.
@@ -20,7 +23,7 @@ declare(strict_types=1);
 //            session ouverte : { code, salle, ouverte_le (ms), participants, entres (avec entree, ms, et reussis : nombre d'exos réussis), echanges } (voir
 //            seances.php). « autres » : pour un prof, les sessions ouvertes par les autres profs
 //            [{ prof, salle, ouverte_le (ms), participants }] ; absent pour un élève.
-//            400 demande mal formée ou code refusé, 401 personne n'est connecté,
+//            400 demande mal formée, code refusé ou échange impossible (« erreur » dit pourquoi), 401 personne n'est connecté,
 //            403 action réservée aux profs, 405 mauvaise méthode, 409 la page est à un autre compte,
 //            429 trop de codes faux, 500 erreur du serveur.
 
@@ -29,8 +32,8 @@ require_once __DIR__ . '/session.php';
 require_once __DIR__ . '/seances.php';
 require_once __DIR__ . '/ptp-stockage.php';
 
-const SEANCE_ACTIONS = ['etat', 'rejoindre', 'ouvrir', 'fermer', 'annuler_echange'];
-const SEANCE_ACTIONS_ADMIN = ['ouvrir', 'fermer', 'annuler_echange'];
+const SEANCE_ACTIONS = ['etat', 'rejoindre', 'ouvrir', 'fermer', 'annuler_echange', 'lancer_echange'];
+const SEANCE_ACTIONS_ADMIN = ['ouvrir', 'fermer', 'annuler_echange', 'lancer_echange'];
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     header('Allow: POST');
@@ -128,6 +131,38 @@ try {
             $echange,
             $maSeance
         );
+        $pdo->commit();
+    }
+    if ($action === 'lancer_echange') {
+        $eleve = $donnees['eleve'] ?? null;
+        $correcteur = $donnees['correcteur'] ?? null;
+        if (!is_int($eleve) || $eleve < 1 || !is_int($correcteur) || $correcteur < 1) {
+            repondreJson(400, ['erreur' => "Choisis l'élève et son correcteur."]);
+        }
+        // Les deux élèves doivent être dans sa propre session
+        $requete = $pdo->prepare(
+            "SELECT COUNT(*) FROM seance_participants i JOIN users u ON u.id = i.user_id
+             WHERE i.seance_id = ? AND i.user_id IN (?, ?) AND u.role = 'eleve' AND u.actif = 1"
+        );
+        $requete->execute([(int) $maSeance, $eleve, $correcteur]);
+        if ($maSeance === null || $eleve === $correcteur || (int) $requete->fetchColumn() !== 2) {
+            repondreJson(400, ['erreur' => "Les deux élèves doivent être entrés dans ta session."]);
+        }
+        ptpVerrouiller($pdo);
+        $pdo->beginTransaction();
+        $now = (int) floor(microtime(true) * 1000);
+        $rng = fn (): float => random_int(0, 999999999) / 1000000000;
+        $s = ptpCharger($pdo, $moi, $now, false);
+        $avant = $s;
+        ptpReparer($s);
+        ptpTick($s, $now, $rng);
+        ptpChargerDerniereCopie($pdo, $s, $eleve);
+        $resultat = ptpForcerEchange($s, $eleve, $correcteur, $now);
+        if (!$resultat['ok']) {
+            $pdo->rollBack();
+            repondreJson(400, ['erreur' => $resultat['raison']]);
+        }
+        ptpEnregistrer($pdo, $avant, $s, $now);
         $pdo->commit();
     }
     if ($action === 'rejoindre') {

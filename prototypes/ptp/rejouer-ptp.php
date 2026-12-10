@@ -30,6 +30,7 @@ foreach ($entree['actions'] as $action) {
         'tick' => ptpTick($s, $action[0], $rng),
         'valider' => ptpValiderExo($s, $action[0], $action[1], $rng, ...array_slice($action, 2)),
         'relancer' => ptpRelancer($s, $action[0], $action[1], $rng),
+        'forcer' => ptpForcerEchange($s, $action[0], $action[1], $action[2]),
         'annuler' => ptpAnnuler($s, $action[0]),
         'confirmer' => ptpConfirmer($s, $action[0], $action[1], $rng),
         'code' => ptpSaisirCode($s, ...$action),
