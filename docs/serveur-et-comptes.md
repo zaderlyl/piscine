@@ -91,7 +91,7 @@ Ces règles sont des **choix faits sans l'avis de l'équipe : ils pourront être
 
 - **Personne de connecté** : deux onglets, « Se connecter » et « Créer un compte ». À la création, le mot de passe est saisi deux fois, puis le **code de récupération** s'affiche ; après « J'ai noté mon code », l'élève arrive sur les exos, déjà connecté. Sous la connexion, **« Mot de passe oublié ? »**. Les messages de l'API s'affichent sous les champs.
 - **Pas encore entré dans la session** : l'accueil s'ouvre quand même. Une **bannière** dit si la session est fermée ou ouverte, et laisse saisir le **code de la session** (voir « Sessions de cours et panneau admin »). Elle disparaît dès que l'élève est dans la session, et la pastille « Session ouverte » apparaît en haut à droite. Si l'élève venait d'un exo, la bannière le rappelle et l'exo s'ouvre après le bon code.
-- **Déjà connecté** et entré dans la session : « Tu es connecté en tant que… », avec « Continuer », **« Ce n'est pas moi »**, qui déconnecte et réaffiche le formulaire (utile sur un poste partagé), et **« Nouveau code de récupération »**.
+- **Déjà connecté** et entré dans la session : « Bonjour prénom », la classe, puis « Continuer vers les exos » (ou la carte « Reprendre où tu en étais » s'il y a un exo en cours). **« Ce n'est pas moi »** n'existe plus que dans l'étape de choix de la classe. Se déconnecter et demander un **nouveau code de récupération** se font depuis la page Compte.
 - **Travail fait sans compte** dans ce navigateur : après la connexion ou la création du compte, l'accueil demande « Est-ce ton travail ? » (voir plus bas). La question n'apparaît pas à un élève déjà connecté.
 - Après la connexion, l'élève arrive sur l'exo demandé (`index.html?exo=html/vanilla/04`) s'il est déjà dans la session ; sinon il reste sur l'accueil. Seul un identifiant d'exo est accepté, jamais une adresse.
 
@@ -99,7 +99,7 @@ Ces règles sont des **choix faits sans l'avis de l'équipe : ils pourront être
 
 - Une classe = une promo (**MMI1 à MMI3**) et un groupe de TP (**A1, A2, B1, B2**), soit 12 choix. Le TD se déduit du TP.
 - La liste est écrite deux fois : [api/classes.php](../api/classes.php) (le serveur vérifie) et [src/classes.js](../src/classes.js) (l'affichage). Un test vérifie qu'elles sont identiques : **modifier les deux**.
-- Elle est demandée à l'inscription et modifiable depuis l'accueil (« Modifier ma classe »).
+- Elle est demandée à l'inscription et modifiable depuis la page Compte (onglet Profil, carte « Ma classe »).
 - Un élève **sans classe** (compte créé avant cet ajout) doit la choisir sur l'accueil avant d'accéder aux exos. Un prof n'en a pas.
 - Le panneau l'affiche et la feuille d'appel la reprend. Le site ne s'en sert pas encore pour le reste : pas de choix du correcteur selon la classe.
 
