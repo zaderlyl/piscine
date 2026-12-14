@@ -71,6 +71,7 @@ Le script complet est [base/schema.sql](../base/schema.sql). Une base **déjà c
 - [007](../base/migrations/007-salle-seance.sql) ajoute la salle des sessions. À passer **avant** de mettre en ligne `api/seance.php` et `api/seances.php`, sinon plus aucune session ne s'ouvre (sans danger si on la lance deux fois : elle s'arrête sur « Duplicate column name »).
 
 - [008](../base/migrations/008-pseudo-github.sql) ajoute le pseudo GitHub facultatif (`users.github`). À passer **avant** de mettre en ligne `api/github.php` : sans elle, seule la section « Pseudo GitHub » de la page Compte ne marche pas (le reste du site n'est pas touché, car aucun autre script ne lit cette colonne). Lancée une deuxième fois, elle s'arrête sur « Duplicate column name » : sans danger.
+- [009](../base/migrations/009-note-utile.sql) ajoute la note « utile » des échanges (`ptp_echanges.utile`). À passer **avant** de mettre en ligne `api/ptp.php` : sans elle, le PTP marche, mais la question n'est jamais posée et les trois badges d'entraide restent impossibles.
 
 Les promos, les brouillons et le chrono viendront dans leurs propres tables, quand on les développera. La durée de vie des données (README §14 : suppression des comptes après 3 ans, prolongation d'un an, suppression anticipée) demandera aussi une date d'expiration et un lien avec la promo.
 
@@ -128,7 +129,8 @@ Première partie de la gamification (#277). Tous ces choix sont **faits sans l'a
 - Une **séance** compte pour l'assiduité si au moins un exo a été réussi entre l'entrée de l'élève et la fermeture de la session.
 - Un badge **secret** non gagné n'envoie ni son nom ni sa condition au navigateur. Le code du dépôt est public : le secret n'est pas une protection.
 - Limites : « Triathlon » demande des exos CSS qui n'existent pas encore ; le serveur ne connaît que les réussites synchronisées.
-- Pas encore faits : les badges d'entraide liés à la note « utile » d'un échange, la recherche d'un élève et son profil, les visuels.
+- **Entraide** (Brassard 3, Perche 8, Maître-nageur 15) : après un échange, la page d'un exo demande à l'élève corrigé « L'explication t'a aidé ? » (Oui, Non, Passer ; action `note` de `api/ptp.php`, dans les 15 minutes, une seule fois). Seul le nombre d'**élèves différents** ayant répondu oui compte : deux amis ne peuvent pas monter les paliers en boucle. La note est dans `ptp_echanges.utile`.
+- Pas encore faits : la recherche d'un élève et son profil, les visuels.
 
 ### La page Confidentialité
 

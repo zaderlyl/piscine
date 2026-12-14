@@ -76,3 +76,14 @@ test("maillot sec : 5 « bon » de suite", { skip: SANS_PHP }, () => {
   assert.ok(obtenus(suite(["bon", "bon", "bon", "bon", "bon"])).includes("maillot-sec"));
   assert.ok(!obtenus(suite(["bon", "bon", "erreur", "bon", "bon"])).includes("maillot-sec"));
 });
+
+test("entraide : des élèves différents qui ont trouvé l'explication utile", { skip: SANS_PHP }, () => {
+  const aides = (autres, utile = 1) => ({
+    echanges: autres.map((autre, i) => ({ ...echange("correcteur", "bon", i, autre), utile })),
+  });
+  assert.ok(obtenus(aides([2, 3, 4])).includes("brassard"));
+  assert.ok(!obtenus(aides([2, 2, 2])).includes("brassard"));
+  assert.ok(!obtenus(aides([2, 3, 4], 0)).includes("brassard"));
+  assert.ok(!obtenus(aides([2, 3, 4], null)).includes("brassard"));
+  assert.ok(obtenus(aides([2, 3, 4, 5, 6, 7, 8, 9])).includes("perche"));
+});

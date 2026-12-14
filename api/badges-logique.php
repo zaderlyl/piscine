@@ -9,9 +9,9 @@ declare(strict_types=1);
 //   'reussis'       => [identifiant => secondes]    exos réussis, avec la date de la première réussite
 //   'seances'       => int                          séances où au moins un exo a été réussi
 //   'entrainements' => int                          exos « non validés » réussis en entraînement
-//   'echanges'      => [['role' => 'eleve'|'correcteur', 'verdict' => 'bon'|…, 'fin' => ms]]  échanges terminés
+//   'echanges'      => [['role' => 'eleve'|'correcteur', 'verdict' => 'bon'|…, 'fin' => ms,
+//                        'autre' => id|null, 'utile' => 1|0|null]]  échanges terminés
 // ]
-// Les badges d'entraide notés « utiles » (Brassard, Perche, Maître-nageur) attendent la note de fin d'échange.
 
 const BADGES_FUSEAU = 'Europe/Paris';
 const BADGES_PAUSE = 7 * 86400;    // « Bouteille à la mer » : revenir après plus de 7 jours
@@ -22,6 +22,8 @@ const BADGES_ASSIDUITE = [
     'longueur' => ['Longueur', 2], 'aller-retour' => ['Aller-retour', 5],
     'grand-fond' => ['Grand fond', 10], 'loup-de-mer' => ['Vieux loup de mer', 20],
 ];
+// Entraide : nombre d'élèves DIFFÉRENTS qui ont noté l'explication « utile »
+const BADGES_ENTRAIDE = ['brassard' => ['Brassard', 3], 'perche' => ['Perche', 8], 'maitre-nageur' => ['Maître-nageur', 15]];
 const BADGES_TRIATHLON = ['html', 'css', 'js'];
 
 function badgesModule(string $exo): string
@@ -132,6 +134,15 @@ function badgesCalculer(array $d): array
         badgesContreLeCourant($d['echanges'])
     );
 
+    $aides = count(array_unique(array_filter(array_map(
+        fn (array $e) => $e['role'] === 'correcteur' && (int) ($e['utile'] ?? 0) === 1 ? ($e['autre'] ?? null) : null,
+        $d['echanges']
+    ))));
+    foreach (BADGES_ENTRAIDE as $id => [$nom, $nombre]) {
+        $badges[] = badge(
+            $id, $nom, 'entraide', "Aider utilement $nombre élèves différents.", $aides >= $nombre
+        );
+    }
     $badges[] = badge(
         'equipage', 'Équipage', 'entraide', 'Corriger 5 élèves différents.',
         count(array_unique(array_filter(array_map(
