@@ -120,6 +120,8 @@ CREATE TABLE IF NOT EXISTS ptp_echanges (
     termine_le BIGINT UNSIGNED NULL DEFAULT NULL,
     verdict ENUM('bon', 'erreur', 'doute') NULL DEFAULT NULL,
     commentaire TEXT NULL,
+    -- « L'explication t'a aidé ? », donnée par l'élève corrigé ; NULL : pas notée
+    utile TINYINT(1) NULL DEFAULT NULL,
     PRIMARY KEY (id),
     KEY idx_ptp_echanges_etat (etat),
     KEY idx_ptp_echanges_eleve (eleve_id, cree_le),

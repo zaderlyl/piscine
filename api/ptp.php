@@ -12,6 +12,8 @@ declare(strict_types=1);
 //     avis      { verdict }               l'élève corrigé : bon ou erreur (« Pas bon »), après le code
 //     annuler | relancer                  l'élève annule ou relance sa recherche
 //     entrainement { exo }                les tests d'un exo « non validé » passent en entraînement
+//     note      { utile: bool }           l'élève corrigé dit si l'explication l'a aidé (échange fini depuis
+//                                         moins de 15 min, une seule fois ; « a_noter » dit s'il y en a un)
 // Réponses : 200 { ok, raison, utilisateur, actif, maintenant, moi, echange, valides, non_valides, entraines }
 //            (heures en millisecondes, données par le serveur ; ok faux : action refusée),
 //            400 demande mal formée, 401 personne n'est connecté,
@@ -26,7 +28,8 @@ require_once __DIR__ . '/seances.php';
 
 const PTP_FORMAT_EXO = '#^[a-z0-9_-]+(/[a-z0-9_-]+)+$#iD';
 const PTP_COPIE_MAX = 200000;        // octets
-const PTP_ACTIONS = ['signal', 'valider', 'confirmer', 'code', 'avis', 'annuler', 'relancer', 'entrainement'];
+const PTP_ACTIONS = ['signal', 'valider', 'confirmer', 'code', 'avis', 'annuler', 'relancer', 'entrainement', 'note'];
+const PTP_DELAI_NOTE = 900000;           // ms après la fin de l'échange
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     header('Allow: POST');
@@ -44,8 +47,25 @@ function ptpExoEligible(string $exo): ?bool
     return preg_match('/^ptp:[ \t]*non[ \t]*\r?$/m', $entete) !== 1;
 }
 
+// L'échange que $moi peut encore noter : fini comme élève corrigé, récent, pas déjà noté. null sinon,
+// et aussi sur une base sans la colonne « utile » (migration 009 pas passée) : le PTP continue.
+function ptpEchangeANoter(PDO $pdo, int $moi, int $now): ?int
+{
+    try {
+        $requete = $pdo->prepare(
+            "SELECT id, utile FROM ptp_echanges WHERE eleve_id = ? AND etat = 'termine' AND termine_le >= ?
+             ORDER BY termine_le DESC, id DESC LIMIT 1"
+        );
+        $requete->execute([$moi, $now - PTP_DELAI_NOTE]);
+        $ligne = $requete->fetch();
+    } catch (PDOException $e) {
+        return null;
+    }
+    return $ligne && $ligne['utile'] === null ? (int) $ligne['id'] : null;
+}
+
 // Ce que $moi a le droit de savoir.
-function ptpVue(PDO $pdo, array $s, int $moi): array
+function ptpVue(PDO $pdo, array $s, int $moi, int $now): array
 {
     $e = $s['eleves'][$moi];
     $vue = [
@@ -103,6 +123,7 @@ function ptpVue(PDO $pdo, array $s, int $moi): array
     $requete = $pdo->prepare('SELECT exo FROM ptp_entrainement WHERE user_id = ? ORDER BY exo');
     $requete->execute([$moi]);
     $vue['entraines'] = $requete->fetchAll(PDO::FETCH_COLUMN);
+    $vue['a_noter'] = ptpEchangeANoter($pdo, $moi, $now) !== null;
     return $vue;
 }
 
@@ -179,6 +200,15 @@ try {
 
     $resultat = ['ok' => true];
     switch ($action) {
+        case 'note':
+            // La note reste anonyme : le correcteur n'en voit qu'un total (ses badges)
+            $utile = $donnees['utile'] ?? null;
+            $echange = is_bool($utile) ? ptpEchangeANoter($pdo, $moi, $now) : null;
+            if ($echange !== null) {
+                $pdo->prepare('UPDATE ptp_echanges SET utile = ? WHERE id = ?')->execute([(int) $utile, $echange]);
+            }
+            $resultat = ['ok' => $echange !== null];
+            break;
         case 'valider':
             $deja = $pdo->prepare('SELECT 1 FROM ptp_validations WHERE user_id = ? AND exo = ?');
             $deja->execute([$moi, $exo]);
@@ -235,7 +265,7 @@ try {
         'utilisateur' => $moi,
         'actif' => true,
         'maintenant' => $now,
-    ] + ptpVue($pdo, $s, $moi));
+    ] + ptpVue($pdo, $s, $moi, $now));
 } catch (Throwable $e) {
     if (isset($pdo) && $pdo->inTransaction()) {
         $pdo->rollBack();
