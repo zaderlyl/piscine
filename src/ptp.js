@@ -29,6 +29,8 @@ export function decrireEcran(vue) {
     return null;
   }
   if (moi.bloque) return panneau("relance");
+  // Un échange vient de finir : « L'explication t'a aidé ? » (« a_noter » : absent d'un serveur pas à jour)
+  if (vue.a_noter) return panneau("note");
   return null;
 }
 

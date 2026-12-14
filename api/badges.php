@@ -63,11 +63,20 @@ try {
     $requete->execute([$moi]);
     $entrainements = (int) $requete->fetchColumn();
 
-    $requete = $pdo->prepare(
-        "SELECT eleve_id, correcteur_id, verdict, termine_le FROM ptp_echanges
-         WHERE etat = 'termine' AND (eleve_id = ? OR correcteur_id = ?)"
-    );
-    $requete->execute([$moi, $moi]);
+    // Sans la colonne « utile » (migration 009 pas passée), les autres badges marchent quand même
+    $lire = function (string $utile) use ($pdo, $moi): PDOStatement {
+        $requete = $pdo->prepare(
+            "SELECT eleve_id, correcteur_id, verdict, termine_le, $utile AS utile FROM ptp_echanges
+             WHERE etat = 'termine' AND (eleve_id = ? OR correcteur_id = ?)"
+        );
+        $requete->execute([$moi, $moi]);
+        return $requete;
+    };
+    try {
+        $requete = $lire('utile');
+    } catch (PDOException $e) {
+        $requete = $lire('NULL');
+    }
     $echanges = [];
     foreach ($requete as $ligne) {
         $corrige = (int) $ligne['eleve_id'] === $moi;
@@ -75,6 +84,7 @@ try {
         $echanges[] = [
             'role' => $corrige ? 'eleve' : 'correcteur', 'verdict' => $ligne['verdict'],
             'fin' => (int) $ligne['termine_le'], 'autre' => $autre === null ? null : (int) $autre,
+            'utile' => $ligne['utile'] === null ? null : (int) $ligne['utile'],
         ];
     }
 
