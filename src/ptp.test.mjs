@@ -196,3 +196,11 @@ test("le temps restant suit l'horloge du serveur", async () => {
   avancer(60000);
   assert.equal(ptp.secondesRestantes(), 0);
 });
+
+test("decrireEcran : la note après un échange passe après tout ce qui bloque", () => {
+  const vue = (moi = {}, echange = null, a_noter = true) => reponse(moi, echange, { a_noter }).donnees;
+  assert.deepEqual(decrireEcran(vue()), { type: "note", bloquant: false });
+  assert.equal(decrireEcran(vue({ bloque: EXO })).type, "relance");
+  assert.equal(decrireEcran(vue({ etat: "reserve" }, { role: "correcteur", etat: "verification" })).type, "correcteur-appel");
+  assert.equal(decrireEcran(vue({}, null, false)), null);
+});

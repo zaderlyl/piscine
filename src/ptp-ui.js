@@ -119,6 +119,14 @@ const ECRANS = {
     bouton("Pas bon", () => ptp.agir("avis", { verdict: "erreur" })),
   ],
 
+  note: (_, ptp, __, passer) => [
+    el("h3", "L'explication t'a aidé ?"),
+    el("p", "Ta réponse est anonyme."),
+    bouton("Oui", () => ptp.agir("note", { utile: true }), "principal"),
+    bouton("Non", () => ptp.agir("note", { utile: false })),
+    bouton("Passer", passer),
+  ],
+
   relance: ({ vue }, ptp) => [
     el("h3", "Échange à faire"),
     el("p", vue.moi.message || "L'échange n'a pas encore eu lieu : l'exo suivant reste bloqué."),
@@ -139,6 +147,12 @@ export function creerPtpUi(ptp, { texte = "", suivant = null, sansExplication = 
   let minuteur = null;
   let retour = null;
   let panne = null;
+  let notePassee = false;    // « Passer » : la question ne revient pas tant que la page reste ouverte
+
+  const passerLaNote = () => {
+    notePassee = true;
+    afficher();
+  };
 
   function bloquerLaPage(bloque) {
     for (const element of conteneur.children) {
@@ -177,7 +191,7 @@ export function creerPtpUi(ptp, { texte = "", suivant = null, sansExplication = 
 
   function construire(ecran, etat) {
     if (ecran.type === "explication") return explication(etat.exo);
-    if (ECRANS[ecran.type]) return ECRANS[ecran.type](etat, ptp, minuteur);
+    if (ECRANS[ecran.type]) return ECRANS[ecran.type](etat, ptp, minuteur, passerLaNote);
     const message = etat.vue.moi.message;
     return [
       el("h3", "Échange entre pairs"),
@@ -192,6 +206,8 @@ export function creerPtpUi(ptp, { texte = "", suivant = null, sansExplication = 
   function afficher() {
     const etat = ptp.etat();
     let ecran = etat.vue ? decrireEcran(etat.vue) : null;
+    if (etat.vue && !etat.vue.a_noter) notePassee = false; // le prochain échange sera demandé
+    if (ecran?.type === "note" && notePassee) ecran = null;
     // L'échange en cours passe d'abord, puis l'explication, puis les messages
     if (!ecran && etat.vue) {
       ecran = !sansExplication && aExpliquer(etat.vue, etat.exo, lire(cleExplicationLue(etat.exo)))
