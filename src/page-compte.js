@@ -17,6 +17,7 @@ import { retirerEmmet, effacerBrouillons } from "./progression.js";
 import { monterEchanges } from "./mes-echanges.js";
 import { estPersonnel } from "./roles.js";
 import { monterPseudoGithub } from "./mon-pseudo-github.js";
+import { monterBadges } from "./mes-badges.js";
 
 const ACCUEIL = "../index.html";
 const message = document.getElementById("message");
@@ -168,6 +169,7 @@ function revenirALaConnexion() {
 
 monterEchanges({ utilisateur, quandDeconnecte: revenirALaConnexion });
 monterPseudoGithub({ utilisateur, quandDeconnecte: revenirALaConnexion });
+monterBadges({ utilisateur, quandDeconnecte: revenirALaConnexion });
 
 surEnvoi(formIdentite, async (champs) => {
   const resultat = await modifierProfil(utilisateur.id, champs);

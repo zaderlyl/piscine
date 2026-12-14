@@ -3617,3 +3617,37 @@ body.app-connectee.page-admin main {
 .progression-eleve progress::-moz-progress-bar {
   background: var(--accent);
 }
+
+/* Page Compte : les badges. Sans visuel pour l'instant : une carte par badge, atténuée tant qu'il manque. */
+.famille-badges h3 {
+  margin: 20px 0 8px;
+  font-size: 16px;
+}
+
+.liste-badges {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.badge-carte {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border: 1px dashed var(--bordure);
+  border-radius: var(--rayon-carte);
+  color: var(--texte-secondaire);
+}
+
+.badge-carte.obtenu {
+  border: 2px solid var(--accent);
+  color: var(--texte);
+}
+
+.badge-carte span {
+  font-size: 13px;
+}

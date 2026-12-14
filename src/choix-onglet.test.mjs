@@ -38,8 +38,9 @@ test("chaque onglet de la page Compte a son groupe, et inversement", () => {
   const html = readFileSync(new URL("./compte.html", import.meta.url), "utf8");
   const onglets = [...html.matchAll(/data-groupe="([^"]+)"/g)].map((m) => m[1]);
   const groupes = [...html.matchAll(/id="groupe-([^"]+)" class="groupe-compte"/g)].map((m) => m[1]);
-  assert.deepEqual(onglets, GROUPES);
-  assert.deepEqual(groupes, GROUPES);
+  const attendus = ["profil", "badges", "reglages", "donnees", "securite"];
+  assert.deepEqual(onglets, attendus);
+  assert.deepEqual(groupes, attendus);
 });
 
 test("chaque onglet du panneau admin a son groupe, et inversement", () => {

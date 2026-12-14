@@ -293,3 +293,12 @@ export function pageRetour(exo) {
   const page = "src/index.html";
   return typeof exo === "string" && FORMAT_ID_EXO.test(exo) ? `${page}?exo=${exo}` : page;
 }
+
+// Les badges du compte connecté (voir api/badges.php). { ok: true, badges } ou un échec.
+export async function chargerBadges(fetcher) {
+  const reponse = await appelerApi("badges.php", {}, fetcher);
+  if (reponse?.statut === 200 && Array.isArray(reponse.donnees.badges)) {
+    return { ok: true, badges: reponse.donnees.badges };
+  }
+  return { ...echec(reponse), deconnecte: reponse?.statut === 401 };
+}
