@@ -107,8 +107,9 @@ Ces règles sont des **choix faits sans l'avis de l'équipe : ils pourront être
 
 [src/compte.html](../src/compte.html), ouverte par le rond avec l'initiale en bas du menu (code dans `src/page-compte.js` ; les appels à l'API sont dans `src/compte-api.js`). Ces choix sont **faits sans l'avis de l'équipe : ils pourront être modifiés**.
 
-- Un **en-tête** rappelle l'initiale, le nom, l'e-mail et la classe. Dessous, **quatre onglets**, un seul groupe de cartes affiché à la fois :
+- Un **en-tête** rappelle l'initiale, le nom, l'e-mail et la classe. Dessous, **cinq onglets**, un seul groupe de cartes affiché à la fois :
   - **Profil** : modifier ses informations (le mot de passe est redemandé seulement si l'e-mail change), la classe (élèves), le pseudo GitHub facultatif ;
+  - **Badges** (caché pour un prof et l'admin) : ses badges, par famille et par module (voir « Les badges ») ;
   - **Réglages** : thème, taille du texte de l'éditeur, retrait des raccourcis Emmet, effacement des brouillons (tout reste dans le navigateur) ;
   - **Données** : exporter et importer sa progression, historique de ses échanges PTP (élèves) ;
   - **Sécurité** : changer son mot de passe, nouveau code de récupération, supprimer son compte (pas pour un prof ni l'admin), se déconnecter.
@@ -116,6 +117,18 @@ Ces règles sont des **choix faits sans l'avis de l'équipe : ils pourront être
 - Sans JavaScript, la barre d'onglets reste cachée et toutes les cartes restent visibles.
 - Pour **ajouter une carte**, la placer dans le `div.groupe-compte` voulu de `compte.html` : aucun autre fichier à changer. Pour un **nouvel onglet**, ajouter son bouton (`data-groupe="nom"`, `id="onglet-nom"`) et un `div.groupe-compte#groupe-nom`.
 - Le Figma n'a pas de frame pour cette page : l'habillage reprend celui de la maquette de connexion (champs de 44 px, bouton d'envoi pleine largeur).
+
+### Les badges
+
+Première partie de la gamification (#277). Tous ces choix sont **faits sans l'avis de l'équipe : ils pourront être modifiés**.
+
+- Le catalogue et les règles sont dans **un seul fichier**, [api/badges-logique.php](../api/badges-logique.php) (testé par `src/badges.test.mjs`). Pour ajouter un badge ou changer un palier, c'est là.
+- **Rien n'est stocké** : `api/badges.php` recalcule les badges à partir de la progression, des sessions, des échanges PTP terminés et de l'entraînement. Changer un palier s'applique donc à tout le monde, et un badge peut se perdre (par exemple quand des exos sont ajoutés à un module).
+- Un **module** est un langage (le début de l'identifiant d'un exo : `html`, `js`…). Les paliers de progression sont à 25 %, 60 % et 100 % de ses exos dans `exos/index.json`.
+- Une **séance** compte pour l'assiduité si au moins un exo a été réussi entre l'entrée de l'élève et la fermeture de la session.
+- Un badge **secret** non gagné n'envoie ni son nom ni sa condition au navigateur. Le code du dépôt est public : le secret n'est pas une protection.
+- Limites : « Triathlon » demande des exos CSS qui n'existent pas encore ; le serveur ne connaît que les réussites synchronisées.
+- Pas encore faits : les badges d'entraide liés à la note « utile » d'un échange, la recherche d'un élève et son profil, les visuels.
 
 ### La page Confidentialité
 
@@ -307,6 +320,7 @@ Toutes les réponses sont en JSON. En cas d'échec, `erreur` contient un message
 | `api/progression.php` | `GET` | `200` `{ utilisateur, progression }` | `401` personne n'est connecté |
 | `api/progression.php` | `POST` `{ utilisateur?, progression }` | `200` `{ ok, ignorees, utilisateur, progression }` | `400` liste absente ou trop longue, `401` personne n'est connecté, `409` liste destinée à un autre compte |
 | `api/seance.php` | `POST` `{ utilisateur, action }` : `etat`, `rejoindre` (`code`), et pour un prof ou l'admin `ouvrir` (`salle`, facultative), `fermer`, `annuler_echange` (`echange`), `lancer_echange` (`eleve`, `correcteur` : ids des comptes) ; ces quatre actions ne concernent que la session de ce prof | `200` `{ ok, acces, ouverte, salle, seance, autres }` (`ouverte` : au moins une session est ouverte ; `seance` : la session du prof ; `autres` : les sessions des autres profs, pour un prof ou l'admin seulement) | `400` code refusé ou échange impossible (le champ `erreur` dit pourquoi), `401`, `403` réservé aux profs, `409` autre compte, `429` trop d'essais |
+| `api/badges.php` | `GET` | `200` `{ utilisateur, badges: [{ id, nom, famille, module, condition, obtenu, secret }] }` (ceux du compte connecté) | `401` personne n'est connecté |
 | `api/comptes.php` | `POST` `{ utilisateur, action }` : `liste`, `supprimer` (`compte`, `mot_de_passe`) | `200` `{ ok, comptes }` | `400`, `401`, `403` pas admin ou mot de passe incorrect, `404` compte déjà supprimé, `409` autre compte, `429` trop d'essais |
 | `api/ptp-historique.php` | `GET` (`?utilisateur=` facultatif) | `200` `{ utilisateur, echanges: [{ exo, role, verdict, termine_le }] }` (échanges terminés, du plus récent au plus ancien, 50 au maximum ; `role` : `corrige` ou `correcteur` ; jamais de nom d'un autre élève) | `400` identifiant invalide, `401` personne n'est connecté, `409` liste destinée à un autre compte |
 | `api/github.php` | `GET` (`?utilisateur=` facultatif) ; `POST` `{ utilisateur, pseudo }` (pseudo vide : le retire) | `200` `{ utilisateur, pseudo }` (`pseudo` : texte ou `null`) | `400` identifiant invalide ou pseudo incorrect (`erreurs.pseudo`), `401` personne n'est connecté, `409` page ouverte pour un autre compte |
