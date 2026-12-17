@@ -31,7 +31,10 @@ barre.addEventListener("click", (evenement) => {
 
 barre.addEventListener("keydown", (evenement) => {
   const courant = evenement.target.closest("[data-groupe]")?.dataset.groupe;
-  const voisin = groupeVoisin(evenement.key, courant, groupes());
+  // Barre verticale (menu du panneau admin) : haut et bas font comme gauche et droite
+  const vertical = barre.getAttribute("aria-orientation") === "vertical";
+  const touche = (vertical && { ArrowUp: "ArrowLeft", ArrowDown: "ArrowRight" }[evenement.key]) || evenement.key;
+  const voisin = groupeVoisin(touche, courant, groupes());
   if (!voisin) return;
   evenement.preventDefault();
   choisir(voisin, { focus: true });
