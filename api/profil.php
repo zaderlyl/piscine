@@ -10,6 +10,7 @@ declare(strict_types=1);
 //            405 mauvaise méthode, 409 la page est à un autre compte, ou l'e-mail est déjà pris,
 //            429 trop d'essais, 500 erreur du serveur.
 
+require_once __DIR__ . '/moodle.php';
 require_once __DIR__ . '/outils.php';
 require_once __DIR__ . '/session.php';
 require_once __DIR__ . '/validation-inscription.php';
@@ -39,6 +40,8 @@ try {
     if (($donnees['utilisateur'] ?? null) !== $compte['id']) {
         repondreJson(409, ['erreur' => "Cette page est ouverte pour un autre compte."]);
     }
+
+    refuserSiCompteMoodle($pdo, $compte['id']); // nom et e-mail suivent Moodle
 
     // Mêmes règles qu'à l'inscription
     $erreurs = [];

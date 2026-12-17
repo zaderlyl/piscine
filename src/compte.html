@@ -63,6 +63,12 @@
     </nav>
 
     <div id="groupe-profil" class="groupe-compte" role="tabpanel" aria-labelledby="onglet-profil">
+    <!-- Comptes venus de Moodle : ce que Moodle gère n'est pas modifiable ici (page-compte.js) -->
+    <section id="section-moodle" class="carte-compte" hidden>
+      <h2>Compte Moodle</h2>
+      <p class="aide">Ton nom, ton e-mail, ta classe et ton mot de passe viennent de Moodle : ils se changent là-bas.</p>
+    </section>
+
     <section id="section-identite" class="carte-compte">
       <h2>Modifier mes informations</h2>
       <form id="form-identite" method="post" novalidate>

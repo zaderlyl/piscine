@@ -5,6 +5,7 @@ import {
   creerCompte,
   seDeconnecter,
   recupererCompte,
+  connexionsProposees,
   verifierConfirmation,
   pageRetour,
   changerClasse,
@@ -329,6 +330,20 @@ async function deconnecter() {
 
 document.getElementById("btn-classe-deconnexion").addEventListener("click", deconnecter);
 
+const MESSAGES_MOODLE = {
+  erreur: "La connexion avec Moodle a échoué. Réessaie ; si ça dure, préviens ton prof.",
+  refus: "Ce compte ne peut pas être relié automatiquement à Moodle. Préviens ton prof.",
+};
+
+async function proposerMoodle() {
+  const lien = document.getElementById("lien-moodle");
+  const exo = new URLSearchParams(location.search).get("exo");
+  if (exo) lien.search = new URLSearchParams({ exo }).toString();
+  const { moodle, motDePasse } = await connexionsProposees();
+  lien.hidden = !moodle;
+  document.getElementById("formulaires").classList.toggle("sans-mot-de-passe", !motDePasse);
+}
+
 const { disponible, utilisateur } = await quiEstConnecte();
 if (!disponible) {
   const local = estLocal(location.hostname);
@@ -339,8 +354,14 @@ if (!disponible) {
 } else {
   // Le serveur a répondu : on sait qui est connecté, ou que personne ne l'est
   definirCompteCourant(utilisateur?.id ?? null);
-  // Un élève déjà connecté mais sans classe la choisit, puis continue vers les exos
-  if (doitChoisirClasse(utilisateur)) entrer(utilisateur);
+  // Au retour de Moodle, on fait comme après une connexion. Un élève déjà connecté mais sans classe
+  // la choisit, puis continue vers les exos.
+  const moodle = new URLSearchParams(location.search).get("moodle");
+  if (utilisateur && (moodle === "ok" || doitChoisirClasse(utilisateur))) entrer(utilisateur);
   else if (utilisateur) afficherConnecte(utilisateur);
-  else afficherEtat("formulaires");
+  else {
+    afficherEtat("formulaires");
+    if (MESSAGES_MOODLE[moodle]) afficherMessage(MESSAGES_MOODLE[moodle]);
+  }
+  proposerMoodle(); // aussi quand on est connecté : après une déconnexion, les formulaires reviennent
 }

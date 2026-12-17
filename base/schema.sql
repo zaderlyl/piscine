@@ -12,6 +12,8 @@ USE piscine;
 -- Un compte élève, prof ou admin. Les rôles prof et admin sont donnés à la main en base.
 CREATE TABLE IF NOT EXISTS users (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    -- Identifiant Moodle d'un compte relié ; NULL : compte sans Moodle
+    moodle_id INT UNSIGNED NULL DEFAULT NULL,
     email VARCHAR(255) NOT NULL,
     prenom VARCHAR(100) NOT NULL,
     nom VARCHAR(100) NOT NULL,
@@ -27,7 +29,8 @@ CREATE TABLE IF NOT EXISTS users (
     cree_le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     derniere_connexion DATETIME NULL DEFAULT NULL,
     PRIMARY KEY (id),
-    UNIQUE KEY uniq_users_email (email)
+    UNIQUE KEY uniq_users_email (email),
+    UNIQUE KEY uniq_users_moodle (moodle_id)
 ) ENGINE=InnoDB;
 
 -- Les exos réussis par chaque élève (exo = identifiant comme « html/vanilla/04 »).

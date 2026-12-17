@@ -10,6 +10,7 @@ declare(strict_types=1);
 // les essais sont trop nombreux (429). Sinon renvoie { email, mot_de_passe_hash } du compte.
 
 require_once __DIR__ . '/outils.php';
+require_once __DIR__ . '/moodle.php';
 
 // La même limite qu'à la connexion, et le même compteur : c'est le même mot de passe qu'on devine.
 const ESSAIS_MAX_MOT_DE_PASSE = 5;
@@ -18,6 +19,7 @@ const FENETRE_MINUTES_MOT_DE_PASSE = 15;
 // $champ : le nom du champ du formulaire où afficher l'erreur
 function verifierMotDePasseDuCompte(PDO $pdo, int $id, string $motDePasse, string $champ): array
 {
+    refuserSiCompteMoodle($pdo, $id);
     if ($motDePasse === '') {
         $message = "Entre ton mot de passe.";
         repondreJson(400, ['erreur' => $message, 'erreurs' => [$champ => $message]]);

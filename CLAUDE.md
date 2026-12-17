@@ -15,6 +15,12 @@ php -S localhost:8000
 ```
 URL : http://localhost:8000/ (panneau admin : http://localhost:8000/src/admin.html)
 
+Moodle 3.11 de développement (intégration Moodle), avec Colima :
+```bash
+colima start && ./moodle/installer.sh
+```
+URL : http://localhost:8080 (comptes admin, prof, eleve, autre ; mot de passe dans `moodle/.env`). Arrêter : `cd moodle && docker-compose stop`, puis `colima stop`.
+
 ## Structure
 ​```
 src/        code source (index.html, style.css, script.js)

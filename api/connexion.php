@@ -6,6 +6,7 @@ declare(strict_types=1);
 // Réponses : 200 connecté, 400 champs manquants, 401 e-mail inconnu ou mot de passe incorrect,
 //            403 compte désactivé, 405 mauvaise méthode, 429 trop d'essais, 500 erreur du serveur.
 
+require_once __DIR__ . '/moodle.php';
 require_once __DIR__ . '/outils.php';
 require_once __DIR__ . '/bdd.php';
 require_once __DIR__ . '/session.php';
@@ -19,6 +20,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     header('Allow: POST');
     repondreJson(405, ['erreur' => "Méthode non autorisée : utilise POST."]);
 }
+refuserSiMotDePasseCoupe();
 
 $donnees = lireCorpsJson();
 $email = is_string($donnees['email'] ?? null) ? strtolower(trim($donnees['email'])) : '';

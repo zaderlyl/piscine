@@ -42,6 +42,13 @@ export async function quiEstConnecte(fetcher) {
   return { disponible: reponse?.statut === 401, utilisateur: null };
 }
 
+// Les connexions que le serveur propose : { moodle, motDePasse }. Sans réponse, le mot de passe seul.
+export async function connexionsProposees(fetcher) {
+  const reponse = await appelerApi("moodle-connexion.php?etat", {}, fetcher);
+  const donnees = reponse?.statut === 200 ? reponse.donnees : {};
+  return { moodle: donnees.actif === true, motDePasse: donnees.motDePasse !== false };
+}
+
 // { ok: true, utilisateur } ou { ok: false, erreur, erreurs: { champ: message } }
 export async function seConnecter(email, motDePasse, fetcher) {
   const reponse = await appelerApi(

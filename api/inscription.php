@@ -6,6 +6,7 @@ declare(strict_types=1);
 // Réponses : 201 compte créé { ok, id, code_recuperation } (le code n'est donné qu'ici), 400 champs incorrects, 405 mauvaise méthode,
 //            409 e-mail déjà utilisé, 500 erreur du serveur.
 
+require_once __DIR__ . '/moodle.php';
 require_once __DIR__ . '/outils.php';
 require_once __DIR__ . '/bdd.php';
 require_once __DIR__ . '/validation-inscription.php';
@@ -15,6 +16,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     header('Allow: POST');
     repondreJson(405, ['erreur' => "Méthode non autorisée : utilise POST."]);
 }
+refuserSiMotDePasseCoupe();
 
 $donnees = lireCorpsJson();
 

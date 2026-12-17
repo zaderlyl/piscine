@@ -8,6 +8,7 @@ declare(strict_types=1);
 //            401 personne n'est connecté, 403 mot de passe incorrect, 405 mauvaise méthode,
 //            429 trop d'essais, 500 erreur du serveur.
 
+require_once __DIR__ . '/moodle.php';
 require_once __DIR__ . '/outils.php';
 require_once __DIR__ . '/session.php';
 require_once __DIR__ . '/code-recuperation.php';
@@ -31,6 +32,7 @@ try {
     if ($connecte === null) {
         repondreJson(401, ['erreur' => "Tu n'es pas connecté."]);
     }
+    refuserSiCompteMoodle($pdo, $connecte['id']);
     if ($motDePasse === '') {
         $message = "Entre ton mot de passe.";
         repondreJson(400, ['erreur' => $message, 'erreurs' => ['mot_de_passe' => $message]]);

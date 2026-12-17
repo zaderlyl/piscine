@@ -11,6 +11,7 @@ declare(strict_types=1);
 //     fermerSession();
 
 require_once __DIR__ . '/bdd.php';
+require_once __DIR__ . '/moodle.php';
 
 // Une connexion dure 24 h, comptées depuis la saisie du mot de passe.
 const DUREE_SESSION = 86400;
@@ -56,12 +57,13 @@ function demarrerSession(): void
     }
 }
 
-function ouvrirSessionUtilisateur(int $id): void
+// $parMoodle : connexion venue de Moodle (voir compteConnecte).
+function ouvrirSessionUtilisateur(int $id, bool $parMoodle = false): void
 {
     demarrerSession();
     // Nouvel identifiant à la connexion (contre la fixation de session)
     session_regenerate_id(true);
-    $_SESSION = ['utilisateur_id' => $id, 'connecte_le' => time()];
+    $_SESSION = ['utilisateur_id' => $id, 'connecte_le' => time()] + ($parMoodle ? ['par_moodle' => true] : []);
 }
 
 function idUtilisateurConnecte(): ?int
@@ -82,7 +84,9 @@ function compteConnecte(PDO $pdo): ?array
     $requete = $pdo->prepare('SELECT prenom, nom, email, classe, role FROM users WHERE id = :id AND actif = 1');
     $requete->execute([':id' => $id]);
     $compte = $requete->fetch();
-    if (!$compte) {
+    // Un compte relié à Moodle n'accepte que les sessions ouvertes par Moodle : celle que quelqu'un aurait
+    // gardée d'avant le rattachement, en ayant créé le compte avec l'e-mail d'un autre, s'arrête ici.
+    if (!$compte || (empty($_SESSION['par_moodle']) && compteVientDeMoodle($pdo, $id))) {
         fermerSession();
         return null;
     }
