@@ -22,10 +22,13 @@ en_www() { docker-compose exec -T -u www-data -e MOODLE_MDP="$MOODLE_MDP" web "$
 echo "Attente de la base…"
 until docker-compose exec -T base mysqladmin ping -u moodle -p"$MOODLE_BASE_MDP" --silent >/dev/null 2>&1; do sleep 2; done
 
-if ! en_www php admin/cli/isinstalled.php >/dev/null 2>&1; then
+if ! en_www php admin/cli/cfg.php --name=version >/dev/null 2>&1; then
   en_www php admin/cli/install_database.php --agree-license --adminpass="$MOODLE_MDP" \
     --adminemail=admin@exemple.fr --fullname="Moodle Piscine (essai)" --shortname=essai
 fi
+
+# Installe ou met à jour les plugins présents (à relancer après un changement de version.php)
+en_www php admin/cli/upgrade.php --non-interactive
 
 docker-compose cp donnees-essai.php web:/tmp/donnees-essai.php
 en_www php /tmp/donnees-essai.php

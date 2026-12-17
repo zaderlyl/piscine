@@ -25,6 +25,8 @@ services:
       # Le code de Moodle reste hors du dépôt (voir installer.sh)
       - ${MOODLE_SOURCE}:/var/www/html
       - donnees:/var/www/moodledata
+      # Notre plugin, modifiable en direct depuis le dépôt
+      - ./local_piscine:/var/www/html/local/piscine
 
 volumes:
   base:
