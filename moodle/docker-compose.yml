@@ -1,0 +1,31 @@
+# Moodle 3.11 de développement (même version que l'IUT), accessible sur http://localhost:8080 depuis ce poste seulement.
+# Lancer : ./installer.sh   Arrêter : docker-compose stop
+name: piscine-moodle
+
+services:
+  base:
+    image: mariadb:10.6
+    environment:
+      MARIADB_DATABASE: moodle
+      MARIADB_USER: moodle
+      MARIADB_PASSWORD: ${MOODLE_BASE_MDP}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - base:/var/lib/mysql
+
+  web:
+    image: moodlehq/moodle-php-apache:7.4
+    depends_on: [base]
+    ports:
+      - "127.0.0.1:8080:80"
+    environment:
+      MOODLE_BASE_MDP: ${MOODLE_BASE_MDP}
+    volumes:
+      # Le code de Moodle reste hors du dépôt (voir installer.sh)
+      - ${MOODLE_SOURCE}:/var/www/html
+      - donnees:/var/www/moodledata
+
+volumes:
+  base:
+  donnees:
