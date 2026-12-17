@@ -4,7 +4,7 @@ declare(strict_types=1);
 // Mot de passe oublié : le code de récupération permet d'en choisir un nouveau.
 // Requête : POST avec un corps JSON { email, code, mot_de_passe } (mot_de_passe : le nouveau)
 // Réponses : 200 connecté { ok, utilisateur, code_recuperation } (le nouveau code, donné ici
-//            seulement), 400 champs incorrects, 401 e-mail inconnu ou code incorrect,
+//            seulement), 400 champs incorrects, 401 e-mail ou code incorrect,
 //            403 compte désactivé, 405 mauvaise méthode, 429 trop d'essais, 500 erreur du serveur.
 
 require_once __DIR__ . '/outils.php';
@@ -43,12 +43,13 @@ if ($erreurs) {
     repondreJson(400, ['erreur' => "Certains champs sont incorrects.", 'erreurs' => $erreurs]);
 }
 
-// Note l'échec puis répond 401.
-function refuser(PDO $pdo, string $email, string $champ, string $message)
+// Note l'échec puis répond 401, toujours avec le même message : on ne dit pas si le compte existe.
+function refuser(PDO $pdo, string $email)
 {
     $requete = $pdo->prepare('INSERT INTO tentatives_recuperation (email, ip) VALUES (:email, :ip)');
     $requete->execute([':email' => $email, ':ip' => substr($_SERVER['REMOTE_ADDR'] ?? '', 0, 45)]);
-    repondreJson(401, ['erreur' => $message, 'erreurs' => [$champ => $message]]);
+    $message = "E-mail ou code de récupération incorrect. Si tu as perdu ton code, demande à un prof.";
+    repondreJson(401, ['erreur' => $message]);
 }
 
 try {
@@ -88,11 +89,11 @@ try {
     $compte = $requete->fetch();
 
     if (!$compte) {
-        refuser($pdo, $email, 'email', "Aucun compte avec cet e-mail.");
+        refuser($pdo, $email);
     }
     // Même message pour un compte sans code : dans les deux cas, c'est au prof d'en créer un.
     if (!hash_equals((string) $compte['code_recuperation_hash'], hacherCodeRecuperation($code))) {
-        refuser($pdo, $email, 'code', "Code de récupération incorrect. Si tu l'as perdu, demande à un prof.");
+        refuser($pdo, $email);
     }
     if (!(int) $compte['actif']) {
         repondreJson(403, ['erreur' => "Ce compte est désactivé."]);

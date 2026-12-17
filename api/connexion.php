@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 // Connexion d'un compte.
 // Requête : POST avec un corps JSON { email, mot_de_passe }
-// Réponses : 200 connecté, 400 champs manquants, 401 e-mail inconnu ou mot de passe incorrect,
+// Réponses : 200 connecté, 400 champs manquants, 401 e-mail ou mot de passe incorrect,
 //            403 compte désactivé, 405 mauvaise méthode, 429 trop d'essais, 500 erreur du serveur.
 
 require_once __DIR__ . '/outils.php';
@@ -35,12 +35,12 @@ if ($erreurs) {
     repondreJson(400, ['erreur' => "Certains champs sont incorrects.", 'erreurs' => $erreurs]);
 }
 
-// Note l'échec puis répond 401.
-function refuser(PDO $pdo, string $email, string $champ, string $message)
+// Note l'échec puis répond 401, toujours avec le même message : on ne dit pas si le compte existe.
+function refuser(PDO $pdo, string $email)
 {
     $requete = $pdo->prepare('INSERT INTO tentatives_connexion (email, ip) VALUES (:email, :ip)');
     $requete->execute([':email' => $email, ':ip' => substr($_SERVER['REMOTE_ADDR'] ?? '', 0, 45)]);
-    repondreJson(401, ['erreur' => $message, 'erreurs' => [$champ => $message]]);
+    repondreJson(401, ['erreur' => "E-mail ou mot de passe incorrect."]);
 }
 
 try {
@@ -82,10 +82,12 @@ try {
     $compte = $requete->fetch();
 
     if (!$compte) {
-        refuser($pdo, $email, 'email', "Aucun compte avec cet e-mail.");
+        // Calcul pour rien, aussi long qu'une vérification : le temps de réponse ne trahit rien.
+        password_hash($motDePasse, PASSWORD_DEFAULT);
+        refuser($pdo, $email);
     }
     if (!password_verify($motDePasse, $compte['mot_de_passe_hash'])) {
-        refuser($pdo, $email, 'mot_de_passe', "Mot de passe incorrect.");
+        refuser($pdo, $email);
     }
     // Vérifié après le mot de passe : seul le propriétaire du compte apprend qu'il est désactivé.
     if (!(int) $compte['actif']) {
