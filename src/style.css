@@ -1305,6 +1305,61 @@ body.sans-console #apercu {
   outline-offset: 2px;
 }
 
+/* Panneau admin : les rubriques sont des boutons du menu, avec l'allure des entrées des autres pages */
+#menu-lateral .rubriques {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+#menu-lateral .rubriques[hidden],
+#menu-lateral .entree[hidden] {
+  display: none;
+}
+
+#menu-lateral button.entree {
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+#menu-lateral button.entree:hover .icone {
+  background: var(--fond-releve);
+  color: var(--texte);
+}
+
+#menu-lateral button.entree[aria-selected="true"] {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+#menu-lateral button.entree[aria-selected="true"] .icone {
+  background: var(--accent-doux);
+}
+
+#menu-lateral button.entree:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 14px;
+}
+
+/* Discret : en bas du menu, juste au-dessus de l'initiale */
+#menu-lateral .site-eleve {
+  margin-top: auto;
+  max-width: 100%;
+  font-size: 11px;
+  text-align: center;
+}
+
+#menu-lateral .site-eleve + .profil {
+  margin-top: 0;
+}
+
 /* Page Exos (parcours) : le menu latéral à gauche, une barre de titre, puis la grille des exos */
 body.page-parcours {
   display: block;
@@ -2875,8 +2930,7 @@ a.secondaire {
 }
 
 .page-admin main > section,
-.page-admin main > .groupe-compte,
-.page-admin main > .onglets-compte {
+.page-admin main > .groupe-compte {
   margin-top: 16px;
 }
 
@@ -3111,6 +3165,18 @@ body.app-connectee.page-admin main {
     width: 48px;
     height: 32px;
     border-radius: 12px;
+  }
+
+  /* Panneau admin : les rubriques et le lien « site élève » se partagent la barre du bas */
+  #menu-lateral .rubriques {
+    flex: 4;
+    flex-direction: row;
+    gap: 0;
+  }
+
+  #menu-lateral .site-eleve {
+    margin-top: 0;
+    font-size: 10px;
   }
 
   /* La place du menu est maintenant en bas, plus à gauche */
