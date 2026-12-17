@@ -5,7 +5,7 @@ import {
   creerCompte,
   seDeconnecter,
   recupererCompte,
-  moodleActif,
+  connexionsProposees,
   verifierConfirmation,
   pageRetour,
   changerClasse,
@@ -339,7 +339,9 @@ async function proposerMoodle() {
   const lien = document.getElementById("lien-moodle");
   const exo = new URLSearchParams(location.search).get("exo");
   if (exo) lien.search = new URLSearchParams({ exo }).toString();
-  lien.hidden = !(await moodleActif());
+  const { moodle, motDePasse } = await connexionsProposees();
+  lien.hidden = !moodle;
+  document.getElementById("formulaires").classList.toggle("sans-mot-de-passe", !motDePasse);
 }
 
 const { disponible, utilisateur } = await quiEstConnecte();
@@ -360,6 +362,6 @@ if (!disponible) {
   else {
     afficherEtat("formulaires");
     if (MESSAGES_MOODLE[moodle]) afficherMessage(MESSAGES_MOODLE[moodle]);
-    proposerMoodle();
   }
+  proposerMoodle(); // aussi quand on est connecté : après une déconnexion, les formulaires reviennent
 }

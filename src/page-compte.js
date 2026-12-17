@@ -133,6 +133,14 @@ function afficherInfos(utilisateur) {
   // Les comptes prof et admin ne se suppriment pas d'ici
   document.getElementById("section-suppression").hidden = estPersonnel(utilisateur);
   formClasse.elements.classe.value = utilisateur.classe ?? "";
+  const moodle = utilisateur.moodle === true;
+  document.getElementById("section-moodle").hidden = !moodle;
+  if (moodle) {
+    for (const id of ["section-identite", "section-mot-de-passe", "section-code", "section-suppression"]) {
+      document.getElementById(id).hidden = true;
+    }
+    if (utilisateur.classe) document.getElementById("section-classe").hidden = true;
+  }
   document.getElementById("menu-profil").textContent = utilisateur.prenom.charAt(0).toUpperCase();
   remplirIdentite(utilisateur);
 }

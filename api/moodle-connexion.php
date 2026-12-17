@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 // Départ de « Se connecter avec Moodle ».
-// Requête : GET ?etat            → 200 { actif } : la connexion Moodle est-elle configurée ?
+// Requête : GET ?etat            → 200 { actif, motDePasse } : quelles connexions proposer ?
 //           GET [?exo=…]         → redirige vers Moodle, avec un « state » à usage unique.
 
 require_once __DIR__ . '/outils.php';
@@ -14,7 +14,7 @@ header('Cache-Control: no-store');
 try {
     $config = configMoodle();
     if (isset($_GET['etat'])) {
-        repondreJson(200, ['actif' => $config !== null]);
+        repondreJson(200, ['actif' => $config !== null, 'motDePasse' => motDePasseActif()]);
     }
     if ($config === null) {
         header('Location: ../index.html?moodle=erreur');

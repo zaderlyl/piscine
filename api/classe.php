@@ -8,6 +8,7 @@ declare(strict_types=1);
 //            401 personne n'est connecté, 403 compte prof, 405 mauvaise méthode,
 //            409 la page est à un autre compte, 500 erreur du serveur.
 
+require_once __DIR__ . '/moodle.php';
 require_once __DIR__ . '/outils.php';
 require_once __DIR__ . '/session.php';
 require_once __DIR__ . '/classes.php';
@@ -32,6 +33,11 @@ try {
     }
     if ($compte['role'] !== 'eleve') {
         repondreJson(403, ['erreur' => "Seuls les élèves ont une classe."]);
+    }
+
+    // La classe d'un compte Moodle vient de sa cohorte ; sans cohorte reconnue, l'élève la choisit une fois.
+    if ($compte['classe'] !== null) {
+        refuserSiCompteMoodle($pdo, $compte['id']);
     }
 
     $classe = $donnees['classe'] ?? null;

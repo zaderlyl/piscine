@@ -3626,3 +3626,11 @@ body.app-connectee.page-admin main {
 #lien-moodle[hidden] {
   display: none;
 }
+
+#formulaires.sans-mot-de-passe > :not(#lien-moodle) {
+  display: none;
+}
+
+#formulaires.sans-mot-de-passe #lien-moodle {
+  margin-bottom: 0;
+}

@@ -22,6 +22,9 @@ return [
     // À laisser à false en dehors des tests.
     'ptp_toujours' => false,
 
+    // false : plus de connexion par mot de passe ni d'inscription (ignoré tant que Moodle n'est pas configuré)
+    'mot_de_passe' => true,
+
     // « Se connecter avec Moodle » : vide = bouton absent. La clé (32 caractères au moins) est la même
     // que dans les réglages du plugin Moodle local_piscine.
     'moodle' => [

@@ -6,6 +6,45 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bdd.php';
 require_once __DIR__ . '/classes.php';
+require_once __DIR__ . '/outils.php';
+
+// La connexion par mot de passe (et l'inscription) se coupe avec « 'mot_de_passe' => false ».
+// Sans connexion Moodle configurée, elle reste active : personne ne pourrait plus entrer.
+function motDePasseActif(): bool
+{
+    try {
+        return (chargerConfig()['mot_de_passe'] ?? true) !== false || configMoodle() === null;
+    } catch (Throwable $e) {
+        return true; // configuration absente : le script échouera de lui-même, avec son message
+    }
+}
+
+function refuserSiMotDePasseCoupe(): void
+{
+    if (!motDePasseActif()) {
+        repondreJson(403, ['erreur' => "Ici, on se connecte avec Moodle."]);
+    }
+}
+
+function compteVientDeMoodle(PDO $pdo, int $id): bool
+{
+    try {
+        $requete = $pdo->prepare('SELECT moodle_id FROM users WHERE id = ?');
+        $requete->execute([$id]);
+        return $requete->fetchColumn() > 0;
+    } catch (PDOException $e) {
+        return false; // migration 010 pas encore passée
+    }
+}
+
+// Arrête le script pour ce que Moodle gère à la place de Piscine (identité, mot de passe, suppression).
+function refuserSiCompteMoodle(PDO $pdo, int $id): void
+{
+    if (compteVientDeMoodle($pdo, $id)) {
+        $message = "Ton compte vient de Moodle : ceci ne se fait pas depuis Piscine.";
+        repondreJson(403, ['erreur' => $message, 'erreurs' => ['mot_de_passe' => $message]]);
+    }
+}
 
 // { url, url_serveur, secret }, ou null si la connexion Moodle n'est pas configurée.
 // « url_serveur » ne sert que si le serveur de Piscine joint Moodle par une autre adresse que le navigateur.

@@ -13,6 +13,7 @@ declare(strict_types=1);
 //            (avec « erreurs.mot_de_passe »), 404 compte déjà supprimé, 405 mauvaise méthode,
 //            409 la page est à un autre compte, 429 trop d'essais, 500 erreur du serveur.
 
+require_once __DIR__ . '/moodle.php';
 require_once __DIR__ . '/outils.php';
 require_once __DIR__ . '/session.php';
 require_once __DIR__ . '/suppression-compte.php';
@@ -43,6 +44,7 @@ function listeComptes(PDO $pdo): array
 // S'arrête (par une réponse d'erreur) si le mot de passe de l'admin n'est pas le bon.
 function exigerMotDePasse(PDO $pdo, int $admin, string $motDePasse): void
 {
+    refuserSiCompteMoodle($pdo, $admin);
     if ($motDePasse === '') {
         $message = "Entre ton mot de passe.";
         repondreJson(400, ['erreur' => $message, 'erreurs' => ['mot_de_passe' => $message]]);
