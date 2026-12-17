@@ -37,7 +37,7 @@ try {
         revenir('refus');
     }
     $pdo->prepare('UPDATE users SET derniere_connexion = NOW() WHERE id = ?')->execute([$id]);
-    ouvrirSessionUtilisateur($id);
+    ouvrirSessionUtilisateur($id, true);
     revenir('ok', $demande['exo']);
 } catch (Throwable $e) {
     error_log('moodle-retour : ' . $e->getMessage());

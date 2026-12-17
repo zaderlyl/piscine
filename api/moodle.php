@@ -56,7 +56,14 @@ function configMoodle(): ?array
     if ($url === '' || strlen($secret) < 32) {
         return null;
     }
-    return ['url' => $url, 'url_serveur' => rtrim((string) ($moodle['url_serveur'] ?? $url), '/'), 'secret' => $secret];
+    $serveur = rtrim((string) ($moodle['url_serveur'] ?? $url), '/');
+    // La réponse de Moodle dit qui se connecte : hors de ce poste, elle doit arriver en HTTPS.
+    foreach ([$url, $serveur] as $adresse) {
+        if (!preg_match('#^(https://|http://(localhost|127\.0\.0\.1)(:\d+)?(/|$))#i', $adresse)) {
+            return null;
+        }
+    }
+    return ['url' => $url, 'url_serveur' => $serveur, 'secret' => $secret];
 }
 
 // Échange le code reçu contre l'identité. null si Moodle refuse, ne répond pas ou répond autre chose.

@@ -163,6 +163,8 @@ En HTTPS, la ligne `Set-Cookie` de la connexion doit contenir `secure`, et un `p
 
 Une erreur `500` « Erreur du serveur » cache la vraie cause, écrite dans `error_log` : le plus souvent le nom de la base (préfixe oublié), l'hôte MySQL ou une table manquante. Après les tests, supprime la ligne de test dans la table `users`.
 
+La connexion avec Moodle (facultative) est décrite dans [moodle.md](moodle.md).
+
 ## Tester un échange PTP
 
 Il faut le serveur PHP et la base (migrations 003, 004, 006 et 007 comprises), en local ou sur le serveur de l'IUT, **deux comptes élèves** et un compte admin. L'admin ouvre une session, et les deux élèves y entrent avec son code.
