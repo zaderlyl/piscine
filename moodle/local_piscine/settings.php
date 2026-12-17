@@ -12,5 +12,9 @@ if ($hassiteconfig) {
     $page->add(new admin_setting_configpasswordunmask('local_piscine/secret',
         get_string('secret', 'local_piscine'), get_string('secret_desc', 'local_piscine'), ''));
 
+    // Le cours dont les inscrits peuvent entrer : ses enseignants sont « profs », les autres « élèves ».
+    $page->add(new admin_setting_configtext('local_piscine/course',
+        get_string('course', 'local_piscine'), get_string('course_desc', 'local_piscine'), 'piscine', PARAM_TEXT));
+
     $ADMIN->add('localplugins', $page);
 }
