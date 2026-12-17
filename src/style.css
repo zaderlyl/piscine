@@ -3617,3 +3617,12 @@ body.app-connectee.page-admin main {
 .progression-eleve progress::-moz-progress-bar {
   background: var(--accent);
 }
+
+/* Accueil : « Se connecter avec Moodle », au-dessus des formulaires */
+#lien-moodle {
+  margin-bottom: 16px;
+}
+
+#lien-moodle[hidden] {
+  display: none;
+}

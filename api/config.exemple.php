@@ -21,4 +21,11 @@ return [
     // Mode test du PTP : true déclenche un échange à chaque exo éligible validé.
     // À laisser à false en dehors des tests.
     'ptp_toujours' => false,
+
+    // « Se connecter avec Moodle » : vide = bouton absent. La clé (32 caractères au moins) est la même
+    // que dans les réglages du plugin Moodle local_piscine.
+    'moodle' => [
+        'url' => '',
+        'secret' => '',
+    ],
 ];

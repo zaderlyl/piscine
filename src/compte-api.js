@@ -42,6 +42,12 @@ export async function quiEstConnecte(fetcher) {
   return { disponible: reponse?.statut === 401, utilisateur: null };
 }
 
+// Le serveur propose-t-il « Se connecter avec Moodle » ?
+export async function moodleActif(fetcher) {
+  const reponse = await appelerApi("moodle-connexion.php?etat", {}, fetcher);
+  return reponse?.statut === 200 && reponse.donnees.actif === true;
+}
+
 // { ok: true, utilisateur } ou { ok: false, erreur, erreurs: { champ: message } }
 export async function seConnecter(email, motDePasse, fetcher) {
   const reponse = await appelerApi(
